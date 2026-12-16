@@ -24,6 +24,17 @@ describe('đọc Word giữ cấu trúc bảng', () => {
     expect(text).toBe('Mã đề 101');
     expect(text === text.normalize('NFC')).toBe(true);
   });
+
+  it('đánh dấu ảnh nhúng [HÌNH n] tại đúng đoạn khi truyền imageMarker; không truyền thì giữ nguyên', () => {
+    const xml = `<w:document><w:body>`
+      + `<w:p><w:r><w:t>Câu 1.</w:t></w:r><w:r><w:drawing><a:blip r:embed="rId7"/></w:drawing></w:r></w:p>`
+      + `<w:p><w:r><w:t>Câu 2.</w:t></w:r><w:r><w:drawing><a:blip r:embed="rId9"/></w:drawing></w:r></w:p>`
+      + `</w:body></w:document>`;
+    const markers: Record<string, string> = { rId7: '[HÌNH 1]', rId9: '[HÌNH 2]' };
+    expect(docxXmlToText(xml, { imageMarker: id => markers[id] ?? '' }))
+      .toBe('Câu 1.[HÌNH 1]\nCâu 2.[HÌNH 2]');
+    expect(docxXmlToText(xml)).toBe('Câu 1.\nCâu 2.');
+  });
 });
 
 describe('nhận mã đề từ tên file', () => {
