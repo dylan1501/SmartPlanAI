@@ -620,7 +620,7 @@ export default function App() {
         openInOverleaf={() => loadExportUtils().then(m => m.openInOverleaf(latexContent, creator.currentPlan, showToast))}
         showToast={showToast}
       />
-      <FloatingChatWidget {...chat} isLoading={isLoading} />
+      {activeTab !== 'chat' && activeTab !== 'creator' && !isSettingsOpen && <FloatingChatWidget {...chat} isLoading={isLoading} />}
       {isTeacherSignedIn && <AiKeyGateModal />}
     </div>
   );

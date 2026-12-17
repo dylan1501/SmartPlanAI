@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { FileText, Save, MessageSquare, Monitor, Layers, Loader2, Sparkles, X, BookOpen, FilePlus, Download, Presentation } from 'lucide-react';
+import { FileText, Save, MessageSquare, Layers, Loader2, Sparkles, X, BookOpen, FilePlus, Download, Presentation, SlidersHorizontal, Lightbulb, Users, ListChecks, ChevronDown } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -95,6 +95,7 @@ export const CreatorTab = (props: CreatorTabProps) => {
   const [showPushModal, setShowPushModal] = useState(false);
   const [showTextToSlideModal, setShowTextToSlideModal] = useState(false);
   const [slideGenStatus, setSlideGenStatus] = useState('');
+  const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
 
   const handleGenerateSlide = async () => {
     const slides = await exportUtils.generateSlideData(props.currentPlan, props.data, props.setIsLoading, props.showToast, setSlideGenStatus);
@@ -177,72 +178,107 @@ export const CreatorTab = (props: CreatorTabProps) => {
       exit={{ opacity: 0 }}
       className="h-full flex flex-col md:flex-row gap-6 relative"
     >
-      <aside className="w-full md:w-80 shrink-0 flex flex-col gap-6 overflow-y-auto custom-scrollbar pr-2 border-r border-slate-100 pb-20 md:pb-0">
-        <div className="bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm flex-1">
-           <LessonControls {...props} />
-        </div>
-      </aside>
-
-      <main className="flex-1 flex flex-col min-w-0" style={{ position: 'relative' }}>
-         <div className="absolute inset-0 z-0 opacity-40 pointer-events-none" 
-              style={{ backgroundImage: 'radial-gradient(#e2e8f0 1px, transparent 1px)', backgroundSize: '24px 24px' }}></div>
-        
-        {!hasResult && (
-           <div className="flex-1 flex flex-col justify-center items-center p-8 z-10 relative">
-              <div className="max-w-md w-full bg-slate-900 rounded-[40px] p-10 text-center shadow-2xl relative overflow-hidden group">
-                 <div className="relative z-10">
-                    <div className="w-20 h-20 bg-blue-500/20 backdrop-blur-md rounded-3xl mx-auto flex items-center justify-center mb-6 border border-blue-500/30">
-                       <Sparkles className="w-10 h-10 text-blue-400 group-hover:scale-110 transition-transform duration-500" />
-                    </div>
-                    <h2 className="text-2xl font-black text-white mb-3">AI Editor Workspace</h2>
-                    <p className="text-slate-400 text-sm leading-relaxed mb-8">
-                      {props.generationMode === 'single' 
-                        ? "Hãy nhập yêu cầu chi tiết hoặc tải lên tài liệu tham khảo. Trợ lý AI sẽ giúp thầy cô xây dựng một giáo án khoa học, đầy đủ các hoạt động chỉ trong vài giây." 
-                        : "Chọn một Phân phối chương trình (PPCN) đã tải lên, Trợ lý AI sẽ đọc toàn bộ phân phối và soạn hàng loạt giáo án theo yêu cầu của thầy cô."}
-                    </p>
-                 </div>
-                 <div className="flex-shrink-0 flex items-center justify-center">
-                    {props.generationMode === 'single' ? <Monitor className="w-32 h-32 opacity-20" /> : <Layers className="w-32 h-32 opacity-20" />}
-                 </div>
-              </div>
-              <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-20 -mt-20 blur-3xl animate-pulse" />
+      <aside className="w-full md:w-80 md:shrink-0 flex flex-col gap-4 md:overflow-y-auto custom-scrollbar border-r border-slate-100 px-3 pb-1 md:max-h-full md:pb-0 md:pt-3 md:pl-4 xl:px-4">
+         <div className="flex-1 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm xl:p-5">
+           <div>
+             <button type="button" onClick={() => setMobileControlsOpen(value => !value)} className="flex w-full items-start gap-3 text-left md:cursor-default">
+               <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600">
+                 <SlidersHorizontal className="h-4 w-4" />
+               </div>
+               <div className="min-w-0 flex-1">
+                 <p className="text-sm font-black text-slate-900">Thiết lập bài dạy</p>
+                 <p className="mt-0.5 text-xs text-slate-500">AI bám theo đúng lớp, môn và khung năng lực.</p>
+               </div>
+               <ChevronDown className={`mt-1 h-4 w-4 shrink-0 text-slate-400 transition md:hidden ${mobileControlsOpen ? 'rotate-180' : ''}`} />
+             </button>
+             <div className={`mt-4 border-t border-slate-100 pt-4 ${mobileControlsOpen ? 'block' : 'hidden'} md:block`}>
+               <LessonControls {...props} />
+             </div>
            </div>
-        )}
+         </div>
+     </aside>
 
-        {/* Input Requirements Area */}
-        {!hasResult && (
-           <div className="bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm space-y-4">
-              <label className="text-sm font-bold text-slate-800 flex items-center gap-2">
-                 <MessageSquare className="w-4 h-4 text-blue-500" />
-                 {props.generationMode === 'single' ? "Yêu cầu chi tiết cho bài soạn này" : "Lệnh điều khiển soạn thảo hàng loạt"}
-              </label>
-              <textarea 
-                value={props.generationMode === 'single' ? props.singleRequirement : props.bulkCommand}
-                onChange={(e) => props.generationMode === 'single' ? props.setSingleRequirement(e.target.value) : props.setBulkCommand(e.target.value)}
-                placeholder={props.generationMode === 'single' 
-                  ? "Ví dụ: Tập trung vào các ví dụ thực tế liên quan đến tài liệu đính kèm, thêm phần thảo luận nhóm và bài tập về nhà..." 
-                  : "Ví dụ: Hãy soạn cho tôi các bài từ bài 10 đến 15 dựa trên phân phối đã chọn..."}
-                className="w-full px-5 py-4 rounded-2xl border border-slate-100 bg-slate-50 text-slate-700 outline-none focus:ring-2 focus:ring-blue-500 transition-all min-h-[150px] leading-relaxed"
-              />
-              <button 
-                onClick={props.handleCreateLesson}
-                disabled={props.isLoading || (props.generationMode === 'bulk' && !props.selectedDistributionId)}
-                className="w-full py-4 gradient-bg text-white rounded-2xl font-bold shadow-lg shadow-blue-200 hover:opacity-90 transition-all flex items-center justify-center gap-3 disabled:opacity-50"
-              >
-                <Sparkles className="w-5 h-5" />
-                {props.generationMode === 'single' ? 'Bắt đầu Soạn giáo án (AI Single)' : 'Bắt đầu Soạn hàng loạt (AI Bulk)'}
-              </button>
-              {props.generationMode === 'single' && (
-                <button
-                  onClick={() => setShowTextToSlideModal(true)}
-                  className="w-full py-4 bg-orange-50 text-orange-600 rounded-2xl font-bold hover:bg-orange-100 transition-all flex items-center justify-center gap-3 border border-orange-100"
-                >
-                  <Presentation className="w-5 h-5" />
-                  Tạo Slide nhanh từ Văn bản thô
-                </button>
-              )}
+      <main className="flex min-w-0 flex-1 flex-col overflow-x-hidden md:py-3 md:pr-4" style={{ position: 'relative' }}>
+        <div className="absolute inset-0 z-0 bg-gradient-to-b from-slate-50/80 via-white to-white pointer-events-none" />
+
+       {!hasResult && (
+         <div className="relative z-10 flex flex-1 items-start justify-center overflow-y-auto p-4 custom-scrollbar sm:p-6 md:items-center">
+           <div className="grid w-full max-w-4xl gap-3 py-2 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:items-stretch">
+             <div className="overflow-hidden rounded-3xl border border-blue-100/80 bg-gradient-to-br from-white via-blue-50/40 to-indigo-50/60 p-4 text-left shadow-sm sm:p-6">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-sm ring-1 ring-blue-100">
+                 {props.generationMode === 'single' ? <Sparkles className="h-6 w-6" /> : <Layers className="h-6 w-6" />}
+               </div>
+               <p className="mt-4 text-[10px] font-black uppercase tracking-[0.2em] text-blue-600">Không gian soạn bài</p>
+                <h2 className="mt-1.5 text-lg font-black leading-6 tracking-tight text-slate-900">
+                 {props.generationMode === 'single' ? 'Bắt đầu một giáo án mới' : 'Soạn giáo án hàng loạt'}
+               </h2>
+               <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-500 sm:line-clamp-none">
+                 {props.generationMode === 'single'
+                   ? 'Mô tả mục tiêu, hoạt động và tài liệu đính kèm. AI dựng khung đầy đủ để thầy cô duyệt và chỉnh.'
+                   : 'Chọn phân phối chương trình, đặt phạm vi bài và để AI soạn theo cùng một chuẩn sư phạm.'}
+               </p>
+               {props.generationMode === 'single' && (
+                 <div className="mt-4 flex gap-2 overflow-x-auto pb-1 md:mt-5 md:flex-col md:overflow-visible md:pb-0">
+                   {[
+                     { icon: Users, label: 'Thêm hoạt động nhóm', text: 'Thêm một hoạt động nhóm 7 phút ở phần luyện tập, có phân vai rõ ràng.' },
+                     { icon: Lightbulb, label: 'Gắn ví dụ thực tế', text: 'Mở đầu bằng một tình huống thực tế gần gũi, sau đó dẫn vào kiến thức trọng tâm.' },
+                     { icon: ListChecks, label: 'Câu hỏi kiểm tra nhanh', text: 'Thêm 5 câu hỏi kiểm tra nhanh cuối bài, có đáp án và mức độ nhận biết.' },
+                   ].map(item => (
+                     <button
+                       key={item.label}
+                       type="button"
+                       onClick={() => props.setSingleRequirement(value => value.trim() ? `${value.trim()}\n${item.text}` : item.text)}
+                        className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-white bg-white/80 px-3 py-2.5 text-left text-xs font-bold text-slate-600 shadow-sm transition hover:border-blue-200 hover:text-blue-700 md:w-full"
+                     >
+                       <item.icon className="h-3.5 w-3.5 text-blue-500" /> {item.label}
+                     </button>
+                   ))}
+                 </div>
+               )}
+             </div>
+
+              <div className="flex flex-col rounded-3xl border border-slate-200/80 bg-white p-4 shadow-[0_18px_50px_-30px_rgba(15,23,42,0.35)] sm:p-5">
+               <label className="flex items-center justify-between gap-3 text-sm font-bold text-slate-800">
+                 <span className="flex items-center gap-2">
+                   <MessageSquare className="h-4 w-4 text-blue-500" />
+                   {props.generationMode === 'single' ? 'Yêu cầu cho bài soạn' : 'Lệnh soạn hàng loạt'}
+                 </span>
+                 <span className="text-[10px] font-semibold text-slate-400">Càng chi tiết càng sát ý</span>
+               </label>
+               <textarea
+                 value={props.generationMode === 'single' ? props.singleRequirement : props.bulkCommand}
+                 onChange={(e) => props.generationMode === 'single' ? props.setSingleRequirement(e.target.value) : props.setBulkCommand(e.target.value)}
+                 placeholder={props.generationMode === 'single'
+                   ? 'Ví dụ: Giáo án 45 phút cho bài Hàm số bậc hai, mở đầu bằng tình huống thực tế, có hoạt động nhóm và phiếu luyện tập phân hóa…'
+                   : 'Ví dụ: Soạn các bài từ bài 10 đến 15 theo phân phối đã chọn, giữ cùng cấu trúc hoạt động…'}
+                 className="mt-3 min-h-[104px] w-full flex-1 resize-y rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3.5 text-sm leading-6 text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-300 focus:bg-white focus:ring-4 focus:ring-blue-100 sm:min-h-[140px]"
+                />
+               <div className="mt-3 flex items-center gap-2">
+                 {props.generationMode === 'single' && (
+                    <button
+                     type="button"
+                     title="Tạo slide từ văn bản"
+                     aria-label="Tạo slide từ văn bản"
+                     onClick={() => setShowTextToSlideModal(true)}
+                   className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 px-3.5 py-3 text-sm font-bold text-slate-600 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700 sm:px-4"
+                   >
+                     <Presentation className="h-4 w-4" /> <span className="hidden whitespace-nowrap sm:inline">Tạo slide</span>
+                   </button>
+                 )}
+                 <button
+                   type="button"
+                   onClick={props.handleCreateLesson}
+                   disabled={props.isLoading || (props.generationMode === 'bulk' && !props.selectedDistributionId)}
+                    className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-blue-600 px-5 py-3 text-sm font-black text-white shadow-lg shadow-blue-200 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                 >
+                   <Sparkles className="h-4 w-4" />
+                   {props.generationMode === 'single' ? 'Soạn giáo án' : 'Soạn hàng loạt'}
+                 </button>
+               </div>
+             </div>
            </div>
-        )}
+         </div>
+       )}
 
         {/* Result Area */}
         {hasResult && (
@@ -252,9 +288,10 @@ export const CreatorTab = (props: CreatorTabProps) => {
              className="flex-1 flex flex-col bg-white rounded-[40px] border border-slate-100 shadow-2xl overflow-hidden min-h-0 relative z-10"
            >
               {/* Header with actions */}
-              <div className="p-6 border-b border-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50 backdrop-blur-md sticky top-0 z-20">
-                 <div className="flex items-center gap-3">
-                    <div className="p-2.5 bg-blue-600 rounded-xl">
+              <div className="sticky top-0 z-20 border-b border-slate-100 bg-white/95 p-3 backdrop-blur-md sm:p-4">
+                 <div className="flex items-center justify-between gap-3">
+                 <div className="flex min-w-0 items-center gap-3">
+                    <div className="rounded-xl bg-blue-600 p-2.5">
                        <FileText className="text-white w-5 h-5" />
                     </div>
                     <div>
@@ -264,8 +301,13 @@ export const CreatorTab = (props: CreatorTabProps) => {
                  </div>
                  <div className="flex flex-wrap gap-2">
                     <button
-                      onClick={() => props.setCurrentPlan({ title: '', content: '', subjectId: props.currentPlan.subjectId || 'math', templateId: '', grade: props.currentPlan.grade || '10', week: props.currentPlan.week || '1' })}
-                      className="px-5 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                      onClick={() => {
+                       props.setCurrentPlan({ title: '', content: '', subjectId: props.currentPlan.subjectId || 'math', templateId: '', grade: props.currentPlan.grade || '10', week: props.currentPlan.week || '1' });
+                       setSlidePreview(null);
+                       setWorksheetPreview(null);
+                       setSlideGenStatus('');
+                     }}
+                      className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-600 transition-all hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                       title={props.isLoading ? "Đang soạn giáo án, vui lòng đợi..." : "Xóa nội dung hiện tại và soạn bài mới"}
                       disabled={props.isLoading}
                     >
@@ -275,7 +317,7 @@ export const CreatorTab = (props: CreatorTabProps) => {
                       onClick={() => props.generationMode === 'single'
                         ? withGuardrail(props.currentPlan.content, guardrailSkeleton, 'final_save', props.saveLessonPlan)
                         : props.saveBulkPlans()}
-                      className="px-5 py-2.5 bg-blue-600 text-white rounded-xl font-bold flex items-center gap-2 hover:bg-blue-700 transition-all text-sm shadow-lg shadow-blue-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-100 transition-all hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                       disabled={props.isLoading}
                       title={props.isLoading ? "Đang soạn giáo án, vui lòng đợi..." : ""}
                     >
@@ -493,4 +535,3 @@ export const CreatorTab = (props: CreatorTabProps) => {
     </motion.div>
   );
 };
-
