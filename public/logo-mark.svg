@@ -1,14 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SmartPlanAI">
-  <defs>
-    <linearGradient id="spai-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#0B5FFF"/>
-      <stop offset=".55" stop-color="#2563EB"/>
-      <stop offset="1" stop-color="#22D3EE"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="15" fill="url(#spai-bg)"/>
-  <path d="M13 21.5c6-1.9 12.4-1.4 19 1.8v22.2c-6.6-3.2-13-3.7-19-1.8V21.5Z" fill="#fff"/>
-  <path d="M51 21.5c-6-1.9-12.4-1.4-19 1.8v22.2c6.6-3.2 13-3.7 19-1.8V21.5Z" fill="#fff" fill-opacity=".82"/>
-  <path d="M32 23.6v21.7" stroke="#1D4ED8" stroke-opacity=".35" stroke-width="1.6" stroke-linecap="round"/>
-  <path d="M46.8 8.2l1.85 5.15L53.8 15.2l-5.15 1.85L46.8 22.2l-1.85-5.15L39.8 15.2l5.15-1.85L46.8 8.2Z" fill="#fff"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" aria-label="SmartPlanAI" role="img" viewBox="0 0 64 64"><defs><linearGradient id="spai-bg" x1="6" x2="58" y1="4" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#0B5FFF"/><stop offset=".55" stop-color="#2563EB"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs><rect width="64" height="64" fill="url(#spai-bg)" rx="15"/><path fill="#fff" d="M13 21.5c6-1.9 12.4-1.4 19 1.8v22.2c-6.6-3.2-13-3.7-19-1.8V21.5Z"/><path fill="#fff" fill-opacity=".82" d="M51 21.5c-6-1.9-12.4-1.4-19 1.8v22.2c6.6-3.2 13-3.7 19-1.8V21.5Z"/><path stroke="#1D4ED8" stroke-linecap="round" stroke-opacity=".35" stroke-width="1.6" d="M32 23.6v21.7"/><path fill="#fff" d="M46.8 8.2l1.85 5.15L53.8 15.2l-5.15 1.85L46.8 22.2l-1.85-5.15L39.8 15.2l5.15-1.85L46.8 8.2Z"/></svg>
