@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
-  AlertTriangle,
   ArrowUpRight,
   Check,
   Clipboard,
@@ -77,7 +76,6 @@ export const AIToolsTab = ({ data, isLoading, setIsLoading, showToast, setActive
   const [generatedPrompt, setGeneratedPrompt] = useState('');
   const [copied, setCopied] = useState(false);
   const [showPromptBuilder, setShowPromptBuilder] = useState(false);
-  const missingApiKey = !data.settings.geminiApiKey && !data.settings.claudeApiKey && !data.settings.openaiApiKey && !data.settings.grokApiKey && !data.settings.deepseekApiKey;
 
   const filteredTools = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -154,27 +152,6 @@ export const AIToolsTab = ({ data, isLoading, setIsLoading, showToast, setActive
       animate={{ opacity: 1, y: 0 }}
       className="space-y-6 bg-[#f9f9ff]"
     >
-      {missingApiKey && (
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200/80 bg-gradient-to-r from-amber-50 via-orange-50/60 to-white px-3 py-2.5 shadow-sm shadow-amber-100/60 sm:px-4">
-          <div className="flex min-w-0 items-start gap-2.5 text-xs font-bold leading-5 text-amber-900 sm:items-center sm:text-[13px]">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
-              <AlertTriangle className="h-3.5 w-3.5" />
-            </span>
-            <p className="min-w-0 break-words">
-              Chưa có API Key cho các tính năng AI.
-              <span className="ml-1 hidden font-medium text-amber-700/90 md:inline">Vào Cài đặt để chọn nhà cung cấp và dán key — Gemini có key miễn phí.</span>
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onOpenSettings ? onOpenSettings() : showToast('Mở Hồ sơ và cài đặt để thêm API Key.', 'info')}
-            className="shrink-0 whitespace-nowrap rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-black text-white shadow-sm shadow-amber-200 transition hover:bg-amber-600"
-          >
-            Cài đặt
-          </button>
-        </section>
-      )}
-
       <section className="relative overflow-hidden rounded-xl border border-[#c0c7d3]/40 bg-gradient-to-r from-[#005ea1] to-[#2178c3] p-8 text-white shadow-sm md:p-12">
         <div className="absolute right-0 top-0 h-full w-1/3 opacity-20 pointer-events-none">
           <div className="absolute right-[-60px] top-[-50px] h-64 w-64 rounded-full bg-white/25 blur-3xl" />

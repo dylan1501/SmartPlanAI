@@ -192,7 +192,6 @@ export const ExamsTab = ({ user, data, showToast }: ExamsTabProps) => {
   const activeExamCount = exams.filter(exam => exam.isActive).length;
   const scheduledExamCount = exams.filter(exam => !exam.isActive && exam.startAt && new Date(exam.startAt).getTime() > Date.now()).length;
   const draftExamCount = exams.length - activeExamCount - scheduledExamCount;
-  const missingApiKey = !getActiveApiKey(data.settings);
 
   const reloadSubmissions = useCallback(async (exam: Exam) => {
     setLoadingSubs(true);
@@ -468,21 +467,6 @@ export const ExamsTab = ({ user, data, showToast }: ExamsTabProps) => {
 
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-7xl space-y-6">
-      {missingApiKey && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200/80 bg-gradient-to-r from-amber-50 via-orange-50/60 to-white px-3 py-2.5 shadow-sm shadow-amber-100/60 sm:px-4">
-          <div className="flex min-w-0 items-start gap-2.5 text-xs font-bold leading-5 text-amber-900 sm:items-center sm:text-[13px]">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
-              <AlertTriangle className="h-3.5 w-3.5" />
-            </span>
-            <span className="min-w-0 break-words">
-              Chưa có API Key — cần key để phân tích đề và chấm tự luận.
-              <span className="hidden font-medium text-amber-700/90 md:inline"> Vào Cài đặt để thêm key (Gemini có key miễn phí).</span>
-            </span>
-          </div>
-          <span className="shrink-0 rounded-xl bg-amber-100 px-3 py-1.5 text-[11px] font-black text-amber-800">Thêm trong Cài đặt</span>
-        </div>
-      )}
-
       <section className="overflow-hidden rounded-[2rem] border border-blue-100 bg-gradient-to-br from-white via-[#f9fbff] to-[#eff6ff] shadow-sm">
         <div className="flex flex-col gap-6 p-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">

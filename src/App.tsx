@@ -17,6 +17,7 @@ import {
   Star,
   Users,
   WandSparkles,
+  X,
 } from 'lucide-react';
 
 // Hooks
@@ -41,6 +42,27 @@ import { installAiKeyFetchGate } from './lib/ai/aiKeyGate';
 import { useAiModeSnapshot } from './lib/ai/aiModeStore';
 
 // Lazy-loaded tabs (splits heavy chunks, loaded on first visit)
+const API_BANNER_DISMISSED_KEY = 'smartplanai:api-banner-dismissed';
+
+const TAB_TITLES: Record<string, string> = {
+  dashboard: 'Bảng điều khiển',
+  classes: 'Lớp học',
+  creator: 'Soạn giáo án',
+  testing: 'Bảng Kiểm tra',
+  grading: 'Chấm điểm AI',
+  exams: 'Thi online',
+  duGio: 'Dự giờ',
+  lessonSchedule: 'Lịch báo giảng',
+  adaptiveLessons: 'Quản lý bài học',
+  aiTools: 'Công cụ AI',
+  library: 'Thư viện',
+  templates: 'Mẫu giáo án',
+  chat: 'AI Tutor',
+  aiBilling: 'Chi phí AI',
+  lessonUpgrade: 'Nâng cấp giáo án',
+  admin: 'Quản trị',
+};
+
 const CreatorTab = lazy(() => import('./components/tabs/CreatorTab').then(m => ({ default: m.CreatorTab })));
 const LibraryTab = lazy(() => import('./components/tabs/LibraryTab').then(m => ({ default: m.LibraryTab })));
 const TemplatesTab = lazy(() => import('./components/tabs/TemplatesTab').then(m => ({ default: m.TemplatesTab })));
@@ -107,6 +129,14 @@ export default function App() {
   }, []);
   // Máy chủ trả 402 khi AI của giáo viên tạm dừng → mở hộp xử lý rồi tự gửi lại yêu cầu.
   useEffect(() => { if (isTeacherSignedIn) installAiKeyFetchGate(); }, [isTeacherSignedIn]);
+  const [apiBannerDismissed, setApiBannerDismissed] = useState(() => {
+    try { return sessionStorage.getItem(API_BANNER_DISMISSED_KEY) === '1'; } catch { return false; }
+  });
+  const dismissApiBanner = () => {
+    setApiBannerDismissed(true);
+    try { sessionStorage.setItem(API_BANNER_DISMISSED_KEY, '1'); } catch {}
+  };
+
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
     if (window.innerWidth < 768) return false;
     try {
@@ -121,6 +151,12 @@ export default function App() {
     if (window.innerWidth < 768) return;
     try { localStorage.setItem('smartplanai:sidebar-open', isSidebarOpen ? '1' : '0'); } catch {}
   }, [isSidebarOpen]);
+
+  useEffect(() => {
+    document.title = user
+      ? `${TAB_TITLES[activeTab] ?? 'SmartPlanAI'} | SmartPlanAI`
+      : 'SmartPlanAI — Soạn giáo án, tạo đề, chấm bài bằng AI';
+  }, [user, activeTab]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -795,8 +831,8 @@ export default function App() {
           aiChip={isTeacherSignedIn ? <AiWalletChip onOpenBilling={() => setActiveTab('aiBilling')} /> : undefined}
         />
         {/* Banner nhắc nhập API Key khi chưa cấu hình */}
-        {user && (() => {
-          const s = data.settings;
+          {user && !apiBannerDismissed && (() => {
+            const s = data.settings;
           const activeProvider = s.selectedProvider || 'gemini';
           if (activeProvider === 'vercel-gateway') return null;
           if (activeProvider === 'gemini' && walletCoversGemini) return null;
@@ -815,6 +851,15 @@ export default function App() {
                 <span className="ml-1 hidden font-medium text-amber-700/90 md:inline">Vào Cài đặt để chọn nhà cung cấp và dán key — Gemini có key miễn phí.</span>
               </p>
               <button onClick={() => setIsSettingsOpen(true)} className="shrink-0 whitespace-nowrap rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-black text-white shadow-sm shadow-amber-200 transition-colors hover:bg-amber-600">Cài đặt</button>
+              <button
+                type="button"
+                onClick={dismissApiBanner}
+                title="Ẩn tạm thời thông báo"
+                aria-label="Ẩn tạm thời thông báo"
+                className="shrink-0 rounded-xl p-2 text-amber-700 transition hover:bg-amber-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
           );
         })()}
