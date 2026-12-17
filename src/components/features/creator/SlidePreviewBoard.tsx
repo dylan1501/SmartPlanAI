@@ -115,7 +115,7 @@ export const SlidePreviewBoard = ({ slidePreview, setSlidePreview, handleDownloa
                        {hasFormula(pt) && (
                          <div className="ml-8 flex items-start gap-2 rounded-lg bg-indigo-50/70 border border-indigo-100 px-3 py-2 text-sm text-slate-700">
                            <Sigma className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
-                           <div className="prose prose-sm max-w-none">
+                           <div className="markdown-body prose prose-sm min-w-0 max-w-none overflow-x-auto">
                              <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>{pt}</ReactMarkdown>
                            </div>
                          </div>

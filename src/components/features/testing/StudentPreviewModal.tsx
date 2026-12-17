@@ -106,7 +106,7 @@ export const StudentPreviewModal = ({
         {q.options.map((opt, i) => (
           <div key={i} className="flex items-start gap-2 p-2 rounded border border-gray-200">
             <span className="font-bold shrink-0 text-[12pt]">{'ABCD'[i]})</span>
-            <div className="prose prose-sm max-w-none text-[12pt]">
+            <div className="markdown-body prose prose-sm min-w-0 max-w-none text-[12pt]">
               <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
                 {ensureMathWrapped(opt)}
               </ReactMarkdown>
@@ -125,7 +125,7 @@ export const StudentPreviewModal = ({
         {q.options.map((opt, i) => (
           <div key={i} className="flex items-start gap-2 text-[12pt]">
             <span className="font-bold shrink-0">{TF_LABELS[i]})</span>
-            <div className="prose prose-sm max-w-none">
+            <div className="markdown-body prose prose-sm min-w-0 max-w-none">
               <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
                 {ensureMathWrapped(opt)}
               </ReactMarkdown>

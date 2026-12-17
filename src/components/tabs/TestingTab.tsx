@@ -534,23 +534,23 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
       className="h-full flex flex-col gap-0 overflow-hidden"
     >
       {/* Mode Selector — compact horizontal cards to save vertical space */}
-      <div className="grid grid-cols-3 gap-2 p-4 pb-0 flex-shrink-0">
+      <div className="grid grid-cols-1 gap-2 p-3 pb-0 flex-shrink-0 sm:grid-cols-3 sm:p-4 sm:pb-0">
         {(Object.keys(modeContent) as TestingMode[]).map((mode) => (
           <button
             key={mode}
             onClick={() => setActiveMode(mode)}
-            className={`p-3 rounded-2xl border-2 transition-all flex items-center gap-2.5 text-left ${
+            className={`flex min-w-0 items-center gap-2 rounded-2xl border-2 p-2.5 text-left transition-all sm:gap-2.5 sm:p-3 ${
               activeMode === mode
                 ? 'bg-primary border-primary text-white shadow-lg shadow-blue-100'
                 : 'bg-white border-slate-100 text-slate-600 hover:border-blue-200 shadow-sm'
             }`}
           >
-            <div className={`p-2 rounded-xl shrink-0 ${activeMode === mode ? 'bg-white/20' : 'bg-blue-50 text-primary'}`}>
+            <div className={`shrink-0 rounded-xl p-1.5 sm:p-2 ${activeMode === mode ? 'bg-white/20' : 'bg-blue-50 text-primary'}`}>
               {modeContent[mode].icon}
             </div>
             <div className="min-w-0">
-              <h3 className="font-black text-sm leading-tight truncate">{modeContent[mode].title}</h3>
-              <p className={`text-[10px] mt-0.5 leading-tight line-clamp-1 ${activeMode === mode ? 'text-blue-100' : 'text-slate-400'}`}>
+              <h3 className="truncate text-xs font-black leading-tight sm:text-sm">{modeContent[mode].title}</h3>
+              <p className={`mt-0.5 hidden text-[10px] leading-tight line-clamp-1 sm:block ${activeMode === mode ? 'text-blue-100' : 'text-slate-400'}`}>
                 {modeContent[mode].desc}
               </p>
             </div>

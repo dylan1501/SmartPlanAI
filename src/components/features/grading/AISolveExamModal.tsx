@@ -78,7 +78,7 @@ export const AISolveExamModal = ({ isOpen, isLoading, content, onChange, onCance
 
                   <div className="flex-1 overflow-y-auto px-8 py-4">
                     {previewMode ? (
-                      <div className="prose prose-slate max-w-none">
+                      <div className="markdown-body prose prose-slate min-w-0 max-w-none overflow-x-auto break-words">
                         <ReactMarkdown>{content}</ReactMarkdown>
                       </div>
                     ) : (

@@ -515,3 +515,58 @@ body:has(.w-md-editor-fullscreen) header {
   .has-exam-codes .teacher-submission-row { grid-template-columns: 1rem minmax(0, 1fr) 6rem; }
   .teacher-submission-exam { grid-column: 3; justify-self: stretch; }
 }
+
+/* ===== Render an toàn cho nội dung AI (Markdown / LaTeX / bảng / code) ===== */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+.markdown-body,
+.wmde-markdown,
+.prose {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.markdown-body > *,
+.wmde-markdown > *,
+.prose > * { max-width: 100%; }
+.markdown-body p, .wmde-markdown p, .prose p,
+.markdown-body li, .wmde-markdown li, .prose li,
+.markdown-body blockquote, .wmde-markdown blockquote, .prose blockquote {
+  overflow-wrap: anywhere;
+}
+.markdown-body a, .wmde-markdown a, .prose a {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.markdown-body pre, .wmde-markdown pre, .prose pre {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.markdown-body code, .wmde-markdown code, .prose code { overflow-wrap: anywhere; }
+.markdown-body img, .wmde-markdown img, .prose img { max-width: 100%; height: auto; }
+.markdown-body table, .wmde-markdown table, .prose table { max-width: 100%; }
+.markdown-body th, .markdown-body td,
+.wmde-markdown th, .wmde-markdown td,
+.prose th, .prose td { overflow-wrap: anywhere; word-break: break-word; }
+.markdown-body .katex-display,
+.wmde-markdown .katex-display,
+.prose .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
+  -webkit-overflow-scrolling: touch;
+}
+.markdown-body .katex, .wmde-markdown .katex, .prose .katex { max-width: 100%; }
+.markdown-body .katex-display > .katex,
+.wmde-markdown .katex-display > .katex,
+.prose .katex-display > .katex { white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .markdown-body h1 { font-size: 1.35rem; }
+  .markdown-body h2 { font-size: 1.15rem; }
+  .markdown-body h3 { font-size: 1.05rem; }
+  .markdown-body table th, .markdown-body table td { padding: 0.6rem 0.5rem; }
+}

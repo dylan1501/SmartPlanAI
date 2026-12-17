@@ -243,7 +243,7 @@ export const QuestionBankModal = ({ exams, onClose, onAddQuestions }: QuestionBa
                             </span>
                           </div>
                           
-                          <div className="prose prose-sm prose-slate max-w-none mb-3 font-medium text-slate-800">
+                          <div className="markdown-body prose prose-sm prose-slate mb-3 min-w-0 max-w-none font-medium text-slate-800">
                             <ReactMarkdown remarkPlugins={[remarkMath, remarkGfm]} rehypePlugins={[rehypeKatex]}>
                               {q.content}
                             </ReactMarkdown>

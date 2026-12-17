@@ -99,6 +99,7 @@ export const Sidebar = ({
               key={item.id}
               onClick={() => {
                 item.id === 'creator' ? onCreatorTabClick() : setActiveTab(item.id as any);
+                if (window.innerWidth < 768) setIsSidebarOpen(false);
               }}
               title={item.label}
               aria-label={item.label}
@@ -127,7 +128,10 @@ export const Sidebar = ({
 
       <div className="p-3 space-y-1 border-t border-slate-50 mt-auto">
         <button
-          onClick={() => setIsSettingsOpen(true)}
+          onClick={() => {
+            setIsSettingsOpen(true);
+            if (window.innerWidth < 768) setIsSidebarOpen(false);
+          }}
           title="Cài đặt"
           aria-label="Cài đặt"
           className={cn('w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-500 hover:bg-slate-50 transition-all group', !isSidebarOpen && 'md:justify-center md:px-0')}

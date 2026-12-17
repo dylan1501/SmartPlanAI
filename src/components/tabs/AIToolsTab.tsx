@@ -205,7 +205,7 @@ export const AIToolsTab = ({ data, isLoading, setIsLoading, showToast, setActive
       </section>
 
       <section id="prompt-writer-panel" className="grid gap-6 lg:grid-cols-12">
-        <div className="rounded-xl border border-[#c0c7d3] bg-white p-6 shadow-sm lg:col-span-7">
+        <div className="min-w-0 rounded-xl border border-[#c0c7d3] bg-white p-6 shadow-sm lg:col-span-7">
           <div className="mb-6 flex items-center gap-3 border-b border-[#c0c7d3]/50 pb-4">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#d2e4ff] text-[#005ea1]">
               <WandSparkles className="h-5 w-5" />
@@ -286,7 +286,7 @@ export const AIToolsTab = ({ data, isLoading, setIsLoading, showToast, setActive
           </div>
         </div>
 
-        <div className="flex h-full flex-col rounded-xl border border-[#c0c7d3] bg-white p-6 shadow-sm lg:col-span-5">
+        <div className="flex h-full min-w-0 flex-col rounded-xl border border-[#c0c7d3] bg-white p-6 shadow-sm lg:col-span-5">
           <div className="mb-4 flex items-center justify-between gap-3 border-b border-[#c0c7d3]/50 pb-4">
             <div>
               <h3 className="font-['Plus_Jakarta_Sans'] text-xl font-semibold text-[#121c2c]">Kết quả</h3>
@@ -302,7 +302,7 @@ export const AIToolsTab = ({ data, isLoading, setIsLoading, showToast, setActive
             </button>
           </div>
 
-          <div className="min-h-[420px] flex-1 rounded-lg border border-dashed border-[#c0c7d3] bg-[#f9f9ff] p-5">
+          <div className="min-h-[420px] min-w-0 flex-1 overflow-x-auto rounded-lg border border-dashed border-[#c0c7d3] bg-[#f9f9ff] p-5">
             {!generatedPrompt ? (
               <div className="flex h-[360px] flex-col items-center justify-center text-center text-[#414751]">
                 <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#dee8ff] text-[#414751]/60">

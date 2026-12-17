@@ -164,7 +164,7 @@ export const ViewPlanModal = ({ plan, data, showToast, onClose, onEdit }: ViewPl
               </div>
             </div>
             <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-8">
-              <div data-testid="lesson-plan-preview" className="prose prose-slate max-w-none markdown-body">
+              <div data-testid="lesson-plan-preview" className="markdown-body prose prose-slate min-w-0 max-w-none overflow-x-auto">
                 <ReactMarkdown
                   remarkPlugins={[remarkGfm, remarkMath]}
                   rehypePlugins={[rehypeKatex]}

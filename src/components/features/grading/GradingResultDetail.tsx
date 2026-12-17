@@ -205,18 +205,18 @@ export const GradingResultDetail = ({ result, onClose, settings, onSaveDetails }
             className="bg-white w-full max-w-4xl max-h-[90vh] rounded-[48px] shadow-2xl overflow-hidden flex flex-col"
           >
             {/* ── Header ── */}
-            <div className="p-8 border-b border-slate-50 flex items-center justify-between bg-slate-50/50 flex-shrink-0">
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 bg-blue-600 rounded-3xl flex items-center justify-center text-white shadow-xl shadow-blue-100">
+            <div className="p-5 sm:p-8 border-b border-slate-50 flex items-center justify-between gap-3 bg-slate-50/50 flex-shrink-0">
+              <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-3xl bg-blue-600 text-white shadow-xl shadow-blue-100 sm:h-14 sm:w-14">
                   <User className="w-6 h-6" />
                 </div>
-                <div>
-                  <h2 className="text-xl font-black text-slate-800">Chi tiết: {result.studentName}</h2>
-                  <div className="flex items-center gap-3 mt-1">
+                <div className="min-w-0">
+                  <h2 className="break-words text-lg font-black text-slate-800 sm:text-xl">Chi tiết: {result.studentName}</h2>
+                  <div className="mt-1 flex flex-wrap items-center gap-2 sm:gap-3">
                     <span className="text-xs font-bold text-blue-500 bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
                       Điểm: {result.score}/{result.maxScore}
                     </span>
-                    <span className="text-[10px] text-slate-400">{result.fileName}</span>
+                    <span className="max-w-[180px] truncate text-[10px] text-slate-400" title={result.fileName}>{result.fileName}</span>
                   </div>
                 </div>
               </div>
@@ -231,7 +231,7 @@ export const GradingResultDetail = ({ result, onClose, settings, onSaveDetails }
             {/* ── Body ── */}
             <div className="flex-1 overflow-y-auto p-8 space-y-6">
               {/* Strengths / Weaknesses */}
-              <div className="grid grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
                 <div className="bg-green-50/80 p-6 rounded-[32px] border border-green-100">
                   <h4 className="font-bold text-green-700 text-sm mb-3 flex items-center gap-2">
                     <Award className="w-4 h-4" /> Điểm mạnh
@@ -336,7 +336,7 @@ export const GradingResultDetail = ({ result, onClose, settings, onSaveDetails }
                 <summary className="text-xs font-semibold text-slate-400 cursor-pointer select-none hover:text-slate-600 transition-colors">
                   Xem trước định dạng Markdown ▸
                 </summary>
-                <div className="mt-4 bg-white p-6 rounded-[24px] border border-slate-100 prose prose-slate max-w-none text-sm">
+                <div className="markdown-body prose prose-slate mt-4 min-w-0 max-w-none overflow-x-auto rounded-[24px] border border-slate-100 bg-white p-4 text-sm sm:p-6">
                   <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{editedDetails}</ReactMarkdown>
                 </div>
               </details>

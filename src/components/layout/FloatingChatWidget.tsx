@@ -96,15 +96,15 @@ export const FloatingChatWidget = ({
                 </div>
               )}
               {chatMessages.map((msg, idx) => (
-                <div key={idx} className={cn("flex", msg.role === 'user' ? "justify-end" : "justify-start")}>
+                <div key={idx} className={cn("flex min-w-0", msg.role === 'user' ? "justify-end" : "justify-start")}>
                   <div className={cn(
-                    "max-w-[85%] p-3 rounded-2xl text-sm shadow-sm",
+                    "min-w-0 max-w-[85%] break-words rounded-2xl p-3 text-sm shadow-sm",
                     msg.role === 'user' 
                       ? "bg-blue-600 text-white rounded-tr-none" 
                       : "bg-slate-100 text-slate-800 rounded-tl-none border border-slate-200"
                   )}>
                     {msg.role === 'ai' ? (
-                      <div className="markdown-body text-xs sm:text-sm">
+                      <div className="markdown-body min-w-0 max-w-full text-xs sm:text-sm">
                         <ReactMarkdown
                           remarkPlugins={[remarkGfm, remarkMath]}
                           rehypePlugins={[rehypeRaw, rehypeKatex]}

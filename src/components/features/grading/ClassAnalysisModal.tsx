@@ -46,7 +46,7 @@ export const ClassAnalysisModal = ({ isOpen, isLoading, content, sessionTitle, o
                   <p className="text-sm font-medium">AI đang phân tích kết quả cả lớp...</p>
                 </div>
               ) : (
-                <div className="prose prose-slate max-w-none">
+                <div className="markdown-body prose prose-slate min-w-0 max-w-none overflow-x-auto break-words">
                   <ReactMarkdown>{content}</ReactMarkdown>
                 </div>
               )}

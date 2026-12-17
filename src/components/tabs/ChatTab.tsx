@@ -132,7 +132,7 @@ export const ChatTab = ({
                 <div
                   key={idx}
                   className={cn(
-                    'flex gap-3',
+                    'flex min-w-0 gap-3',
                     msg.role === 'user' ? 'justify-end' : 'justify-start'
                   )}
                 >
@@ -143,14 +143,14 @@ export const ChatTab = ({
                   )}
                   <div
                     className={cn(
-                      'max-w-[88%] rounded-3xl px-5 py-4 text-sm leading-6 shadow-sm sm:max-w-[78%]',
+                      'min-w-0 max-w-[88%] break-words rounded-3xl px-5 py-4 text-sm leading-6 shadow-sm sm:max-w-[78%]',
                       msg.role === 'user'
                         ? 'rounded-tr-md bg-[var(--dewey-blue)] text-white'
                         : 'rounded-tl-md border border-slate-200/80 bg-blue-50/70 text-slate-800'
                     )}
                   >
                     {msg.role === 'ai' ? (
-                      <div className="markdown-body text-sm leading-7 [&_*:last-child]:mb-0">
+                      <div className="markdown-body min-w-0 max-w-full text-sm leading-7 [&_*:last-child]:mb-0">
                         <ReactMarkdown
                           remarkPlugins={[remarkGfm, remarkMath]}
                           rehypePlugins={[rehypeRaw, rehypeKatex]}
@@ -159,7 +159,7 @@ export const ChatTab = ({
                         </ReactMarkdown>
                       </div>
                     ) : (
-                      <p className="whitespace-pre-wrap">{msg.text}</p>
+                      <p className="whitespace-pre-wrap break-words">{msg.text}</p>
                     )}
                   </div>
                 </div>
