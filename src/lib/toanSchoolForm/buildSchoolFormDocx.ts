@@ -314,7 +314,7 @@ export const buildSchoolFormDocument = (m: ToanLessonModel, images: FigureImages
   body.push(...bullets(m.btvn.length ? m.btvn : ['(chưa có)']));
 
   return new Document({
-    creator: 'SmartPlan AI',
+    creator: 'SmartPlanAI',
     title: m.header.tenBai || 'Giao an Toan',
     styles: { default: { document: { run: { font: FONT, size: SZ }, paragraph: { spacing: { line: 264 } } } } },
     sections: [

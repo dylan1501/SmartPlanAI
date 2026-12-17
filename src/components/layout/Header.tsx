@@ -149,7 +149,7 @@ export const Header = ({ activeTab, data, userId, setIsSettingsOpen, setActiveTa
       case 'lessonSchedule': return 'Lịch báo giảng';
       case 'aiBilling': return 'Chi phí AI';
       case 'admin': return 'Quản trị hệ thống';
-      default: return 'SmartPlan AI';
+      default: return 'SmartPlanAI';
     }
   };
 

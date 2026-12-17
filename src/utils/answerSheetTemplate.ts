@@ -8,7 +8,7 @@ export const generateAnswerSheetHTML = (): string => `<!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<title>Phiếu Trả Lời – SmartPlan AI</title>
+<title>Phiếu Trả Lời – SmartPlanAI</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Times New Roman', serif; font-size: 11pt; color: #000; background: #fff; }
@@ -98,7 +98,7 @@ export const generateAnswerSheetHTML = (): string => `<!DOCTYPE html>
 <body>
 
 <div class="print-bar no-print">
-  <span>📋 Phiếu Trả Lời – SmartPlan AI &nbsp;|&nbsp; In ra → Học sinh điền tay → Chụp ảnh → Tải lên chấm bài</span>
+  <span>📋 Phiếu Trả Lời – SmartPlanAI &nbsp;|&nbsp; In ra → Học sinh điền tay → Chụp ảnh → Tải lên chấm bài</span>
   <div style="display:flex;gap:8px">
     <button class="btn-print" onclick="window.print()">🖨 In ngay / Lưu PDF</button>
     <button class="btn-close" onclick="window.close()">✕ Đóng</button>
@@ -225,7 +225,7 @@ ${Array.from({ length: 3 }, (_, i) => `<div class="essay-block">
 
 <!-- ═══════════════════ FOOTER ════════════════════════════════════════════ -->
 <div class="footer">
-  Phiếu trả lời chuẩn – SmartPlan AI &nbsp;|&nbsp;
+  Phiếu trả lời chuẩn – SmartPlanAI &nbsp;|&nbsp;
   Sau khi làm bài: chụp ảnh rõ nét (ánh sáng đều, không nghiêng &gt; 10°) → tải lên hệ thống để AI chấm tự động.
 </div>
 
@@ -236,7 +236,7 @@ export const generateAnswerKeyTemplateHTML = (): string => `<!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<title>Mẫu Đáp Án Chuẩn – SmartPlan AI</title>
+<title>Mẫu Đáp Án Chuẩn – SmartPlanAI</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Times New Roman', serif; font-size: 11pt; background: #fff; color: #000; }
@@ -269,7 +269,7 @@ export const generateAnswerKeyTemplateHTML = (): string => `<!DOCTYPE html>
 <body>
 
 <div class="print-bar no-print">
-  <span>📝 Mẫu Đáp Án Chuẩn – SmartPlan AI &nbsp;|&nbsp; Điền đáp án vào bảng → Tải lên cùng đề bài khi chấm</span>
+  <span>📝 Mẫu Đáp Án Chuẩn – SmartPlanAI &nbsp;|&nbsp; Điền đáp án vào bảng → Tải lên cùng đề bài khi chấm</span>
   <div style="display:flex;gap:8px">
     <button class="btn-print" onclick="window.print()">🖨 In / Lưu PDF</button>
     <button class="btn-close" onclick="window.close()">✕ Đóng</button>
@@ -363,7 +363,7 @@ export const generateAnswerKeyTemplateHTML = (): string => `<!DOCTYPE html>
 </table>
 
 <div style="margin-top:12px;font-size:9pt;color:#555;border-top:1px solid #ccc;padding-top:6px;text-align:center">
-  Mẫu đáp án chuẩn – SmartPlan AI &nbsp;|&nbsp;
+  Mẫu đáp án chuẩn – SmartPlanAI &nbsp;|&nbsp;
   Lưu ý: Càng điền chi tiết điểm thành phần → AI chấm tự luận càng chính xác
 </div>
 

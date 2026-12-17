@@ -303,7 +303,7 @@ const ParentPortalContent = () => {
             <HeartHandshake className="h-7 w-7 text-white" />
           </div>
           <p className="mt-3 text-xl font-black tracking-tight text-slate-900">Cổng phụ huynh</p>
-          <p className="text-sm font-semibold text-slate-400">SmartPlan AI · Báo cáo học tập của con</p>
+          <p className="text-sm font-semibold text-slate-400">SmartPlanAI · Báo cáo học tập của con</p>
         </div>
         <div className="rounded-[2rem] border border-slate-100 bg-white p-7 shadow-xl shadow-slate-200/60">{children}</div>
       </div>

@@ -267,7 +267,7 @@ export const exportAnswerKeyWord = async (
   }
 
   const doc = new Document({
-    creator: 'SmartPlan AI',
+    creator: 'SmartPlanAI',
     title: 'Đáp án và Hướng dẫn chấm',
     sections: [
       {

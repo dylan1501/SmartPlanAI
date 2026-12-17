@@ -14,7 +14,7 @@ const withStorage = (data: Record<string, string>, run: () => void) => {
 
 describe('giá trị điền sẵn cho chủ dự án', () => {
   it('chủ dự án (cả hai mail admin) có tên trường + tên giáo viên; giáo viên khác không có gì', () => {
-    expect(ownerBrandingDefaults(OWNER)).toEqual({ schoolName: 'The Dewey Schools', teacherName: 'Vũ Việt Cường' });
+    expect(ownerBrandingDefaults(OWNER)).toEqual({ schoolName: 'SmartPlanAI', teacherName: 'Vũ Việt Cường' });
     expect(ownerBrandingDefaults('cuong.vuviet@thedeweyschools.edu.vn')).not.toBeNull();
     expect(ownerBrandingDefaults('co.lan@truong.vn')).toBeNull();
     expect(ownerBrandingDefaults(null)).toBeNull();
@@ -30,7 +30,7 @@ describe('giá trị điền sẵn cho chủ dự án', () => {
 
   it('giá trị đã lưu trên máy luôn thắng giá trị điền sẵn; chỗ trống mới lấy điền sẵn', () => {
     withStorage({}, () => {
-      expect(effectiveBranding(OWNER)).toMatchObject({ schoolName: 'The Dewey Schools', teacherName: 'Vũ Việt Cường' });
+      expect(effectiveBranding(OWNER)).toMatchObject({ schoolName: 'SmartPlanAI', teacherName: 'Vũ Việt Cường' });
       expect(effectiveBranding('co.lan@truong.vn')).toMatchObject({ schoolName: '', teacherName: '' });
       expect(effectiveClassProgram('c1', '11 Columbus', OWNER)).toBe('TDS');
     });

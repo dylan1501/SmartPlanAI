@@ -1214,7 +1214,7 @@ export const AdaptiveStudentPortalPage = () => {
               className="min-h-[72vh]"
               scrolling="auto"
               style={{ width: '100%', height: 'calc(100dvh - 18rem)', minHeight: '72vh', border: 'none', borderRadius: 16, display: 'block' }}
-              title="Bài học Dewey"
+              title="Bài học SmartPlanAI"
             />
             {isSaving && (
               <div className="mt-3 rounded-2xl bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-700">

@@ -1,6 +1,22 @@
 import { useState, useRef, useEffect, useCallback, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import Swal from 'sweetalert2';
+import {
+  ArrowRight,
+  BookOpenCheck,
+  Bot,
+  CheckCircle2,
+  ClipboardCheck,
+  FileText,
+  GraduationCap,
+  Library,
+  NotebookPen,
+  PlayCircle,
+  ShieldCheck,
+  Sparkles,
+  Users,
+  WandSparkles,
+} from 'lucide-react';
 
 // Hooks
 import { useAuth } from './hooks/useAuth';
@@ -248,130 +264,376 @@ export default function App() {
   }
 
   if (!user) {
-    const highlights = [
-      { label: 'Soạn giáo án', value: 'AI Co-pilot', tone: 'bg-[#d2e4ff] text-[#005ea1]' },
-      { label: 'Đề kiểm tra', value: 'Ma trận Smart Grid', tone: 'bg-emerald-50 text-emerald-700' },
-      { label: 'Xuất file', value: 'Word/PDF A4', tone: 'bg-amber-50 text-amber-700' },
+    const heroPoints = [
+      'Soạn giáo án theo CV 5512 và môn Toán',
+      'Tạo đề, chấm bài và quản lý lớp học',
+      'Xuất Word / PDF / LaTeX chuẩn A4',
+    ];
+    const features = [
+      {
+        icon: WandSparkles,
+        title: 'Soạn giáo án bằng AI',
+        desc: 'Tạo giáo án CV 5512, Toán hoặc mẫu riêng theo mục tiêu, thời lượng và tài liệu tham khảo trong vài phút.',
+        tone: 'bg-blue-50 text-blue-700',
+      },
+      {
+        icon: NotebookPen,
+        title: 'Ma trận đề & thi online',
+        desc: 'Dựng đề theo ma trận, nhập đề từ PDF/Word, phát hành mã thi và trộn đề tự động.',
+        tone: 'bg-violet-50 text-violet-700',
+      },
+      {
+        icon: ClipboardCheck,
+        title: 'Chấm tự luận bằng AI',
+        desc: 'Nhận ảnh bài làm, chấm theo rubric; giáo viên xem lại và chỉnh nhận xét trước khi trả bài.',
+        tone: 'bg-emerald-50 text-emerald-700',
+      },
+      {
+        icon: Users,
+        title: 'Quản lý lớp & sổ điểm',
+        desc: 'Lớp học, bài tập, sổ điểm nhiều chiều, đồng bộ Google Sheet và chia sẻ với phụ huynh.',
+        tone: 'bg-amber-50 text-amber-700',
+      },
+      {
+        icon: BookOpenCheck,
+        title: 'Bài học tương tác',
+        desc: 'Bài học nhiều bước với mô phỏng, luyện tập cá nhân hoá theo năng lực từng học sinh.',
+        tone: 'bg-rose-50 text-rose-700',
+      },
+      {
+        icon: Library,
+        title: 'Thư viện & mẫu tài liệu',
+        desc: 'Lưu giáo án cá nhân, chia sẻ cộng đồng và tái sử dụng mẫu đã được giáo viên duyệt.',
+        tone: 'bg-cyan-50 text-cyan-700',
+      },
+    ];
+    const steps = [
+      { n: '01', title: 'Chọn mục tiêu & chương trình', desc: 'Chọn lớp, môn, tuần học theo PPCT và tải tài liệu tham khảo nếu có.' },
+      { n: '02', title: 'AI soạn bản nháp', desc: 'SmartPlanAI tạo giáo án, đề kiểm tra hoặc nhận xét theo đúng mẫu bạn chọn.' },
+      { n: '03', title: 'Kiểm tra & giao việc', desc: 'Biên tập trực tiếp, xuất Word/PDF hoặc giao bài, phát đề cho học sinh.' },
     ];
 
     return (
-      <div className="min-h-screen bg-[#f8f9ff] text-[#0d1c2e]">
-        <header className="sticky top-0 z-30 border-b border-[#c0c7d3]/50 bg-white/90 backdrop-blur-xl">
-          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#005ea1] text-lg font-black text-white shadow-sm shadow-blue-100">D</div>
-              <div>
-                <p className="text-base font-black tracking-tight text-[#005ea1]">Giao An Dewey</p>
-                <p className="hidden text-[11px] font-semibold uppercase tracking-[0.16em] text-[color:var(--dewey-muted)] sm:block">AI lesson workspace</p>
-              </div>
-            </div>
-            <nav className="hidden items-center gap-6 text-sm font-semibold text-[#414751] md:flex">
-              <a href="#features" className="hover:text-[#005ea1]">Tính năng</a>
+      <div className="min-h-screen bg-[#f6f8fc] font-sans text-slate-900">
+        <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
+          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+            <a href="#top" className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-400 text-white shadow-lg shadow-blue-200">
+                <Sparkles className="h-5 w-5" />
+              </span>
+              <span className="flex flex-col leading-none">
+                <span className="text-[17px] font-black tracking-tight text-slate-950">
+                  SmartPlan<span className="text-blue-600">AI</span>
+                </span>
+                <span className="mt-1 hidden text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 sm:block">Trợ lý sư phạm</span>
+              </span>
+            </a>
+
+            <nav className="hidden items-center gap-8 text-sm font-semibold text-slate-600 md:flex">
+              <a href="#features" className="transition hover:text-blue-700">Tính năng</a>
+              <a href="#workflow" className="transition hover:text-blue-700">Quy trình</a>
+              <a href="#cta" className="transition hover:text-blue-700">Bắt đầu</a>
             </nav>
+
             <div className="flex items-center gap-2">
-              <button onClick={handleDemoLogin} className="hidden rounded-full border border-[#c0c7d3] px-4 py-2 text-sm font-bold text-[#414751] transition hover:border-[#005ea1]/40 hover:bg-[#eff4ff] hover:text-[#005ea1] sm:inline-flex">Dùng thử</button>
-              <button onClick={handleLogin} className="rounded-full bg-[#005ea1] px-4 py-2 text-sm font-bold text-white shadow-sm shadow-blue-100 transition hover:bg-[#2178c3]">Đăng nhập</button>
+              <button
+                onClick={handleDemoLogin}
+                className="hidden rounded-xl px-4 py-2 text-sm font-bold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:inline-flex"
+              >
+                Dùng thử
+              </button>
+              <button
+                onClick={handleLogin}
+                className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-blue-200 transition hover:bg-blue-800"
+              >
+                Đăng nhập
+                <ArrowRight className="h-4 w-4" />
+              </button>
             </div>
           </div>
         </header>
 
-        <main>
-          <section className="relative overflow-hidden border-b border-[#d4e4fc] px-4 py-16 sm:px-6 lg:py-24">
-            <div className="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full bg-[#dce9ff] blur-3xl" />
-            <div className="pointer-events-none absolute -left-24 top-56 h-80 w-80 rounded-full bg-[#d2e4ff] blur-3xl" />
-            <div className="relative mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1.02fr_0.98fr]">
-              <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} className="space-y-7">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#9fcaff]/60 bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-[#005ea1] shadow-sm">
-                  ✨ Trợ lý AI cho giáo viên Việt Nam
+        <main id="top">
+          <section className="relative overflow-hidden">
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_85%_15%,rgba(37,99,235,0.16),transparent_60%),radial-gradient(45%_45%_at_10%_60%,rgba(34,211,238,0.12),transparent_65%)]" />
+            <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:pb-24 lg:pt-20">
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="space-y-7">
+                <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/80 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-blue-700 shadow-sm">
+                  <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+                  Nền tảng AI cho giáo viên Việt Nam
                 </div>
+
                 <div className="space-y-5">
-                  <h1 className="max-w-3xl text-balance text-4xl font-black leading-tight tracking-[-0.03em] text-[#0d1c2e] sm:text-5xl lg:text-6xl">
-                    Soạn giáo án, tạo đề và quản lý lớp học trong một workspace rõ&nbsp;ràng.
+                  <h1 className="max-w-3xl text-balance text-4xl font-black leading-[1.08] tracking-[-0.03em] text-slate-950 sm:text-5xl lg:text-[3.4rem]">
+                    Soạn giáo án, tạo đề và chấm bài{' '}
+                    <span className="bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-500 bg-clip-text text-transparent">
+                      nhanh hơn, gọn hơn.
+                    </span>
                   </h1>
-                  <p className="max-w-2xl text-base leading-8 text-[#414751] sm:text-lg">
-                    Giao An Dewey giúp giáo viên tạo giáo án theo mục tiêu, biên soạn đề kiểm tra, xuất Word/PDF chuẩn A4, chấm tự luận bằng AI và theo dõi học tập thích ứng — giảm thao tác lặp lại, giữ chất lượng sư phạm.
+                  <p className="max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
+                    SmartPlanAI đồng hành cùng giáo viên từ khâu chuẩn bị bài dạy, ra đề kiểm tra, chấm tự luận bằng AI
+                    đến quản lý lớp học và theo dõi tiến bộ của học sinh — tất cả trong một workspace rõ ràng.
                   </p>
                 </div>
+
                 <div className="flex flex-col gap-3 sm:flex-row">
-                  <button onClick={handleLogin} className="inline-flex items-center justify-center rounded-2xl bg-[#005ea1] px-6 py-4 text-sm font-black text-white shadow-lg shadow-blue-100 transition hover:-translate-y-0.5 hover:bg-[#2178c3]">
-                    Đăng nhập với Google để bắt đầu
+                  <button
+                    onClick={handleLogin}
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-700 px-6 py-4 text-sm font-black text-white shadow-xl shadow-blue-200/70 transition hover:-translate-y-0.5 hover:bg-blue-800"
+                  >
+                    Đăng nhập với Google
+                    <ArrowRight className="h-4 w-4" />
                   </button>
-                  <button onClick={handleDemoLogin} className="inline-flex items-center justify-center rounded-2xl border border-[#c0c7d3] bg-white px-6 py-4 text-sm font-black text-[#005ea1] transition hover:-translate-y-0.5 hover:border-[#005ea1]/40 hover:bg-[#eff4ff]">
+                  <button
+                    onClick={handleDemoLogin}
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-4 text-sm font-black text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+                  >
+                    <PlayCircle className="h-5 w-5" />
                     Xem chế độ demo
                   </button>
                 </div>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  {highlights.map(item => (
-                    <div key={item.label} className="rounded-2xl border border-[#c0c7d3]/50 bg-white p-4 shadow-[0_4px_12px_rgba(0,94,161,0.06)]">
-                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[color:var(--dewey-muted)]">{item.label}</p>
-                      <p className={`mt-2 inline-flex rounded-full px-3 py-1 text-xs font-bold ${item.tone}`}>{item.value}</p>
-                    </div>
+
+                <ul className="grid gap-2.5 pt-1 sm:max-w-2xl">
+                  {heroPoints.map(point => (
+                    <li key={point} className="flex items-center gap-2.5 text-sm font-semibold text-slate-600">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                      {point}
+                    </li>
                   ))}
-                </div>
+                </ul>
               </motion.div>
 
-              <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }} className="relative">
-                <div className="rounded-[2rem] border border-[#c0c7d3]/60 bg-white p-4 shadow-[0_24px_80px_rgba(0,94,161,0.14)]">
-                  <div className="rounded-[1.5rem] bg-[#f0f3ff] p-5">
-                    <div className="flex items-center justify-between border-b border-[#c0c7d3]/40 pb-4">
-                      <div>
-                        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#005ea1]">Bảng điều khiển</p>
-                        <h2 className="mt-1 text-xl font-black text-[#0d1c2e]">Tuần học hôm nay</h2>
-                      </div>
-                      <div className="rounded-2xl bg-white px-3 py-2 text-xs font-bold text-emerald-700">Sẵn sàng</div>
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="relative">
+                <div className="rounded-[2rem] border border-slate-200/80 bg-white p-3 shadow-[0_30px_90px_-40px_rgba(30,64,175,0.55)]">
+                  <div className="flex items-center gap-2 border-b border-slate-100 px-3 pb-3 pt-1">
+                    <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                    <div className="ml-3 flex-1 rounded-lg bg-slate-50 px-3 py-1.5 text-[11px] font-semibold text-slate-400">
+                      smartplanai.vercel.app
                     </div>
-                    <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                      {[
-                        ['Giáo án Vật lí 12', '📘', 'Mẫu giáo án theo CV 5512, tự động chia hoạt động theo thời lượng.'],
-                        ['Đề kiểm tra Toán 10', '🧩', 'Ma trận đề 2 mặt, trộn câu hỏi và đáp án trong 1 click.'],
-                        ['Chấm tự luận Văn', '✍️', 'AI chấm theo rubric, gợi ý nhận xét chi tiết từng bài.'],
-                        ['Lộ trình cá nhân hoá', '🎯', 'Gợi ý bài tập theo năng lực từng học sinh.'],
-                      ].map(([title, icon, desc]) => (
-                        <div key={title} className="rounded-2xl border border-white/70 bg-white p-4 shadow-sm">
-                          <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#d2e4ff] text-lg">{icon}</div>
-                          <p className="text-sm font-black text-[#0d1c2e]">{title}</p>
-                          <p className="mt-1 text-xs leading-5 text-[color:var(--dewey-muted)]">{desc}</p>
-                        </div>
+                  </div>
+
+                  <div className="mt-3 flex gap-3 rounded-[1.35rem] bg-slate-50/80 p-3">
+                    <div className="hidden w-14 flex-col items-center gap-3 rounded-2xl bg-white py-4 shadow-sm sm:flex">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-cyan-400 text-white">
+                        <Sparkles className="h-4 w-4" />
+                      </span>
+                      {[FileText, Users, ClipboardCheck, Library].map((Icon, index) => (
+                        <span
+                          key={index}
+                          className={`flex h-8 w-8 items-center justify-center rounded-xl ${index === 0 ? 'bg-blue-50 text-blue-700' : 'text-slate-400'}`}
+                        >
+                          <Icon className="h-4 w-4" />
+                        </span>
                       ))}
                     </div>
-                    <div className="mt-5 rounded-2xl bg-[#005ea1] p-5 text-white">
-                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/70">AI Co-pilot</p>
-                      <p className="mt-2 text-sm leading-6 text-white/90">“Tạo hoạt động khởi động 5 phút, phân hoá cho 3 nhóm năng lực và kèm rubric đánh giá.”</p>
+
+                    <div className="min-w-0 flex-1 space-y-3">
+                      <div className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm">
+                        <div>
+                          <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">Bảng điều khiển</p>
+                          <p className="mt-1 text-sm font-black text-slate-900">Chào thầy cô, hôm nay dạy bài gì?</p>
+                        </div>
+                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-md shadow-blue-200">
+                          <GraduationCap className="h-4 w-4" />
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2">
+                        {[
+                          ['Giáo án', '12', 'text-blue-700', 'bg-blue-50'],
+                          ['Đề thi', '05', 'text-violet-700', 'bg-violet-50'],
+                          ['Đã chấm', '48', 'text-emerald-700', 'bg-emerald-50'],
+                        ].map(([label, value, textTone, bgTone]) => (
+                          <div key={label} className="rounded-2xl bg-white p-3 shadow-sm">
+                            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{label}</p>
+                            <p className={`mt-1 inline-flex rounded-lg px-2 py-0.5 text-lg font-black ${bgTone} ${textTone}`}>{value}</p>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <div className="rounded-2xl bg-white p-3.5 shadow-sm">
+                          <div className="flex items-center gap-2">
+                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+                              <FileText className="h-3.5 w-3.5" />
+                            </span>
+                            <p className="text-xs font-black text-slate-800">Giáo án Toán 12</p>
+                          </div>
+                          <p className="mt-2 text-[11px] leading-5 text-slate-500">Ứng dụng đạo hàm tìm giá trị lớn nhất, nhỏ nhất.</p>
+                          <div className="mt-2.5 h-1.5 rounded-full bg-slate-100">
+                            <div className="h-1.5 w-4/5 rounded-full bg-blue-600" />
+                          </div>
+                        </div>
+                        <div className="rounded-2xl bg-white p-3.5 shadow-sm">
+                          <div className="flex items-center gap-2">
+                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+                              <ShieldCheck className="h-3.5 w-3.5" />
+                            </span>
+                            <p className="text-xs font-black text-slate-800">Chấm bài tự luận</p>
+                          </div>
+                          <p className="mt-2 text-[11px] leading-5 text-slate-500">AI chấm theo rubric, thầy cô duyệt trước khi trả.</p>
+                          <div className="mt-2.5 flex items-center gap-1.5 text-[10px] font-bold text-emerald-600">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            Sẵn sàng trả bài
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2.5 rounded-2xl bg-slate-900 p-3.5 text-white shadow-lg shadow-slate-300/60">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/10">
+                          <Bot className="h-4 w-4" />
+                        </span>
+                        <p className="min-w-0 flex-1 truncate text-[11px] font-semibold text-white/80">
+                          Tạo hoạt động khởi động 5 phút, phân hoá 3 nhóm năng lực...
+                        </p>
+                        <ArrowRight className="h-4 w-4 shrink-0 text-white/60" />
+                      </div>
                     </div>
+                  </div>
+                </div>
+
+                <div className="absolute -right-3 -top-4 hidden rounded-2xl border border-slate-200/80 bg-white px-3.5 py-2.5 shadow-xl shadow-blue-100/70 sm:flex sm:items-center sm:gap-2">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                    <CheckCircle2 className="h-4 w-4" />
+                  </span>
+                  <div className="leading-tight">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Đã chấm hôm nay</p>
+                    <p className="text-sm font-black text-slate-900">12 bài</p>
                   </div>
                 </div>
               </motion.div>
             </div>
           </section>
 
-          <section id="features" className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-            <div className="mb-8 max-w-2xl">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#005ea1]">Tính năng nổi bật</p>
-              <h2 className="mt-3 text-3xl font-black tracking-tight text-[#0d1c2e]">Tập trung vào năng suất thật của giáo viên</h2>
-            </div>
-            <div className="grid gap-4 md:grid-cols-3">
+          <section className="border-y border-slate-200/70 bg-white/70">
+            <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
               {[
-                ['Soạn nhanh nhưng vẫn kiểm soát', 'Tạo giáo án, tài liệu và hoạt động theo lớp, môn, tuần học.', '📝'],
-                ['Thi online & chấm AI', 'Biên soạn câu hỏi, phát hành mã thi, chấm tự luận và xuất kết quả.', '✅'],
-                ['Thư viện & cộng đồng', 'Lưu giáo án cá nhân, khám phá tài nguyên và tái sử dụng template.', '📚'],
-              ].map(([title, desc, icon]) => (
-                <div key={title} className="rounded-3xl border border-[#c0c7d3]/50 bg-white p-6 shadow-[0_4px_12px_rgba(0,94,161,0.06)] transition hover:-translate-y-1 hover:shadow-[0_12px_30px_rgba(0,94,161,0.12)]">
-                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#d2e4ff] text-2xl">{icon}</div>
-                  <h3 className="text-lg font-black text-[#0d1c2e]">{title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-[#414751]">{desc}</p>
+                { icon: GraduationCap, title: 'Chương trình GDPT 2018', desc: 'PPCT lớp 10–12, CV 5512' },
+                { icon: FileText, title: 'Xuất bản chuẩn A4', desc: 'Word · PDF · LaTeX' },
+                { icon: ClipboardCheck, title: 'Chấm bài bằng AI', desc: 'Rubric và nhận xét chi tiết' },
+                { icon: Users, title: 'Lớp học & phụ huynh', desc: 'Bài tập, sổ điểm, cổng thông tin' },
+              ].map(item => (
+                <div key={item.title} className="flex items-center gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-700">
+                    <item.icon className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-black text-slate-900">{item.title}</p>
+                    <p className="text-xs font-semibold text-slate-500">{item.desc}</p>
+                  </div>
                 </div>
               ))}
             </div>
           </section>
-        </main>
-        <footer className="border-t border-[#c0c7d3]/50 bg-white px-4 py-8 sm:px-6">
-          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
-            <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#005ea1] text-sm font-black text-white">D</div>
-              <div>
-                <p className="text-sm font-black text-[#005ea1]">Giao An Dewey</p>
-                <p className="text-xs text-[color:var(--dewey-muted)]">© 2026 The Dewey Schools. All rights reserved.</p>
+
+          <section id="features" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-blue-700">Tính năng</p>
+              <h2 className="mt-3 text-balance text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                Một nền tảng cho toàn bộ công việc giảng dạy
+              </h2>
+              <p className="mt-4 text-base leading-7 text-slate-600">
+                Giảm thao tác lặp lại, tăng thời gian cho việc dạy học và phản hồi học sinh.
+              </p>
+            </div>
+
+            <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {features.map(feature => (
+                <div
+                  key={feature.title}
+                  className="group rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_12px_40px_-30px_rgba(15,23,42,0.5)] transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-[0_20px_50px_-30px_rgba(37,99,235,0.55)]"
+                >
+                  <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${feature.tone}`}>
+                    <feature.icon className="h-6 w-6" />
+                  </span>
+                  <h3 className="mt-5 text-lg font-black text-slate-950">{feature.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{feature.desc}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section id="workflow" className="border-y border-slate-200/70 bg-white">
+            <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+              <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+                <div>
+                  <p className="text-xs font-black uppercase tracking-[0.18em] text-blue-700">Quy trình</p>
+                  <h2 className="mt-3 text-balance text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                    Từ ý tưởng đến tiết dạy hoàn chỉnh trong ba bước
+                  </h2>
+                  <p className="mt-4 text-base leading-7 text-slate-600">
+                    Giáo viên luôn giữ quyền kiểm soát cuối cùng: AI đề xuất, thầy cô duyệt và chỉnh sửa trước khi xuất bản hoặc giao cho học sinh.
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  {steps.map(step => (
+                    <div key={step.n} className="flex gap-5 rounded-3xl border border-slate-200/80 bg-slate-50/70 p-5 transition hover:border-blue-200 hover:bg-white">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-700 text-sm font-black text-white shadow-md shadow-blue-200">
+                        {step.n}
+                      </span>
+                      <div>
+                        <h3 className="text-base font-black text-slate-950">{step.title}</h3>
+                        <p className="mt-1 text-sm leading-6 text-slate-600">{step.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
+            </div>
+          </section>
+
+          <section id="cta" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+            <div className="relative overflow-hidden rounded-[2.25rem] bg-gradient-to-br from-blue-800 via-blue-700 to-cyan-600 px-6 py-14 text-center shadow-[0_30px_80px_-40px_rgba(29,78,216,0.9)] sm:px-12">
+              <div className="pointer-events-none absolute -left-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
+              <div className="pointer-events-none absolute -bottom-24 -right-10 h-64 w-64 rounded-full bg-cyan-300/20 blur-3xl" />
+              <div className="relative mx-auto max-w-2xl">
+                <h2 className="text-balance text-3xl font-black tracking-tight text-white sm:text-4xl">
+                  Bắt đầu tiết dạy nhẹ nhàng hơn ngay hôm nay
+                </h2>
+                <p className="mt-4 text-base leading-7 text-blue-100">
+                  Đăng nhập bằng Google để lưu giáo án của bạn, hoặc trải nghiệm nhanh với chế độ demo.
+                </p>
+                <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+                  <button
+                    onClick={handleLogin}
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-6 py-4 text-sm font-black text-blue-800 shadow-xl shadow-blue-900/30 transition hover:-translate-y-0.5 hover:bg-blue-50"
+                  >
+                    Đăng nhập với Google
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                  <button
+                    onClick={handleDemoLogin}
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/30 bg-white/10 px-6 py-4 text-sm font-black text-white backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/20"
+                  >
+                    <PlayCircle className="h-5 w-5" />
+                    Xem chế độ demo
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <footer className="border-t border-slate-200/70 bg-white">
+          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-4 py-8 sm:px-6 md:flex-row lg:px-8">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-cyan-400 text-white">
+                <Sparkles className="h-4 w-4" />
+              </span>
+              <div>
+                <p className="text-sm font-black text-slate-950">
+                  SmartPlan<span className="text-blue-600">AI</span>
+                </p>
+                <p className="text-xs text-slate-500">© 2026 SmartPlanAI. Tất cả quyền được bảo lưu.</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-6 text-xs font-bold text-slate-500">
+              <a href="#features" className="transition hover:text-blue-700">Tính năng</a>
+              <a href="#workflow" className="transition hover:text-blue-700">Quy trình</a>
+              <a href="#cta" className="transition hover:text-blue-700">Bắt đầu</a>
             </div>
           </div>
         </footer>

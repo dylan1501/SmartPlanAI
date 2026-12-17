@@ -8,7 +8,7 @@ import type { Program } from './reportStage';
  * Giá trị điền sẵn cho CHỦ DỰ ÁN (tài khoản admin) ở báo cáo phụ huynh: tên trường, tên giáo viên, chương trình lớp.
  * Giáo viên khác không có gì điền sẵn — tự nhập/chọn trong khung "Đầu báo cáo". Giá trị đã lưu trên máy luôn thắng giá trị điền sẵn.
  */
-export const OWNER_REPORT_DEFAULTS = { schoolName: 'The Dewey Schools', teacherName: 'Vũ Việt Cường' } as const;
+export const OWNER_REPORT_DEFAULTS = { schoolName: 'SmartPlanAI', teacherName: 'Vũ Việt Cường' } as const;
 
 /** Lớp của chủ dự án chỉ theo TDS (chủ dự án xác nhận 01/10/2026). Khớp theo tên lớp. */
 const OWNER_TDS_CLASSES: readonly RegExp[] = [/^\s*11\s*columbus/i, /^\s*12\s*vn\s*to[aá]n\s*1/i];

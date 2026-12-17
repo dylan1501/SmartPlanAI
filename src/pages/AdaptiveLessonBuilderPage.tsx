@@ -845,7 +845,7 @@ export const AdaptiveLessonBuilderPage = ({ embedded = false, lessonId, settings
               <button type="button" aria-label="Đóng xem trước" onClick={() => setPreviewHtml(null)} className="rounded-full p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"><X className="h-5 w-5" /></button>
             </div>
             <p className="border-b border-amber-100 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-700">Lưu ý: mô phỏng 3D xoay hiển thị ở panel "Hình ảnh & mô phỏng" phía trên; bản xem trước này hiện gallery, mô phỏng HTML, hình TikZ và công thức như trong bài thật.</p>
-            <iframe srcDoc={previewHtml} sandbox="allow-scripts allow-same-origin" className="min-h-0 flex-1" style={{ width: '100%', border: 'none' }} title="Xem trước bài học Dewey" />
+            <iframe srcDoc={previewHtml} sandbox="allow-scripts allow-same-origin" className="min-h-0 flex-1" style={{ width: '100%', border: 'none' }} title="Xem trước bài học" />
           </div>
         </div>
       )}

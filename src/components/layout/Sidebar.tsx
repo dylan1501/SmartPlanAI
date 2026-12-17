@@ -82,7 +82,7 @@ export const Sidebar = ({
         </div>
         {isSidebarOpen && (
           <div className="flex flex-col">
-            <span className="font-bold text-xl text-slate-900 whitespace-nowrap tracking-tight">SmartPlan <span className="text-blue-600">AI</span></span>
+            <span className="font-bold text-xl text-slate-900 whitespace-nowrap tracking-tight">SmartPlan<span className="text-blue-600">AI</span></span>
             <span className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Trợ lý sư phạm</span>
           </div>
         )}

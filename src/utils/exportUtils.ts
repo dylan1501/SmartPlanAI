@@ -580,7 +580,7 @@ export const downloadPPTX = async (slidesData: any[], title: string) => {
     fontSize: 40, color: 'FFFFFF', bold: true,
     align: 'center', valign: 'middle', fontFace: 'Arial',
   });
-  tSlide.addText('SmartPlan AI Educational Design', {
+  tSlide.addText('SmartPlanAI Educational Design', {
     x: 0.5, y: 5.0, w: 9, h: 0.5,
     fontSize: 16, color: '64748B', align: 'center', fontFace: 'Arial', bold: true
   });

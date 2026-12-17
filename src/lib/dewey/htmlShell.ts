@@ -420,7 +420,7 @@ const BASE_CSS = String.raw`
 `;
 
 export function renderHtmlShell({ content, theme, bodyHtml, studentCode }: HtmlShellOptions): string {
-  const title = `${content.title} - Dewey Lesson`;
+  const title = `${content.title} - SmartPlanAI`;
 
   return `<!DOCTYPE html>
 <html lang="vi">
