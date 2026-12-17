@@ -55,7 +55,7 @@ export const ChatTab = ({
       key="chat"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="relative h-full min-h-[640px] overflow-hidden rounded-[28px] border border-slate-200/80 bg-white/82 shadow-[0_24px_70px_-42px_rgba(15,23,42,0.45)] backdrop-blur-xl"
+      className="relative h-full min-h-0 overflow-hidden rounded-[28px] border border-slate-200/80 bg-white/82 shadow-[0_24px_70px_-42px_rgba(15,23,42,0.45)] backdrop-blur-xl"
     >
       <div className="pointer-events-none absolute inset-0 opacity-[0.035] [background-image:radial-gradient(#3182ce_1px,transparent_1px)] [background-size:24px_24px]" />
       <div className="relative flex h-full flex-col">

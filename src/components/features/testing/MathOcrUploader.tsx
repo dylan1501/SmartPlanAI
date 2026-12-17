@@ -21,8 +21,8 @@ export const MathOcrUploader = ({ onInsert, onCancel, settings, showToast }: Pro
   const [isProcessing, setIsProcessing] = useState(false);
   const [result, setResult] = useState('');
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
+  const handleFiles = (fileList: FileList | File[]) => {
+    const files = Array.from(fileList || []);
     if (!files.length) return;
 
     const promises = files.map(file => {
@@ -36,8 +36,10 @@ export const MathOcrUploader = ({ onInsert, onCancel, settings, showToast }: Pro
 
     Promise.all(promises)
       .then(urls => setDataUrls(urls))
-      .catch(err => showToast('Lỗi khi đọc file ảnh', 'error'));
+      .catch(() => showToast('Lỗi khi đọc file ảnh', 'error'));
   };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => handleFiles(e.target.files || []);
 
   const handleOcr = async () => {
     if (!dataUrls.length) return;
@@ -70,6 +72,8 @@ export const MathOcrUploader = ({ onInsert, onCancel, settings, showToast }: Pro
           </div>
           <button
             onClick={onCancel}
+            title="Đóng"
+            aria-label="Đóng"
             className="w-10 h-10 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 transition-colors"
           >
             <X className="w-5 h-5" />
@@ -77,13 +81,17 @@ export const MathOcrUploader = ({ onInsert, onCancel, settings, showToast }: Pro
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-hidden flex flex-col md:flex-row bg-slate-50/50">
+        <div className="flex-1 overflow-y-auto md:overflow-hidden flex flex-col md:flex-row bg-slate-50/50 min-h-0">
           
           {/* Left panel: Upload & Params */}
           <div className="w-full md:w-1/3 border-r border-slate-200 p-6 flex flex-col gap-6 overflow-y-auto bg-white">
             <div className="space-y-3">
               <label className="text-sm font-semibold text-slate-700">Tải ảnh đề bài lên</label>
-              <div className="border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center hover:border-purple-500 hover:bg-purple-50 transition-colors cursor-pointer relative">
+              <div
+                className="border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center hover:border-purple-500 hover:bg-purple-50 transition-colors cursor-pointer relative"
+                onDragOver={e => e.preventDefault()}
+                onDrop={e => { e.preventDefault(); handleFiles(e.dataTransfer.files); }}
+              >
                 <input
                   type="file"
                   accept="image/*"
@@ -103,6 +111,8 @@ export const MathOcrUploader = ({ onInsert, onCancel, settings, showToast }: Pro
                       <img src={url} alt={`upload-${idx}`} className="w-full h-full object-cover" />
                       <button
                         onClick={() => setDataUrls(urls => urls.filter((_, i) => i !== idx))}
+                        title={`Xóa ảnh ${idx + 1}`}
+                        aria-label={`Xóa ảnh ${idx + 1}`}
                         className="absolute top-1 right-1 w-5 h-5 bg-black/50 hover:bg-black text-white rounded-full flex items-center justify-center"
                       >
                         <X className="w-3 h-3" />
@@ -133,7 +143,7 @@ export const MathOcrUploader = ({ onInsert, onCancel, settings, showToast }: Pro
           </div>
 
           {/* Right panel: Editor & Preview */}
-          <div className="w-full md:w-2/3 flex flex-col h-full overflow-hidden bg-white relative">
+          <div className="w-full md:w-2/3 flex flex-col flex-1 min-h-0 md:h-full overflow-hidden bg-white relative">
             <style>{MD_EDITOR_A4_CSS}</style>
             {!result && !isProcessing && (
               <div className="absolute inset-0 flex items-center justify-center text-slate-400 flex-col gap-3 bg-slate-50/50 z-10">

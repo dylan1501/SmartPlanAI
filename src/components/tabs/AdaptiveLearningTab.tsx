@@ -746,7 +746,7 @@ export const AdaptiveLearningTab = ({ user }: AdaptiveLearningTabProps) => {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-widest">
-              <BookOpenCheck className="h-4 w-4" /> MVP học phân hoá
+              <BookOpenCheck className="h-4 w-4" /> Bài học phân hoá
             </div>
             <div>
               <h2 className="text-3xl font-black tracking-tight">{lesson.title}</h2>
@@ -1397,9 +1397,9 @@ export const AdaptiveLearningTab = ({ user }: AdaptiveLearningTabProps) => {
                 <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${saveSuccessRate7Days}%` }} />
               </div>
               <div className="mt-4 grid gap-2 text-xs font-bold text-slate-600 sm:grid-cols-3">
-                <span className="rounded-xl bg-white/80 px-3 py-2">API fallback: {fallbackStageCounts.api}</span>
-                <span className="rounded-xl bg-white/80 px-3 py-2">Firestore fallback: {fallbackStageCounts.firestore}</span>
-                <span className="rounded-xl bg-white/80 px-3 py-2">LocalStorage fallback: {fallbackStageCounts.localStorage}</span>
+                <span className="rounded-xl bg-white/80 px-3 py-2">Đồng bộ máy chủ: {fallbackStageCounts.api}</span>
+                <span className="rounded-xl bg-white/80 px-3 py-2">Dự phòng Firestore: {fallbackStageCounts.firestore}</span>
+                <span className="rounded-xl bg-white/80 px-3 py-2">Dự phòng trình duyệt: {fallbackStageCounts.localStorage}</span>
               </div>
               {Object.keys(fallbackErrorCodeCounts).length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold text-blue-700">

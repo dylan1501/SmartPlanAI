@@ -300,7 +300,7 @@ const TemplateFileColumn = ({
                 </div>
                 <button
                   onClick={() => onDelete(file.id)}
-                  className="rounded-lg p-1.5 text-[#9aa3af] opacity-100 transition hover:bg-red-50 hover:text-red-600 sm:opacity-0 sm:group-hover/file:opacity-100"
+                  className="rounded-lg p-1.5 text-[#9aa3af] opacity-100 transition hover:bg-red-50 hover:text-red-600 lg:opacity-0 lg:group-hover/file:opacity-100 lg:group-focus-within/file:opacity-100"
                   title="Xóa tệp"
                 >
                   <X size={13} />
@@ -309,14 +309,23 @@ const TemplateFileColumn = ({
               {file.skeleton && (
                 <details className="mt-2 rounded-xl border border-[#e6edf7] bg-[#f8f9ff] px-3 py-2" open={isEditing ? true : undefined}>
                   <summary className="cursor-pointer text-[11px] font-black uppercase tracking-[0.08em] text-[#717782] flex items-center justify-between">
-                    <span>Xem Markdown Skeleton</span>
+                    <span>Xem cấu trúc văn bản</span>
                     {!isEditing && (
-                      <button 
-                        onClick={(e) => { e.preventDefault(); e.currentTarget.parentElement?.parentElement?.setAttribute('open', ''); handleEdit(file); }}
-                        className="text-[#005ea1] hover:underline"
+                      <span
+                        role="button"
+                        tabIndex={0}
+                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleEdit(file); }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleEdit(file);
+                          }
+                        }}
+                        className="cursor-pointer text-[#005ea1] hover:underline"
                       >
                         Sửa
-                      </button>
+                      </span>
                     )}
                   </summary>
                   

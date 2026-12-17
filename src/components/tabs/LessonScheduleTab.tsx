@@ -95,7 +95,7 @@ export const LessonScheduleTab = ({ data, user, showToast }: Props) => {
       <div>
         <h2 className="flex items-center gap-2 text-2xl font-black text-slate-800"><CalendarRange className="h-7 w-7 text-indigo-600" /> Lịch báo giảng</h2>
         <p className="mt-1 text-sm text-slate-500">
-          Đưa thời khoá biểu, lịch năm học và phân phối chương trình vào một lần — app xếp từng tiết theo ngày giờ,
+          Đưa thời khóa biểu, lịch năm học và phân phối chương trình vào một lần — app xếp từng tiết theo ngày giờ,
           ra tin báo giảng tuần gửi phụ huynh và sổ báo giảng Excel. App không tự gửi đi đâu: cô xem, sửa, rồi tự chép / tải.
         </p>
       </div>
@@ -107,8 +107,8 @@ export const LessonScheduleTab = ({ data, user, showToast }: Props) => {
             {p.name}
           </button>
         ))}
-        <div className="flex gap-1">
-          <input className={`${input} w-44`} value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Tên bộ lịch (vd MOET)" onKeyDown={(e) => e.key === 'Enter' && addPlan()} />
+        <div className="flex w-full flex-wrap gap-1 sm:w-auto">
+          <input className={`${input} w-full sm:w-44`} value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Tên bộ lịch (vd MOET)" onKeyDown={(e) => e.key === 'Enter' && addPlan()} />
           <button type="button" className={btn} onClick={addPlan}><Plus className="h-4 w-4" /> Thêm bộ lịch</button>
         </div>
       </div>

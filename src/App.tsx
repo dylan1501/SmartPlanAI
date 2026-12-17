@@ -13,7 +13,6 @@ import {
   NotebookPen,
   PlayCircle,
   ShieldCheck,
-  Sparkles,
   Users,
   WandSparkles,
 } from 'lucide-react';
@@ -106,7 +105,32 @@ export default function App() {
   }, []);
   // Máy chủ trả 402 khi AI của giáo viên tạm dừng → mở hộp xử lý rồi tự gửi lại yêu cầu.
   useEffect(() => { if (isTeacherSignedIn) installAiKeyFetchGate(); }, [isTeacherSignedIn]);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(() => window.innerWidth >= 768);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
+    if (window.innerWidth < 768) return false;
+    try {
+      const saved = localStorage.getItem('smartplanai:sidebar-open');
+      return saved === null ? true : saved === '1';
+    } catch {
+      return true;
+    }
+  });
+
+  useEffect(() => {
+    if (window.innerWidth < 768) return;
+    try { localStorage.setItem('smartplanai:sidebar-open', isSidebarOpen ? '1' : '0'); } catch {}
+  }, [isSidebarOpen]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'b') return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+      e.preventDefault();
+      setIsSidebarOpen(v => !v);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [libraryTab, setLibraryTab] = useState<'personal' | 'community'>('personal');
   const [searchQuery, setSearchQuery] = useState('');
@@ -318,9 +342,7 @@ export default function App() {
         <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <a href="#top" className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-400 text-white shadow-lg shadow-blue-200">
-                <Sparkles className="h-5 w-5" />
-              </span>
+              <img src="/logo-mark.svg" alt="SmartPlanAI" className="h-10 w-10 rounded-2xl shadow-lg shadow-blue-200" />
               <span className="flex flex-col leading-none">
                 <span className="text-[17px] font-black tracking-tight text-slate-950">
                   SmartPlan<span className="text-blue-600">AI</span>
@@ -416,9 +438,7 @@ export default function App() {
 
                   <div className="mt-3 flex gap-3 rounded-[1.35rem] bg-slate-50/80 p-3">
                     <div className="hidden w-14 flex-col items-center gap-3 rounded-2xl bg-white py-4 shadow-sm sm:flex">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-cyan-400 text-white">
-                        <Sparkles className="h-4 w-4" />
-                      </span>
+                      <img src="/logo-mark.svg" alt="" className="h-8 w-8 rounded-xl" />
                       {[FileText, Users, ClipboardCheck, Library].map((Icon, index) => (
                         <span
                           key={index}
@@ -620,9 +640,7 @@ export default function App() {
         <footer className="border-t border-slate-200/70 bg-white">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-4 py-8 sm:px-6 md:flex-row lg:px-8">
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-cyan-400 text-white">
-                <Sparkles className="h-4 w-4" />
-              </span>
+              <img src="/logo-mark.svg" alt="SmartPlanAI" className="h-9 w-9 rounded-xl" />
               <div>
                 <p className="text-sm font-black text-slate-950">
                   SmartPlan<span className="text-blue-600">AI</span>
@@ -666,7 +684,8 @@ export default function App() {
 
       <main className="flex-1 flex flex-col overflow-hidden relative">
         <Header
-          activeTab={activeTab} data={data} userId={user?.uid} setIsSettingsOpen={setIsSettingsOpen} setActiveTab={setActiveTab} onMenuClick={() => setIsSidebarOpen(true)}
+          activeTab={activeTab} data={data} userId={user?.uid} setIsSettingsOpen={setIsSettingsOpen} setActiveTab={setActiveTab}
+          onMenuClick={() => setIsSidebarOpen(v => !v)} isSidebarOpen={isSidebarOpen}
           onStudentSearchSelect={(classId, studentId) => {
             void loadHeaderStudentClasses().then(loaded => setData(prev => ({ ...prev, classes: [...prev.classes, ...loaded.filter(cls => !prev.classes.some(local => local.id === cls.id))] }))).catch(() => {});
             setClassFocus({ classId, studentId, nonce: Date.now() });

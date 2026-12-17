@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import Swal from 'sweetalert2';
 import {
   ArrowLeft, Plus, Trash2, ChevronUp, ChevronDown, Save, Loader2,
   Image as ImageIcon, XCircle, FileImage, Scissors
@@ -203,7 +204,7 @@ export const ExamEditorView = ({ user, data, saveExam, showToast, onBack, pageIm
         )}
       </AnimatePresence>
 
-      <div className="flex gap-5 items-start">
+      <div className="flex flex-col lg:flex-row gap-5 items-start">
         {/* ── Left panel: card editor ── */}
         <div className="flex-1 min-w-0">
           {/* Meta */}
@@ -267,11 +268,13 @@ export const ExamEditorView = ({ user, data, saveExam, showToast, onBack, pageIm
                 onMove={dir => moveQuestion(q.id, dir)}
                 onStartCrop={() => setCroppingId(q.id)}
                 hasPageImages={!!pageImages && pageImages.length > 0}
+                isFirst={i === 0}
+                isLast={i === questions.length - 1}
               />
             ))}
           </div>
 
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               onClick={addQuestion}
               className="flex items-center gap-2 px-4 py-2.5 border-2 border-dashed border-slate-300 text-slate-500 hover:border-blue-400 hover:text-primary rounded-xl text-sm font-bold transition-all"
@@ -295,7 +298,7 @@ export const ExamEditorView = ({ user, data, saveExam, showToast, onBack, pageIm
         </div>
 
         {/* ── Right panel: text editor ── */}
-        <div className="w-80 xl:w-96 shrink-0 self-start sticky top-4">
+        <div className="w-full lg:w-80 xl:w-96 shrink-0 lg:self-start lg:sticky lg:top-4">
           <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
             <div className="px-4 py-2.5 border-b border-slate-100 flex items-center gap-2">
               <span className="text-xs font-black text-slate-600 flex-1">Chỉnh sửa văn bản</span>
@@ -309,8 +312,7 @@ export const ExamEditorView = ({ user, data, saveExam, showToast, onBack, pageIm
               value={textDraft}
               onChange={e => handleTextChange(e.target.value)}
               spellCheck={false}
-              className="w-full font-mono text-[11px] px-4 py-3 outline-none resize-none bg-slate-50 leading-relaxed"
-              style={{ height: '560px' }}
+              className="w-full h-72 lg:h-[560px] font-mono text-[11px] px-4 py-3 outline-none resize-none bg-slate-50 leading-relaxed"
             />
           </div>
           <p className="text-[10px] text-slate-400 mt-2 px-1 leading-relaxed">
@@ -330,6 +332,8 @@ interface QuestionCardProps {
   question: ExamQuestion;
   num: number;
   isExpanded: boolean;
+  isFirst: boolean;
+  isLast: boolean;
   onToggle: () => void;
   onChange: (patch: Partial<ExamQuestion>) => void;
   onRemove: () => void;
@@ -340,7 +344,7 @@ interface QuestionCardProps {
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'];
 
-const QuestionCard = ({ question, num, isExpanded, onToggle, onChange, onRemove, onMove, onStartCrop, hasPageImages }: QuestionCardProps) => {
+const QuestionCard = ({ question, num, isExpanded, isFirst, isLast, onToggle, onChange, onRemove, onMove, onStartCrop, hasPageImages }: QuestionCardProps) => {
   const preview = question.content.slice(0, 80) || '(chưa có nội dung)';
   const handlePaste = async (e: React.ClipboardEvent) => {
     const items = e.clipboardData?.items;
@@ -381,18 +385,38 @@ const QuestionCard = ({ question, num, isExpanded, onToggle, onChange, onRemove,
         <div className="flex items-center gap-1 shrink-0">
           <button
             onClick={e => { e.stopPropagation(); onMove(-1); }}
-            className="p-1 text-slate-300 hover:text-slate-600"
+            disabled={isFirst}
+            title="Di chuyển lên"
+            aria-label="Di chuyển lên"
+            className="p-1 text-slate-300 hover:text-slate-600 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:text-slate-300"
           >
             <ChevronUp className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={e => { e.stopPropagation(); onMove(1); }}
-            className="p-1 text-slate-300 hover:text-slate-600"
+            disabled={isLast}
+            title="Di chuyển xuống"
+            aria-label="Di chuyển xuống"
+            className="p-1 text-slate-300 hover:text-slate-600 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:text-slate-300"
           >
             <ChevronDown className="w-3.5 h-3.5" />
           </button>
           <button
-            onClick={e => { e.stopPropagation(); onRemove(); }}
+            onClick={async e => {
+              e.stopPropagation();
+              const result = await Swal.fire({
+                title: 'Xóa câu hỏi?',
+                text: `Câu ${num} sẽ bị xoá khỏi đề.`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Xóa câu',
+                cancelButtonText: 'Hủy',
+                confirmButtonColor: '#ef4444',
+              });
+              if (result.isConfirmed) onRemove();
+            }}
+            title="Xóa câu"
+            aria-label="Xóa câu"
             className="p-1 text-slate-300 hover:text-red-500"
           >
             <Trash2 className="w-3.5 h-3.5" />

@@ -122,7 +122,7 @@ export const AdminTab = () => {
               <li key={item.code}><b>{item.code}</b>: {item.classes.map(cls => `${cls.name || cls.id} (${labelOf(cls.teacherId)})`).join(' · ')}</li>
             ))}
           </ul>
-          <p className="mt-1 text-xs">Cần đổi mã của một trong các lớp trên (nhắn tôi — Claude — để đổi), rồi gửi lại link mới cho lớp đó.</p>
+          <p className="mt-1 text-xs">Cần đổi mã của một trong các lớp trên trong phần quản lý lớp, rồi gửi lại link mới cho lớp đó.</p>
         </div>
       )}
       {overview && (overview.duplicateJoinCodes?.length ?? 0) === 0 && (
@@ -136,7 +136,7 @@ export const AdminTab = () => {
             <h2 className="flex items-center gap-2 text-sm font-black uppercase tracking-wide text-slate-800"><Users className="h-4 w-4" /> 1. Ai đã dùng web</h2>
             <p className="mt-1 text-xs font-semibold text-slate-500">{overview.users.length} tài khoản giáo viên · {num(overview.anonymousCount)} phiên học sinh (vào bằng mã lớp + PIN, ẩn danh).</p>
             <div className="mt-3 overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="w-full min-w-[640px] text-left text-sm">
                 <thead><tr className="text-[11px] font-black uppercase tracking-wide text-slate-400">
                   <th className="py-2 pr-3">Tài khoản</th><th className="py-2 pr-3">Tạo lúc</th><th className="py-2 pr-3">Đăng nhập gần nhất</th><th className="py-2 pr-3">Hoạt động gần nhất</th><th className="py-2 pr-3 text-right">Số lớp</th>
                 </tr></thead>
@@ -163,7 +163,7 @@ export const AdminTab = () => {
                 <div key={teacherId}>
                   <p className="text-sm font-black text-indigo-900">{labelOf(teacherId)}</p>
                   <div className="mt-2 overflow-x-auto">
-                    <table className="w-full text-left text-sm">
+                    <table className="w-full min-w-[640px] text-left text-sm">
                       <thead><tr className="text-[11px] font-black uppercase tracking-wide text-slate-400">
                         <th className="py-1.5 pr-3">Lớp</th><th className="py-1.5 pr-3 text-right">Sĩ số</th><th className="py-1.5 pr-3 text-right">Bài giao</th><th className="py-1.5 pr-3 text-right">Bài nộp</th><th className="py-1.5 pr-3 text-right">AI đã chấm</th><th className="py-1.5 pr-3">Nối Sheet</th>
                       </tr></thead>
@@ -194,8 +194,8 @@ export const AdminTab = () => {
               <div className="mt-3 grid gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <label className="block text-xs font-black text-slate-600">Tỷ giá 1 USD (VNĐ)</label>
-                  <div className="flex gap-2">
-                    <input type="number" value={settings.usdVnd} onChange={e => setSettings({ ...settings, usdVnd: Number(e.target.value) })} className="w-40 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold" />
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <input type="number" value={settings.usdVnd} onChange={e => setSettings({ ...settings, usdVnd: Number(e.target.value) })} className="w-full sm:w-40 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold" />
                     <button type="button" disabled={busy !== null} onClick={() => void run('vcb', async () => {
                       const r = await fetchVcbUsdRate();
                       setSettings(s => s && { ...s, usdVnd: r.sell, usdVndNote: `Vietcombank bán ra ${r.dateTime}` });
@@ -248,7 +248,7 @@ export const AdminTab = () => {
             {unpriced > 0 && <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">Có {unpriced} lượt dùng model chưa có trong bảng giá — tiền của các lượt này chưa được tính.</p>}
             {usage && (
               <div className="mt-3 overflow-x-auto">
-                <table className="w-full text-left text-sm">
+                <table className="w-full min-w-[760px] text-left text-sm">
                   <thead><tr className="text-[11px] font-black uppercase tracking-wide text-slate-400">
                     <th className="py-2 pr-3">Giáo viên</th><th className="py-2 pr-3 text-right">Lượt AI</th><th className="py-2 pr-3 text-right">Token vào</th><th className="py-2 pr-3 text-right">Token ra</th><th className="py-2 pr-3 text-right">Đo thật</th><th className="py-2 pr-3 text-right">Ước tính</th><th className="py-2 pr-3 text-right">Tổng</th>
                   </tr></thead>

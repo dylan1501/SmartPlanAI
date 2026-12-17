@@ -153,6 +153,7 @@ export const ExamsTab = ({ user, data, showToast }: ExamsTabProps) => {
   const [submissions, setSubmissions] = useState<ExamSubmission[]>([]);
   const [loadingSubs, setLoadingSubs] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
   const [createView, setCreateView] = useState<CreateView>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'scheduled' | 'draft'>('all');
@@ -419,21 +420,45 @@ export const ExamsTab = ({ user, data, showToast }: ExamsTabProps) => {
     );
   }
 
+  const handleToggleExam = async (exam: Exam) => {
+    if (exam.isActive) {
+      const confirmed = await Swal.fire({
+        title: 'Tắt phát hành đề?',
+        text: 'Học sinh đang làm bài sẽ không thể tiếp tục cho đến khi bạn phát hành lại.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Tắt phát hành',
+        cancelButtonText: 'Hủy',
+        confirmButtonColor: '#ef4444',
+      });
+      if (!confirmed.isConfirmed) return;
+    }
+    setTogglingId(exam.id);
+    try {
+      await toggleActive(exam.id, !exam.isActive);
+      if (selectedExam?.id === exam.id) {
+        setSelectedExam(prev => prev ? { ...prev, isActive: !prev.isActive } : prev);
+      } else {
+        fetchMyExams();
+      }
+      showToast(exam.isActive ? 'Đã tắt phát hành.' : 'Đã phát hành đề!');
+    } finally {
+      setTogglingId(null);
+    }
+  };
+
   if (selectedExam) {
     return (
       <ExamDetail
         exam={selectedExam}
         submissions={submissions}
         loading={loadingSubs}
+        toggling={togglingId === selectedExam.id}
         data={data}
         showToast={showToast}
         onBack={() => setSelectedExam(null)}
         onCopy={() => copyLink(selectedExam.code)}
-        onToggle={async () => {
-          await toggleActive(selectedExam.id, !selectedExam.isActive);
-          setSelectedExam(prev => prev ? { ...prev, isActive: !prev.isActive } : prev);
-          showToast(selectedExam.isActive ? 'Đã tắt phát hành.' : 'Đã phát hành đề!');
-        }}
+        onToggle={() => handleToggleExam(selectedExam)}
         onSubmissionsChange={setSubmissions}
         onReload={() => reloadSubmissions(selectedExam)}
         onExamUpdate={e => { setSelectedExam(e); reloadSubmissions(e); }}
@@ -573,7 +598,7 @@ export const ExamsTab = ({ user, data, showToast }: ExamsTabProps) => {
                     {isPublished && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />}
                     {statusLabel}
                   </span>
-                  <div className="flex items-center gap-1 opacity-100 transition md:opacity-0 md:group-hover:opacity-100">
+                  <div className="flex items-center gap-1 opacity-100 transition lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
                     <button onClick={() => copyLink(exam.code)} className="rounded-lg p-2 text-slate-400 transition hover:bg-blue-50 hover:text-blue-600" title="Copy link">
                       <LinkIcon className="h-4 w-4" />
                     </button>
@@ -598,14 +623,11 @@ export const ExamsTab = ({ user, data, showToast }: ExamsTabProps) => {
                 <div className="border-t border-slate-100 pt-4">
                   <div className="flex items-center justify-between gap-2">
                     <button
-                      onClick={async () => {
-                        await toggleActive(exam.id, !exam.isActive);
-                        showToast(exam.isActive ? 'Đã tắt phát hành.' : 'Đã phát hành đề!');
-                        fetchMyExams();
-                      }}
-                      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-black transition ${exam.isActive ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                      onClick={() => handleToggleExam(exam)}
+                      disabled={togglingId === exam.id}
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-black transition disabled:opacity-60 ${exam.isActive ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
                     >
-                      {exam.isActive ? <Power className="h-3.5 w-3.5" /> : <PowerOff className="h-3.5 w-3.5" />}
+                      {togglingId === exam.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : exam.isActive ? <Power className="h-3.5 w-3.5" /> : <PowerOff className="h-3.5 w-3.5" />}
                       {exam.isActive ? 'Đang mở' : 'Mở đề'}
                     </button>
                     <button onClick={() => setSelectedExam(exam)} className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-black text-white transition hover:bg-blue-700">
@@ -661,7 +683,7 @@ export const ExamsTab = ({ user, data, showToast }: ExamsTabProps) => {
               <MethodCard
                 icon={<History className="w-6 h-6" />}
                 title="Từ Bảng Kiểm tra"
-                desc="Dùng đề đã soạn bằng AI trong tab Bảng KT"
+                desc="Dùng đề đã soạn bằng AI trong tab Bảng Kiểm tra"
                 color="bg-blue-50 text-blue-600"
                 onClick={() => { setCreateView(null); handleCreateFromHistory(); }}
               />
@@ -702,6 +724,7 @@ interface ExamDetailProps {
   exam: Exam;
   submissions: ExamSubmission[];
   loading: boolean;
+  toggling: boolean;
   data: AppData;
   showToast: (msg: string, type?: any) => void;
   onBack: () => void;
@@ -713,7 +736,7 @@ interface ExamDetailProps {
 }
 
 const ExamDetail = ({
-  exam, submissions, loading, data, showToast,
+  exam, submissions, loading, toggling, data, showToast,
   onBack, onCopy, onToggle, onSubmissionsChange, onReload, onExamUpdate
 }: ExamDetailProps) => {
   const navigate = useNavigate();
@@ -791,7 +814,7 @@ const ExamDetail = ({
       <div className="bg-white rounded-3xl border border-slate-100 p-6 mb-6">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="flex-1 min-w-0">
-            <h2 className="text-2xl font-black text-slate-800">{exam.title}</h2>
+            <h2 className="text-2xl font-black text-slate-800 break-words">{exam.title}</h2>
             <div className="flex items-center gap-3 mt-2 text-sm text-slate-500 flex-wrap">
               <span className="font-mono font-bold text-blue-600 text-base">#{exam.code}</span>
               <span>{exam.questions.length} câu</span>
@@ -803,8 +826,8 @@ const ExamDetail = ({
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
-            <button onClick={onReload} className="p-2 text-slate-400 hover:bg-slate-50 rounded-xl" title="Tải lại">
-              <RefreshCw className="w-4 h-4" />
+            <button onClick={onReload} disabled={loading} className="p-2 text-slate-400 hover:bg-slate-50 rounded-xl disabled:opacity-50" title="Tải lại" aria-label="Tải lại danh sách bài nộp">
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
             <button onClick={onCopy} className="flex items-center gap-2 px-3 py-2 bg-slate-50 hover:bg-slate-100 rounded-xl text-xs font-bold">
               <Copy className="w-3.5 h-3.5" /> Copy link
@@ -849,11 +872,14 @@ const ExamDetail = ({
             </button>
             <button
               onClick={onToggle}
-              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold ${exam.isActive ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-emerald-600 text-white hover:bg-emerald-700'}`}
+              disabled={toggling}
+              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold disabled:opacity-60 ${exam.isActive ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-emerald-600 text-white hover:bg-emerald-700'}`}
             >
-              {exam.isActive
-                ? <><X className="w-3.5 h-3.5" /> Tắt phát hành</>
-                : <><CheckCircle2 className="w-3.5 h-3.5" /> Phát hành</>}
+              {toggling
+                ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Đang xử lý...</>
+                : exam.isActive
+                  ? <><X className="w-3.5 h-3.5" /> Tắt phát hành</>
+                  : <><CheckCircle2 className="w-3.5 h-3.5" /> Phát hành</>}
             </button>
           </div>
         </div>
@@ -890,7 +916,7 @@ const ExamDetail = ({
             <p className="text-center text-sm text-slate-400 py-12">Chưa có học sinh nào làm bài.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full min-w-[720px] text-sm">
                 <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
                   <tr>
                     <th className="text-left px-6 py-3 font-bold">Họ tên</th>
@@ -1032,7 +1058,7 @@ const ExamStatsPanel = ({ exam, submissions }: { exam: Exam; submissions: ExamSu
       id: q.id,
       num: i + 1,
       type: q.type,
-      label: q.content.replace(/\$\$?[^$]*\$\$?/g, '[CT]').replace(/[#*`]/g, '').slice(0, 65),
+      label: q.content.replace(/\$\$?[^$]*\$\$?/g, '[CT]').replace(/[#*`]/g, ''),
       correctRate: scorable.length > 0 ? correct.length / scorable.length : null,
       avgScore: scorable.length > 0
         ? scorable.reduce((s, a) => s + a!.autoScore!, 0) / scorable.length
@@ -1107,7 +1133,7 @@ const ExamStatsPanel = ({ exam, submissions }: { exam: Exam; submissions: ExamSu
           <p className="text-xs text-slate-400 mt-0.5">Chỉ tính câu có đáp án tự động (MCQ / Đ-S / Ngắn)</p>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[760px] text-sm">
             <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
               <tr>
                 <th className="text-left px-4 py-3 font-bold w-10">Câu</th>
@@ -1121,10 +1147,18 @@ const ExamStatsPanel = ({ exam, submissions }: { exam: Exam; submissions: ExamSu
               {questionStats.map(q => (
                 <tr
                   key={q.num}
-                  className={`border-t border-slate-50 cursor-pointer transition-colors ${
+                  tabIndex={0}
+                  aria-expanded={drilldownId === q.id}
+                  className={`border-t border-slate-50 cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-400 ${
                     drilldownId === q.id ? 'bg-blue-50' : 'hover:bg-slate-50/50'
                   }`}
                   onClick={() => setDrilldownId(drilldownId === q.id ? null : q.id)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setDrilldownId(drilldownId === q.id ? null : q.id);
+                    }
+                  }}
                   title="Nhấn để xem học sinh trả lời sai"
                 >
                   <td className="px-4 py-3 font-bold text-slate-500">{q.num}</td>
@@ -1133,7 +1167,7 @@ const ExamStatsPanel = ({ exam, submissions }: { exam: Exam; submissions: ExamSu
                       {TYPE_LABEL[q.type] || q.type}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-slate-700 text-xs truncate max-w-xs">{q.label}</td>
+                  <td className="px-4 py-3 text-slate-700 text-xs truncate max-w-md" title={q.label}>{q.label}</td>
                   <td className="px-4 py-3 text-right">
                     {q.correctRate !== null ? (
                       <span className={`text-xs font-black ${
@@ -1214,6 +1248,17 @@ const AnswerEditModal = ({ exam, submissions, data, showToast, onClose, onSaved 
   >([]);
 
   const handleSave = async () => {
+    if (hasSubmissions) {
+      const confirmed = await Swal.fire({
+        title: 'Lưu đáp án mới?',
+        text: `${completedSubs.length} bài đã nộp sẽ được tính lại điểm theo đáp án mới.`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Lưu & tính lại',
+        cancelButtonText: 'Hủy',
+      });
+      if (!confirmed.isConfirmed) return;
+    }
     setSaving(true);
     try {
       const updatedQuestions = exam.questions.map(q =>
@@ -1280,7 +1325,7 @@ Nếu không có vấn đề: {"issues":[]}`;
             <h3 className="text-lg font-black text-slate-800">Sửa đáp án</h3>
             <p className="text-xs text-slate-400 mt-0.5">{exam.title}</p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-700"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} title="Đóng" aria-label="Đóng" className="text-slate-400 hover:text-slate-700"><X className="w-5 h-5" /></button>
         </div>
 
         {hasSubmissions && (
@@ -1343,14 +1388,12 @@ Nếu không có vấn đề: {"issues":[]}`;
           })}
         </div>
 
-        <div className="flex items-center gap-3 px-6 py-4 border-t border-slate-100">
-          {!hasSubmissions && (
-            <button onClick={handleAIValidate} disabled={validating}
-              className="flex items-center gap-2 px-4 py-2 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-xl text-xs font-bold disabled:opacity-60">
-              {validating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Brain className="w-3.5 h-3.5" />}
-              AI kiểm tra đáp án
-            </button>
-          )}
+        <div className="flex flex-wrap items-center gap-3 px-6 py-4 border-t border-slate-100">
+          <button onClick={handleAIValidate} disabled={validating}
+            className="flex items-center gap-2 px-4 py-2 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-xl text-xs font-bold disabled:opacity-60">
+            {validating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Brain className="w-3.5 h-3.5" />}
+            AI kiểm tra đáp án
+          </button>
           <div className="flex-1" />
           <button onClick={onClose} className="px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 rounded-xl">Hủy</button>
           <button onClick={handleSave} disabled={saving}
@@ -1396,13 +1439,13 @@ const QRModal = ({ exam, onClose }: { exam: Exam; onClose: () => void }) => {
     <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
       <div className="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl" onClick={e => e.stopPropagation()}>
         <h3 className="text-lg font-black text-slate-800 mb-1">Chia sẻ phòng thi</h3>
-        <p className="text-xs text-slate-400 mb-4">{exam.title}</p>
+        <p className="text-xs text-slate-400 mb-4 break-words line-clamp-2" title={exam.title}>{exam.title}</p>
         <p className="text-4xl font-black tracking-widest text-blue-600 mb-5">#{exam.code}</p>
         <div className="flex justify-center p-4 bg-slate-50 rounded-2xl mb-4">
           <QRCodeSVG value={url} size={180} bgColor="#f8fafc" fgColor="#1e293b" />
         </div>
         <div className="flex items-center gap-2 bg-slate-50 rounded-xl px-3 py-2.5 text-xs font-mono text-slate-600 mb-4 border border-slate-100">
-          <span className="truncate flex-1 text-left">{url}</span>
+          <span className="truncate flex-1 text-left" title={url}>{url}</span>
           <button onClick={handleCopy}
             className={`shrink-0 font-bold text-xs px-2 py-0.5 rounded-lg transition-all ${copied ? 'text-emerald-600 bg-emerald-50' : 'text-blue-600 hover:text-blue-700'}`}>
             {copied ? '✓ Đã copy' : 'Copy'}

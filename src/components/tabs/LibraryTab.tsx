@@ -213,7 +213,7 @@ export const LibraryTab = ({
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-[28px] border border-slate-100 bg-white p-3 shadow-sm">
             <button
@@ -400,7 +400,7 @@ export const LibraryTab = ({
 
                         {editingId !== plan.id && (
                           <>
-                            <div className="mb-4 flex flex-wrap gap-1.5 rounded-2xl bg-slate-50/70 p-2 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100" onClick={(e) => e.stopPropagation()}>
+                            <div className="mb-4 flex flex-wrap gap-1.5 rounded-2xl bg-slate-50/70 p-2 opacity-100 transition-opacity lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100" onClick={(e) => e.stopPropagation()}>
                               <button title="Tạo Phiếu học tập" onClick={(e) => handleQuickWorksheet(plan, e)}
                                 disabled={isGeneratingWorksheetFor === plan.id}
                                 className={cn('rounded-xl p-2 transition-all', isGeneratingWorksheetFor === plan.id ? 'bg-teal-100 text-teal-600' : 'bg-white text-slate-400 hover:bg-teal-50 hover:text-teal-600 disabled:opacity-50')}>
@@ -511,7 +511,7 @@ export const LibraryTab = ({
                           </div>
                         </div>
                       </div>
-                      <div className="mb-4 flex flex-wrap gap-1.5 rounded-2xl bg-slate-50/70 p-2 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100" onClick={(e) => e.stopPropagation()}>
+                      <div className="mb-4 flex flex-wrap gap-1.5 rounded-2xl bg-slate-50/70 p-2 opacity-100 transition-opacity lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100" onClick={(e) => e.stopPropagation()}>
                         {libraryTab === 'personal' && (
                           <>
                             <button title={exam.isPublic ? 'Thu hồi khỏi Kho chung' : 'Chia sẻ lên Kho chung'}

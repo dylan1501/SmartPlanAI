@@ -40,15 +40,15 @@ export const DashboardTab = ({ data, setCurrentPlan, setActiveTab, onOpenClassBa
   const stats = [
     { label: 'Giáo án', value: lessonCount, icon: FileText, color: 'text-blue-700', bg: 'bg-blue-50', hint: 'Đang lưu trong thư viện' },
     { label: 'Chia sẻ', value: publicCount, icon: Users, color: 'text-amber-700', bg: 'bg-amber-50', hint: 'Tài nguyên cộng đồng' },
-    { label: 'Template', value: data.templates?.length || 0, icon: Layout, color: 'text-violet-700', bg: 'bg-violet-50', hint: 'Mẫu xuất bản' },
+    { label: 'Mẫu', value: data.templates?.length || 0, icon: Layout, color: 'text-violet-700', bg: 'bg-violet-50', hint: 'Mẫu xuất bản' },
     { label: 'Môn học', value: data.subjects?.length || 0, icon: BookOpen, color: 'text-emerald-700', bg: 'bg-emerald-50', hint: 'Đã cấu hình' },
     { label: 'Đã chấm', value: totalGraded, icon: ClipboardCheck, color: 'text-rose-700', bg: 'bg-rose-50', hint: 'Bài hoàn tất' },
   ];
 
   const quickActions = [
     { label: 'Soạn giáo án mới', icon: PlusCircle, tab: 'creator', desc: 'Tạo bài dạy với AI Co-pilot', badge: 'Ưu tiên' },
-    { label: 'Tạo đề kiểm tra', icon: ShieldCheck, tab: 'testing', desc: 'Dựng đề theo ma trận thông minh', badge: 'Smart Grid' },
-    { label: 'Quản lý thư viện', icon: Layout, tab: 'library', desc: 'Xem giáo án cá nhân và cộng đồng', badge: 'Library' },
+    { label: 'Tạo đề kiểm tra', icon: ShieldCheck, tab: 'testing', desc: 'Dựng đề theo ma trận thông minh', badge: 'Ma trận' },
+    { label: 'Quản lý thư viện', icon: Layout, tab: 'library', desc: 'Xem giáo án cá nhân và cộng đồng', badge: 'Thư viện' },
   ];
 
   return (
@@ -147,7 +147,7 @@ export const DashboardTab = ({ data, setCurrentPlan, setActiveTab, onOpenClassBa
         <div className="dewey-card p-6">
           <div className="mb-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.18em] text-blue-600">Shortcut</p>
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-blue-600">Lối tắt</p>
               <h3 className="mt-1 text-xl font-black text-slate-900">Truy cập nhanh</h3>
             </div>
             <Sparkles className="h-5 w-5 text-blue-500" />
@@ -180,7 +180,7 @@ export const DashboardTab = ({ data, setCurrentPlan, setActiveTab, onOpenClassBa
         <div className="dewey-card overflow-hidden">
           <div className="flex items-center justify-between gap-4 border-b border-slate-100 px-6 py-5">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.18em] text-blue-600">Recent work</p>
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-blue-600">Hoạt động gần đây</p>
               <h3 className="mt-1 text-xl font-black text-slate-900">Giáo án gần đây</h3>
             </div>
             <button

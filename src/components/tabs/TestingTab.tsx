@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import Swal from 'sweetalert2';
 import {
   FileCheck, FilePlus, Shuffle, Upload, Download, FileCode,
   ShieldCheck, AlertCircle, Loader2, X, CheckCircle2, History, Trash2, LibraryBig, BookMarked, Image
@@ -114,6 +115,7 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
   const [skeletonWarnings, setSkeletonWarnings] = useState<SkeletonValidationIssue[]>([]);
   const [isWarningDismissed, setIsWarningDismissed] = useState(false);
   const [isMathOcrOpen, setIsMathOcrOpen] = useState(false);
+  const [exporting, setExporting] = useState<'pdf' | 'word' | null>(null);
 
   const handleInsertMathOcr = (latex: string) => {
     setTestResult(prev => prev ? prev + '\n\n' + latex : latex);
@@ -176,18 +178,49 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
     saveHistory(updated, userId);
   };
 
-  const deleteHistoryEntry = (id: string) => {
+  const deleteHistoryEntry = async (id: string) => {
+    const target = history.find(e => e.id === id);
+    const result = await Swal.fire({
+      title: 'Xóa mục lịch sử?',
+      text: target ? `"${target.title}" sẽ bị xóa khỏi lịch sử.` : 'Mục này sẽ bị xóa khỏi lịch sử.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Xóa',
+      cancelButtonText: 'Hủy',
+      confirmButtonColor: '#ef4444',
+    });
+    if (!result.isConfirmed) return;
     const updated = history.filter(e => e.id !== id);
     setHistory(updated);
     saveHistory(updated, userId);
   };
 
-  const clearHistory = () => {
+  const clearHistory = async () => {
+    const result = await Swal.fire({
+      title: 'Xóa toàn bộ lịch sử?',
+      text: 'Tất cả lịch sử soạn/soát/trộn đề sẽ bị xóa và không thể khôi phục.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Xóa tất cả',
+      cancelButtonText: 'Hủy',
+      confirmButtonColor: '#ef4444',
+    });
+    if (!result.isConfirmed) return;
     setHistory([]);
     localStorage.removeItem(cacheKey(HISTORY_KEY, userId));
   };
 
-  const clearResult = () => {
+  const clearResult = async () => {
+    const result = await Swal.fire({
+      title: 'Xóa kết quả đang xem?',
+      text: 'Kết quả hiện tại sẽ bị xóa khỏi bộ nhớ tạm. Nếu chưa lưu vào Thư viện, nội dung sẽ mất.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Xóa kết quả',
+      cancelButtonText: 'Hủy',
+      confirmButtonColor: '#ef4444',
+    });
+    if (!result.isConfirmed) return;
     setTestResult(null);
     localStorage.removeItem(cacheKey(LAST_RESULT_KEY, userId));
     localStorage.removeItem(cacheKey(LAST_MODE_KEY, userId));
@@ -195,6 +228,7 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
 
   const handleDownloadPDF = async () => {
     if (!testResult) return;
+    setExporting('pdf');
     try {
       const { exportToPDF } = await import('../../utils/exportUtils');
       await exportToPDF(
@@ -205,11 +239,14 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
     } catch (e) {
       console.error('PDF export error:', e);
       showToast('Lỗi xuất PDF. Vui lòng thử lại.', 'error');
+    } finally {
+      setExporting(null);
     }
   };
 
   const handleDownloadWord = async () => {
     if (!testResult) return;
+    setExporting('word');
     try {
       const { exportExamToDocx } = await import('../../utils/examWordExport');
       await exportExamToDocx(
@@ -221,6 +258,8 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
     } catch (e: any) {
       console.error('DOCX export error:', e);
       showToast(`Lỗi xuất Word: ${e.message}`, 'error');
+    } finally {
+      setExporting(null);
     }
   };
 
@@ -557,11 +596,11 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
                       </button>
                       {sampleFile.skeleton && sampleFile.skeleton.blocks.length > 0 && (
                         <div className="rounded-2xl border border-blue-100 bg-blue-50/40 p-3 text-[11px] text-slate-600 space-y-2">
-                          <div className="font-black text-blue-700">Markdown Skeleton MVP</div>
+                          <div className="font-black text-blue-700">Cấu trúc đề mẫu đã nhận diện</div>
                           <div className="flex flex-wrap gap-2 text-[10px]">
-                            <span>Heading: {sampleFile.skeleton.stats.headingCount}</span>
+                            <span>Tiêu đề mục: {sampleFile.skeleton.stats.headingCount}</span>
                             <span>Bảng: {sampleFile.skeleton.stats.tableCount}</span>
-                            <span>Placeholder: {sampleFile.skeleton.stats.placeholderCount}</span>
+                            <span>Chỗ trống: {sampleFile.skeleton.stats.placeholderCount}</span>
                           </div>
                           <pre className="max-h-32 overflow-auto whitespace-pre-wrap rounded-xl bg-white/70 p-2 font-mono text-[10px] leading-relaxed">
                             {sampleFile.skeleton.markdown}
@@ -776,7 +815,7 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <div>
-                <h2 className="text-xl font-black text-slate-800">Review & Kết quả</h2>
+                <h2 className="text-xl font-black text-slate-800">Xem lại & Kết quả</h2>
                 <p className="text-sm text-slate-400 font-medium">Báo cáo đạt chuẩn kiểm định</p>
               </div>
             </div>
@@ -870,18 +909,25 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
 
             {testResult && (
               <>
-                <div className="p-5 pr-20 bg-slate-50 border-t border-slate-100 flex flex-wrap justify-between gap-3 flex-shrink-0">
+                <div className="p-4 sm:p-5 xl:pr-20 bg-slate-50 border-t border-slate-100 flex flex-wrap justify-between gap-3 flex-shrink-0">
                   <div className="flex flex-wrap gap-3">
                     <button
                       onClick={clearResult}
-                      className="px-5 py-2.5 bg-white text-red-500 rounded-2xl font-bold border border-red-100 hover:bg-red-50 transition-all flex items-center gap-2 text-sm"
+                      disabled={isLoading || exporting !== null}
+                      className="px-5 py-2.5 bg-white text-red-500 rounded-2xl font-bold border border-red-100 hover:bg-red-50 transition-all flex items-center gap-2 text-sm disabled:opacity-50"
                     >
                       <Trash2 className="w-4 h-4" /> Xóa kết quả
                     </button>
                     {onSaveExam && testResult && (
                       <button
-                        onClick={() => withGuardrail(testResult, sampleFile?.skeleton, 'final_save', () => onSaveExam(testResult, ''))}
-                        className="px-5 py-2.5 bg-violet-600 text-white rounded-2xl font-bold shadow-lg shadow-violet-100 hover:bg-violet-700 transition-all flex items-center gap-2 text-sm"
+                        onClick={() => {
+                          const heading = testResult.match(/^#\s+(.+)$/mu)?.[1]?.trim();
+                          const title = heading
+                            || `Đề kiểm tra – ${new Date().toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })}`;
+                          withGuardrail(testResult, sampleFile?.skeleton, 'final_save', () => onSaveExam(testResult, title));
+                        }}
+                        disabled={isLoading || exporting !== null}
+                        className="px-5 py-2.5 bg-violet-600 text-white rounded-2xl font-bold shadow-lg shadow-violet-100 hover:bg-violet-700 transition-all flex items-center gap-2 text-sm disabled:opacity-50"
                       >
                         <BookMarked className="w-4 h-4" /> Lưu vào Thư viện
                       </button>
@@ -890,19 +936,21 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
                   <div className="flex flex-wrap gap-3">
                     <button
                       onClick={() => withGuardrail(testResult, sampleFile?.skeleton, 'export_pdf', handleDownloadPDF)}
-                      className="px-5 py-2.5 bg-white text-slate-600 rounded-2xl font-bold border border-slate-200 hover:bg-slate-100 transition-all flex items-center gap-2 text-sm"
+                      disabled={isLoading || exporting !== null}
+                      className="px-5 py-2.5 bg-white text-slate-600 rounded-2xl font-bold border border-slate-200 hover:bg-slate-100 transition-all flex items-center gap-2 text-sm disabled:opacity-50"
                     >
-                      <Download className="w-4 h-4" /> Tải PDF
+                      {exporting === 'pdf' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />} Tải PDF
                     </button>
                     <button
                       onClick={() => withGuardrail(testResult, sampleFile?.skeleton, 'export_word', handleDownloadWord)}
-                      className="px-5 py-2.5 bg-primary text-white rounded-2xl font-bold shadow-lg shadow-blue-100 hover:opacity-90 transition-all flex items-center gap-2 text-sm"
+                      disabled={isLoading || exporting !== null}
+                      className="px-5 py-2.5 bg-primary text-white rounded-2xl font-bold shadow-lg shadow-blue-100 hover:opacity-90 transition-all flex items-center gap-2 text-sm disabled:opacity-50"
                     >
-                      <Download className="w-4 h-4" /> Xuất Word (.docx)
+                      {exporting === 'word' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />} Xuất Word (.docx)
                     </button>
                     <button
                       onClick={() => withGuardrail(testResult, sampleFile?.skeleton, 'export_latex', handleExportOverleaf)}
-                      disabled={isLoading}
+                      disabled={isLoading || exporting !== null}
                       className="px-5 py-2.5 bg-emerald-600 text-white rounded-2xl font-bold shadow-lg shadow-emerald-100 hover:bg-emerald-700 transition-all flex items-center gap-2 text-sm disabled:opacity-50"
                     >
                       <FileCode className="w-4 h-4" /> Overleaf / LaTeX

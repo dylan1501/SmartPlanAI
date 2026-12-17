@@ -981,7 +981,7 @@ export const ClassesTab = ({ data, setData, user, showToast, focus, onFocusAppli
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <p className="text-xs font-black uppercase tracking-[0.18em] text-indigo-600">Quản lý lớp học</p>
-            <h1 className="mt-1 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">Class Workspace</h1>
+            <h1 className="mt-1 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">Lớp học của tôi</h1>
             <p className="mt-2 max-w-2xl text-sm font-medium leading-6 text-slate-500">Chọn một lớp để đi thẳng vào danh sách học sinh, bài giao, bài nộp và báo cáo — không phải săn từng nút trên nhiều thẻ.</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -1145,8 +1145,8 @@ export const ClassesTab = ({ data, setData, user, showToast, focus, onFocusAppli
             </div>
           </div>
 
-          <div className="mt-4 overflow-hidden rounded-3xl border border-slate-100">
-            <div className="hidden grid-cols-[1.2fr_0.8fr_0.8fr_0.8fr_auto] bg-slate-50 px-5 py-3 text-xs font-black uppercase tracking-wide text-slate-400 md:grid">
+          <div className="mt-4 overflow-x-auto rounded-3xl border border-slate-100">
+            <div className="hidden min-w-[760px] grid-cols-[1.2fr_0.8fr_0.8fr_0.8fr_auto] bg-slate-50 px-5 py-3 text-xs font-black uppercase tracking-wide text-slate-400 md:grid">
               <span>Học sinh</span><span>Mã PIN</span><span>Tiến độ</span><span>Trạng thái</span><span className="sr-only">Thao tác</span>
             </div>
             {filteredStudents.length === 0 ? (
@@ -1154,11 +1154,11 @@ export const ClassesTab = ({ data, setData, user, showToast, focus, onFocusAppli
             ) : filteredStudents.map((student) => {
               const status = statusLabel[student.status];
               return (
-                <div key={student.id} className="grid gap-3 border-t border-slate-100 px-5 py-4 text-sm md:grid-cols-[1.2fr_0.8fr_0.8fr_0.8fr_auto] md:items-center">
-                  <button onClick={() => setViewingStudent(student)} title={`Xem trang của ${student.name}`} className="flex items-center gap-3 text-left transition hover:opacity-70">
+                <div key={student.id} className="grid min-w-[760px] gap-3 border-t border-slate-100 px-5 py-4 text-sm md:grid-cols-[1.2fr_0.8fr_0.8fr_0.8fr_auto] md:items-center">
+                  <button onClick={() => setViewingStudent(student)} title={`Xem trang của ${student.name}`} className="flex min-w-0 items-center gap-3 text-left transition hover:opacity-70">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-blue-50 font-black text-blue-700">{student.name.charAt(0)}</div>
-                    <div>
-                      <p className="font-black text-slate-900 underline decoration-slate-200 underline-offset-4">{student.name}</p>
+                    <div className="min-w-0">
+                      <p className="truncate font-black text-slate-900 underline decoration-slate-200 underline-offset-4">{student.name}</p>
                       <p className="text-[11px] font-semibold text-slate-400">Mã HS: {student.code}</p>
                     </div>
                   </button>

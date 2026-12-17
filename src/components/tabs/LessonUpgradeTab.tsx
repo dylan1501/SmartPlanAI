@@ -114,10 +114,10 @@ export const LessonUpgradeTab = ({ data, isLoading, setIsLoading, showToast }: L
               key={id}
               onClick={() => generateProduct(id)}
               title={item.label}
-              className="flex items-center gap-1 px-2 py-1 rounded-md border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100 transition-colors"
+              className="flex max-w-[14rem] items-center gap-1 px-2 py-1 rounded-md border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100 transition-colors"
             >
-              <Wrench className="w-3 h-3" />
-              Sửa bằng {id}
+              <Wrench className="w-3 h-3 shrink-0" />
+              <span className="truncate">Sửa bằng {item.label}</span>
             </button>
           );
         })}

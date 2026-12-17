@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useMemo, type ReactNode } from 'react';
-import { Search, History, BookOpen, FileText, GraduationCap, Menu } from 'lucide-react';
+import { Search, History, BookOpen, FileText, GraduationCap, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { AppData } from '../../types';
 import type { TeacherClass } from '../../types';
 import { filterHeaderStudents } from './headerStudentSearch';
@@ -38,6 +38,7 @@ interface HeaderProps {
   setIsSettingsOpen: (val: boolean) => void;
   setActiveTab: (tab: ActiveTab) => void;
   onMenuClick?: () => void;
+  isSidebarOpen?: boolean;
   onStudentSearchSelect?: (classId: string, studentId: string) => void;
   loadStudentSearchClasses?: () => Promise<TeacherClass[]>;
   /** Chip Ví AI (chỉ có khi giáo viên đã đăng nhập). */
@@ -54,7 +55,7 @@ const timeAgo = (ts: number) => {
   return `${Math.floor(h / 24)} ngày trước`;
 };
 
-export const Header = ({ activeTab, data, userId, setIsSettingsOpen, setActiveTab, onMenuClick, onStudentSearchSelect, loadStudentSearchClasses, aiChip, isAdmin = false }: HeaderProps) => {
+export const Header = ({ activeTab, data, userId, setIsSettingsOpen, setActiveTab, onMenuClick, isSidebarOpen = true, onStudentSearchSelect, loadStudentSearchClasses, aiChip, isAdmin = false }: HeaderProps) => {
   const [showHistory, setShowHistory] = useState(false);
   const [featureSearch, setFeatureSearch] = useState('');
   const ref = useRef<HTMLDivElement>(null);
@@ -143,7 +144,11 @@ export const Header = ({ activeTab, data, userId, setIsSettingsOpen, setActiveTa
       case 'library': return 'Thanh thư viện';
       case 'templates': return 'Mẫu tài liệu';
       case 'chat': return 'AI Tutor';
+      case 'testing': return 'Bảng Kiểm tra';
       case 'exams': return 'Thi online';
+      case 'grading': return 'Chấm điểm AI';
+      case 'duGio': return 'Dự giờ';
+      case 'lessonUpgrade': return 'Nâng cấp giáo án';
       case 'adaptiveLessons': return 'Quản lý bài học';
       case 'aiTools': return 'Công cụ AI';
       case 'lessonSchedule': return 'Lịch báo giảng';
@@ -158,11 +163,14 @@ export const Header = ({ activeTab, data, userId, setIsSettingsOpen, setActiveTa
       <div className="flex min-w-0 items-center gap-2 sm:gap-4">
         <button
           onClick={onMenuClick}
-          className="p-2 text-slate-500 hover:bg-slate-50 rounded-xl transition-all md:hidden"
-          aria-label="Mở menu"
+          className="p-2 text-slate-500 hover:bg-slate-50 rounded-xl transition-all"
+          title={isSidebarOpen ? 'Ẩn thanh bên (Ctrl+B)' : 'Hiện thanh bên (Ctrl+B)'}
+          aria-label={isSidebarOpen ? 'Ẩn thanh bên' : 'Hiện thanh bên'}
+          aria-expanded={isSidebarOpen}
         >
-          <Menu className="w-5 h-5" />
+          {isSidebarOpen ? <PanelLeftClose className="w-5 h-5" /> : <PanelLeftOpen className="w-5 h-5" />}
         </button>
+        <img src="/logo-mark.svg" alt="SmartPlanAI" className="h-8 w-8 rounded-xl md:hidden" />
         <h1 className="truncate text-base sm:text-xl font-black text-slate-800 tracking-tight">{getTitle()}</h1>
         {activeTab === 'creator' && (
           <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-green-50 text-green-600 rounded-full text-[10px] font-bold uppercase tracking-widest border border-green-100">

@@ -1,14 +1,13 @@
 import { motion } from 'motion/react';
 import {
-  Sparkles,
   LayoutDashboard,
   Plus,
   FileText,
   Layout,
   MessageSquare,
   Settings,
-  X,
-  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   LogOut,
   GraduationCap,
   ClipboardCheck,
@@ -76,12 +75,15 @@ export const Sidebar = ({
         !isSidebarOpen ? '-translate-x-full md:translate-x-0' : 'translate-x-0'
       )}
     >
-      <div className="px-4 py-4 flex items-center gap-3 overflow-hidden">
-        <div className="w-9 h-9 rounded-xl gradient-bg flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-200">
-          <Sparkles className="text-white w-5 h-5" />
-        </div>
+      <div className={cn('px-4 py-4 flex items-center gap-3 overflow-hidden', !isSidebarOpen && 'md:justify-center md:px-2')}>
+        <img
+          src="/logo-mark.svg"
+          alt="SmartPlanAI"
+          title="SmartPlanAI"
+          className="w-10 h-10 rounded-xl flex-shrink-0 shadow-lg shadow-blue-200"
+        />
         {isSidebarOpen && (
-          <div className="flex flex-col">
+          <div className="flex min-w-0 flex-col">
             <span className="font-bold text-xl text-slate-900 whitespace-nowrap tracking-tight">SmartPlan<span className="text-blue-600">AI</span></span>
             <span className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Trợ lý sư phạm</span>
           </div>
@@ -98,8 +100,12 @@ export const Sidebar = ({
               onClick={() => {
                 item.id === 'creator' ? onCreatorTabClick() : setActiveTab(item.id as any);
               }}
+              title={item.label}
+              aria-label={item.label}
+              aria-current={isActive ? 'page' : undefined}
               className={cn(
                 'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all duration-200 group relative',
+                !isSidebarOpen && 'md:justify-center md:px-0',
                 isActive
                   ? 'bg-blue-600 text-white shadow-xl shadow-blue-100'
                   : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
@@ -122,7 +128,9 @@ export const Sidebar = ({
       <div className="p-3 space-y-1 border-t border-slate-50 mt-auto">
         <button
           onClick={() => setIsSettingsOpen(true)}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-500 hover:bg-slate-50 transition-all group"
+          title="Cài đặt"
+          aria-label="Cài đặt"
+          className={cn('w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-500 hover:bg-slate-50 transition-all group', !isSidebarOpen && 'md:justify-center md:px-0')}
         >
           <Settings className="w-4.5 h-4.5 flex-shrink-0 group-hover:rotate-45 transition-transform" />
           {isSidebarOpen && <span className="text-sm font-medium">Cài đặt</span>}
@@ -130,15 +138,20 @@ export const Sidebar = ({
 
         <button
           onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-500 hover:bg-slate-50 transition-all"
+          title={isSidebarOpen ? 'Ẩn thanh bên (Ctrl+B)' : 'Hiện thanh bên (Ctrl+B)'}
+          aria-label={isSidebarOpen ? 'Ẩn thanh bên' : 'Hiện thanh bên'}
+          aria-expanded={isSidebarOpen}
+          className={cn('w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-500 hover:bg-slate-50 transition-all', !isSidebarOpen && 'md:justify-center md:px-0')}
         >
-          {isSidebarOpen ? <X className="w-4.5 h-4.5" /> : <Menu className="w-4.5 h-4.5" />}
-          {isSidebarOpen && <span className="text-sm font-medium">Thu gọn menu</span>}
+          {isSidebarOpen ? <PanelLeftClose className="w-4.5 h-4.5" /> : <PanelLeftOpen className="w-4.5 h-4.5" />}
+          {isSidebarOpen && <span className="text-sm font-medium">Ẩn thanh bên</span>}
         </button>
 
         <button
           onClick={handleLogout}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-red-500 hover:bg-red-50 transition-all group mt-2 bg-red-50/10"
+          title="Đăng xuất"
+          aria-label="Đăng xuất"
+          className={cn('w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-red-500 hover:bg-red-50 transition-all group mt-2 bg-red-50/10', !isSidebarOpen && 'md:justify-center md:px-0')}
         >
           <LogOut className="w-4.5 h-4.5 flex-shrink-0 group-hover:-translate-x-1 transition-transform" />
           {isSidebarOpen && <span className="text-sm font-bold">Đăng xuất</span>}

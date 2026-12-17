@@ -425,10 +425,10 @@ Trả về dữ liệu dưới dạng JSON là một mảng các object (KHÔNG 
                   }`}
                 >
                   {examFile ? (
-                    <div className="flex items-center justify-center gap-3">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-                      <span className="text-sm font-bold text-emerald-700">{examFile.name}</span>
-                      <button onClick={e => { e.stopPropagation(); setExamFile(null); setExamTitle(''); }} className="text-slate-400 hover:text-red-500 ml-1">
+                    <div className="flex items-center justify-center gap-3 min-w-0">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+                      <span className="min-w-0 flex-1 truncate text-left text-sm font-bold text-emerald-700" title={examFile.name}>{examFile.name}</span>
+                      <button onClick={e => { e.stopPropagation(); setExamFile(null); setExamTitle(''); }} title="Bỏ file đề" aria-label="Bỏ file đề" className="text-slate-400 hover:text-red-500 ml-1 shrink-0">
                         <X className="w-4 h-4" />
                       </button>
                     </div>
@@ -464,17 +464,17 @@ Trả về dữ liệu dưới dạng JSON là một mảng các object (KHÔNG 
                   }`}
                 >
                   {answerFile ? (
-                    <div className="flex items-center justify-center gap-3">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                      <span className="text-sm font-bold text-emerald-700">{answerFile.name}</span>
-                      <button onClick={e => { e.stopPropagation(); setAnswerFile(null); }} className="text-slate-400 hover:text-red-500">
+                    <div className="flex items-center justify-center gap-3 min-w-0">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                      <span className="min-w-0 flex-1 truncate text-left text-sm font-bold text-emerald-700" title={answerFile.name}>{answerFile.name}</span>
+                      <button onClick={e => { e.stopPropagation(); setAnswerFile(null); }} title="Bỏ file đáp án" aria-label="Bỏ file đáp án" className="text-slate-400 hover:text-red-500 shrink-0">
                         <X className="w-4 h-4" />
                       </button>
                     </div>
                   ) : (
                     <div className="flex items-center justify-center gap-2 text-slate-400">
                       <FileText className="w-4 h-4" />
-                      <span className="text-sm">Chọn file đáp án rời (PDF/DOCX)</span>
+                      <span className="text-sm">Chọn file đáp án rời (PDF/DOCX/TXT)</span>
                     </div>
                   )}
                   <input ref={answerRef} type="file" accept=".pdf,.docx,.txt" className="hidden"
@@ -589,10 +589,10 @@ Trả về dữ liệu dưới dạng JSON là một mảng các object (KHÔNG 
                   }`}
                 >
                   {xlsxFile ? (
-                    <div className="flex items-center justify-center gap-3">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-                      <span className="text-sm font-bold text-emerald-700">{xlsxFile.name}</span>
-                      <button onClick={e => { e.stopPropagation(); setXlsxFile(null); setExamTitle(''); }} className="text-slate-400 hover:text-red-500">
+                    <div className="flex items-center justify-center gap-3 min-w-0">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+                      <span className="min-w-0 flex-1 truncate text-left text-sm font-bold text-emerald-700" title={xlsxFile.name}>{xlsxFile.name}</span>
+                      <button onClick={e => { e.stopPropagation(); setXlsxFile(null); setExamTitle(''); }} title="Bỏ file Excel" aria-label="Bỏ file Excel" className="text-slate-400 hover:text-red-500 shrink-0">
                         <X className="w-4 h-4" />
                       </button>
                     </div>
@@ -646,7 +646,7 @@ Trả về dữ liệu dưới dạng JSON là một mảng các object (KHÔNG 
             <div className="flex-1 flex overflow-hidden">
               {/* Left: PDF Preview (if available) */}
               {pageImages.length > 0 && (
-                <div className="w-1/2 border-r border-slate-100 bg-slate-50 overflow-y-auto p-6 space-y-4">
+                <div className="w-full md:w-1/2 border-b md:border-b-0 md:border-r border-slate-100 bg-slate-50 overflow-y-auto p-4 md:p-6 space-y-4 max-h-[45vh] md:max-h-none">
                   <div className="sticky top-0 z-10 bg-slate-50/80 backdrop-blur-md py-2 flex items-center justify-between">
                     <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Ảnh gốc PDF đối chiếu</p>
                     <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-lg">{pageImages.length} trang</span>
@@ -661,25 +661,25 @@ Trả về dữ liệu dưới dạng JSON là một mảng các object (KHÔNG 
               )}
 
               {/* Right: Interactive Editor */}
-              <div className={`${pageImages.length > 0 ? 'w-1/2' : 'w-full'} flex flex-col h-full bg-white`}>
-                <div className="px-6 py-5 bg-[#0f172a] text-white border-b border-slate-800 space-y-4 shadow-xl z-20 sticky top-0">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
+              <div className={`${pageImages.length > 0 ? 'w-full md:w-1/2' : 'w-full'} flex flex-col h-full min-h-0 bg-white`}>
+                <div className="px-4 md:px-6 py-4 md:py-5 bg-[#0f172a] text-white border-b border-slate-800 space-y-4 shadow-xl z-20 shrink-0">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
                       <h3 className="text-lg font-black tracking-wide text-slate-100 flex items-center gap-2">
                         Cấu hình đề thi
                       </h3>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700">Editor</span>
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700">Chỉnh sửa</span>
                     </div>
-                    <div className="flex items-center gap-6 text-sm">
-                       <span className="text-slate-400">Tiêu đề: <strong className="text-white uppercase ml-1">{examTitle || 'Chưa có tên'}</strong></span>
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-1 text-sm">
+                       <span className="min-w-0 text-slate-400">Tiêu đề: <strong className="text-white uppercase ml-1 break-words">{examTitle || 'Chưa có tên'}</strong></span>
                        <span className="text-slate-400">Điểm: <strong className="text-emerald-400 ml-1">{summary.maxScore.toFixed(2)}đ</strong></span>
                     </div>
                   </div>
                   
-                  <div className="flex items-center justify-between pt-2">
-                    <div className="flex items-center gap-2.5">
-                       <span className="text-sm text-slate-300">Đã chọn: <strong className="text-white">{questions.length}/{questions.length} câu.</strong></span>
-                       <div className="h-4 w-px bg-slate-700 mx-1"></div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                       <span className="text-sm text-slate-300">Tổng: <strong className="text-white">{questions.length} câu.</strong></span>
+                       <div className="hidden h-4 w-px bg-slate-700 mx-1 sm:block"></div>
                        <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
                          Nhận biết: {questions.filter(q => q.cognitiveLevel === 'Nhận biết' || !q.cognitiveLevel).length}
                        </span>
@@ -690,10 +690,7 @@ Trả về dữ liệu dưới dạng JSON là một mảng các object (KHÔNG 
                          Vận dụng: {questions.filter(q => q.cognitiveLevel === 'Vận dụng' || q.cognitiveLevel === 'Vận dụng cao').length}
                        </span>
                     </div>
-                    <div className="flex items-center gap-2">
-                       <button className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#1e293b] hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1.5 transition-all shadow-sm">
-                         <Upload className="w-3.5 h-3.5"/> Thêm từ tệp
-                       </button>
+                    <div className="flex flex-wrap items-center gap-2">
                        <button 
                          onClick={() => setShowBankModal(true)}
                          className="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white flex items-center gap-1.5 transition-all shadow-lg shadow-blue-500/20"
@@ -722,10 +719,7 @@ Trả về dữ liệu dưới dạng JSON là một mảng các object (KHÔNG 
                        >
                          <Shuffle className="w-3.5 h-3.5"/> Trộn đề
                        </button>
-                       <button className="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5 transition-all">
-                         <SortAsc className="w-3.5 h-3.5"/> Sắp xếp độ khó
-                       </button>
-                    </div>
+                     </div>
                   </div>
                 </div>
 
