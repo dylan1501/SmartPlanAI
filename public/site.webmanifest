@@ -1,0 +1,15 @@
+{
+  "name": "SmartPlanAI — Trợ lý AI cho giáo viên",
+  "short_name": "SmartPlanAI",
+  "description": "Soạn giáo án, tạo đề, chấm bài và quản lý lớp học với trợ lý AI.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6F8FC",
+  "theme_color": "#2563EB",
+  "lang": "vi",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
