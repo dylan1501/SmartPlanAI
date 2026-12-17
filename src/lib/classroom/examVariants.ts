@@ -71,7 +71,7 @@ const decodeXml = (value: string): string => value
   .replace(/&amp;/gu, '&');
 
 /** Tên thẻ phải khớp ĐÚNG: `w:p` không được bắt nhầm `w:pPr`, `w:tc` không bắt nhầm `w:tcPr` (bài học OMML). */
-const TAG = /<(\/?)(w:tbl|w:tr|w:tc|w:p|w:t|m:t|w:tab|w:br|w:cr)(?=[\s/>])[^>]*?(\/?)>/gu;
+const TAG = /<(\/?)(w:tbl|w:tr|w:tc|w:p|w:t|m:t|w:tab|w:br|w:cr|a:blip|v:imagedata)(?=[\s/>])[^>]*?(\/?)>/gu;
 
 interface TableLevel { cells: string[]; cellLines: string[] | null }
 
@@ -80,7 +80,7 @@ interface TableLevel { cells: string[]; cellLines: string[] | null }
  * Lấy cả chữ trong công thức Word (`m:t`) — mammoth bỏ mất phần này. Bỏ nhánh `mc:Fallback`
  * (Word lưu hộp chữ hai lần, đọc cả hai là chữ bị lặp).
  */
-export const docxXmlToText = (xml: string): string => {
+export const docxXmlToText = (xml: string, options: { imageMarker?: (relId: string) => string } = {}): string => {
   const body = xml.replace(/<mc:Fallback>[\s\S]*?<\/mc:Fallback>/gu, '');
   TAG.lastIndex = 0;
   const out: string[] = [];
@@ -100,6 +100,11 @@ export const docxXmlToText = (xml: string): string => {
       if (end < 0) continue;
       paragraph += decodeXml(body.slice(TAG.lastIndex, end));
       TAG.lastIndex = end + name.length + 3;
+    } else if (name === 'a:blip' || name === 'v:imagedata') {
+      if (closing) continue;
+      const relId = match[0].match(/\br:(?:embed|id)="([^"]+)"/u)?.[1];
+      const marker = relId ? options.imageMarker?.(relId) : undefined;
+      if (marker) paragraph += marker;
     } else if (name === 'w:tab') {
       paragraph += ' ';
     } else if (name === 'w:br' || name === 'w:cr') {

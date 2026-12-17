@@ -654,3 +654,22 @@ MỤC TIÊU: Web chấm bài dùng chuỗi Vilao đã benchmark và không giữ
 - [x] Đưa nút bổ sung dấu ảnh vào `GradeReviewModal`, giữ đủ hai chế độ.
 - [x] Related tests: 4 files / 32 tests PASS; full suite: 470 files / 5318 tests PASS; `lint:api` và `lint` PASS; `build:cloudrun` PASS.
 - [x] Cập nhật handoff; commit `dcca5ed5`; push `main`; deploy `giaoandewey-00034-tw2` 100%; env, log Astra và smoke benchmark đã kiểm.
+
+# 2026-12-16 — Nhập đề từ file giữ cấu trúc (PDF + Word)
+
+Kế hoạch chi tiết: [2026-12-16-nhap-de-tu-file-giu-cau-truc.md](../docs/superpowers/plans/2026-12-16-nhap-de-tu-file-giu-cau-truc.md)
+
+MỤC TIÊU: nhập đề PDF/DOCX giữ dòng/bảng/công thức, PDF scan tự đọc ảnh, PDF ảnh > 6 trang không bị cắt, ảnh nhúng Word gắn đúng câu hỏi. Không port code MathBank (AGPL-3.0), không thêm dependency.
+
+- [x] Task 0: tạo nhánh `feat/nhap-de-giu-cau-truc`.
+- [x] Task 1: `docxXmlToText` marker ảnh + `src/utils/examFileText.ts` (PDF mọi trang theo dòng, DOCX giữ bảng/công thức/ảnh, TXT) + test.
+- [x] Task 2: `parseExamFromFiles` dùng chữ có cấu trúc, tự vision cho PDF scan, đọc PDF ảnh theo lô 6 trang, DOCX có ảnh dùng `imageIndex` + test.
+- [x] Task 3: `ImportExamModal` dùng API mới, ảnh nền PDF tối đa 20 trang cho công cụ cắt.
+- [x] Task 4: vitest liên quan + `npm run lint` + `npm run build` + smoke thật trên trình duyệt.
+
+KẾT QUẢ (16/12):
+- Vitest 3 file liên quan: `examVariants.test.ts` 38/38, `examFileText.test.ts` 4/4, `examImportUtils.parse.test.ts` 5/5 — PASS.
+- `npm run lint` PASS; `npm run build` PASS (vite 1m27s).
+- Smoke trình duyệt (dev server, demo mode): mở tab Thi online → Tạo đề mới → AI từ file, upload PDF fixture thật chạy qua `pdfToImages` + `readExamText` (pdfjs thật) đến bước gọi AI rồi báo thiếu API key như mong đợi.
+- Smoke file DOCX thật (`test/fixtures/Mẫu check đề môn Toán.docx`): `readExamText` ra 6410 ký tự giữ bảng; DOCX mẫu khác có 51 WMF (bỏ qua) + 3 PNG.
+- Ghi chú môi trường: phải `npm ci` lại `node_modules` vì bản cài cũ lỗi esbuild 0.25.12/0.27.0 và `.bin` rỗng.

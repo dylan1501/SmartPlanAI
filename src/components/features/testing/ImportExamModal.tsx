@@ -30,6 +30,9 @@ interface Props {
 type Step = 'upload' | 'parsing' | 'review';
 type Mode = 'ai' | 'excel';
 
+/** Số trang PDF render làm ảnh nền cho công cụ cắt tay (AI vẫn đọc đủ mọi trang theo lô trong parseExamFromFiles). */
+const PREVIEW_PDF_PAGES = 20;
+
 // ─── Excel helpers ─────────────────────────────────────────────────────────────
 
 const EXCEL_HEADERS = ['type', 'content', 'optionA', 'optionB', 'optionC', 'optionD', 'correctAnswer', 'points', 'explanation'];
@@ -236,9 +239,10 @@ Trả về dữ liệu dưới dạng JSON là một mảng các object (KHÔNG 
         setProgressLabel('Đang chuẩn bị ảnh nền PDF...');
         imgs = await pdfToImages(examFile, (p) => {
           setProgress(5 + Math.round(p * 0.25)); // 5% -> 30%
-        });
+        }, undefined, undefined, { maxPages: PREVIEW_PDF_PAGES });
         setPageImages(imgs);
       } else {
+        setPageImages([]);
         setProgress(30);
       }
 
@@ -257,7 +261,7 @@ Trả về dữ liệu dưới dạng JSON là một mảng các object (KHÔNG 
 
       let parsed;
       try {
-        parsed = await parseExamFromFiles(examFile, answerFile, settings, imgs, forceVision, autoClean);
+        parsed = await parseExamFromFiles(examFile, answerFile, settings, { forceVision, autoClean });
       } finally {
         clearInterval(interval);
       }
@@ -330,6 +334,7 @@ Trả về dữ liệu dưới dạng JSON là một mảng các object (KHÔNG 
     setQuestions([]);
     setExamTitle('');
     setError('');
+    setPageImages([]);
   };
 
   const summary = questions.length > 0 ? summarizeQuestions(questions) : null;
