@@ -36,14 +36,19 @@ export const AiBlockedBanner = ({ onOpen }: { onOpen: () => void }) => {
   };
 
   return (
-    <div className={`mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${message.urgent ? 'border-amber-300 bg-amber-50' : 'border-indigo-200 bg-indigo-50'}`}>
-      <p className={`flex items-center gap-2 text-sm font-bold ${message.urgent ? 'text-amber-900' : 'text-indigo-900'}`}><AlertTriangle className="h-4 w-4 shrink-0" /> {message.text}</p>
-      <div className="flex gap-2">
-        <button type="button" onClick={dismiss} className="rounded-xl px-3 py-2 text-xs font-black text-slate-500 hover:bg-white/70">Để sau</button>
+    <div className={`mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-3 py-2.5 shadow-sm sm:px-4 ${message.urgent ? 'border-amber-200/80 bg-gradient-to-r from-amber-50 via-orange-50/60 to-white shadow-amber-100/60' : 'border-indigo-200/80 bg-gradient-to-r from-indigo-50 via-blue-50/60 to-white shadow-blue-100/60'}`}>
+      <p className={`flex min-w-0 flex-1 items-start gap-2.5 text-xs font-bold leading-5 sm:items-center sm:text-[13px] ${message.urgent ? 'text-amber-900' : 'text-indigo-900'}`}>
+        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ${message.urgent ? 'bg-amber-100 text-amber-700' : 'bg-indigo-100 text-indigo-700'}`}>
+          <AlertTriangle className="h-3.5 w-3.5" />
+        </span>
+        <span className="min-w-0 break-words">{message.text}</span>
+      </p>
+      <div className="flex shrink-0 items-center gap-1.5">
+        <button type="button" onClick={dismiss} className="rounded-xl px-2.5 py-2 text-xs font-bold text-slate-500 transition hover:bg-white/80 hover:text-slate-700">Để sau</button>
         {message.topup && status && (
-          <button type="button" onClick={() => setTopupOpen(true)} className="rounded-xl bg-emerald-600 px-3 py-2 text-xs font-black text-white hover:bg-emerald-700">Nạp ngay (QR)</button>
+          <button type="button" onClick={() => setTopupOpen(true)} className="rounded-xl bg-emerald-600 px-3 py-2 text-xs font-black text-white shadow-sm shadow-emerald-200 transition hover:bg-emerald-700">Nạp ngay (QR)</button>
         )}
-        <button type="button" onClick={onOpen} className={`rounded-xl px-3 py-2 text-xs font-black text-white ${message.urgent ? 'bg-amber-600 hover:bg-amber-700' : 'bg-indigo-600 hover:bg-indigo-700'}`}>Mở Chi phí AI</button>
+        <button type="button" onClick={onOpen} className={`rounded-xl px-3 py-2 text-xs font-black text-white shadow-sm transition ${message.urgent ? 'bg-amber-600 shadow-amber-200 hover:bg-amber-700' : 'bg-indigo-600 shadow-indigo-200 hover:bg-indigo-700'}`}>Mở Chi phí AI</button>
       </div>
       {topupOpen && status && <TopupDialog status={status} onClose={() => setTopupOpen(false)} onUpdated={setStatus} />}
     </div>

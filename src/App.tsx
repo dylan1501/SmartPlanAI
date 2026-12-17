@@ -9,10 +9,12 @@ import {
   ClipboardCheck,
   FileText,
   GraduationCap,
+  KeyRound,
   Library,
   NotebookPen,
   PlayCircle,
   ShieldCheck,
+  Star,
   Users,
   WandSparkles,
 } from 'lucide-react';
@@ -346,7 +348,7 @@ export default function App() {
     ];
 
     return (
-      <div className="min-h-screen w-full overflow-x-hidden bg-[#f6f8fc] font-sans text-slate-900">
+      <div className="min-h-screen w-full scroll-smooth overflow-x-hidden bg-[#f6f8fc] font-sans text-slate-900">
         <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
             <a href="#top" className="flex min-w-0 items-center gap-2.5 sm:gap-3">
@@ -461,7 +463,7 @@ export default function App() {
                       <div className="flex items-center justify-between gap-2 rounded-2xl bg-white p-3 shadow-sm sm:gap-3 sm:p-4">
                         <div>
                           <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">Bảng điều khiển</p>
-                          <p className="mt-1 text-sm font-black text-slate-900">Chào thầy cô, hôm nay dạy bài gì?</p>
+                          <p className="mt-1 text-sm font-black text-slate-900">Chào thầy cô, hôm nay thầy cô dạy bài gì vậy?</p>
                         </div>
                         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-md shadow-blue-200">
                           <GraduationCap className="h-4 w-4" />
@@ -613,6 +615,37 @@ export default function App() {
             </div>
           </section>
 
+          <section id="trust" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+            <div className="flex flex-col items-center gap-4 rounded-[2rem] border border-slate-200/80 bg-white px-5 py-8 text-center shadow-[0_20px_60px_-45px_rgba(15,23,42,0.6)] sm:gap-5 sm:px-8">
+              <div className="flex -space-x-3">
+                {[1, 2, 3, 4, 5].map(n => (
+                  <img
+                    key={n}
+                    src={`/avatars/teacher-${n}.svg`}
+                    alt="Giáo viên dùng SmartPlanAI"
+                    loading="lazy"
+                    className="h-11 w-11 rounded-full border-2 border-white bg-slate-100 shadow-sm sm:h-12 sm:w-12"
+                  />
+                ))}
+              </div>
+              <p className="max-w-xl text-balance text-lg font-black text-slate-950 sm:text-xl">
+                <span className="text-blue-700">Giáo viên THPT</span> đã tin dùng SmartPlanAI
+              </p>
+              <div className="flex items-center gap-1 text-amber-400" role="img" aria-label="Đánh giá 5 trên 5 sao">
+                {[0, 1, 2, 3, 4].map(i => <Star key={i} className="h-4 w-4 fill-current" />)}
+              </div>
+              <p className="max-w-2xl text-xs font-semibold leading-6 text-slate-500 sm:text-sm">
+                Đồng hành cùng thầy cô từ soạn giáo án, ra đề kiểm tra, chấm tự luận đến quản lý lớp học — giảm việc hành chính để dành thời gian cho học sinh.
+              </p>
+              <div className="flex flex-wrap justify-center gap-2 text-[11px] font-bold text-slate-600">
+                <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1">Soạn giáo án AI</span>
+                <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1">Chấm bài rubric</span>
+                <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1">Ngân hàng đề</span>
+                <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1">Cổng phụ huynh</span>
+              </div>
+            </div>
+          </section>
+
           <section id="cta" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
             <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-blue-800 via-blue-700 to-cyan-600 px-5 py-12 text-center shadow-[0_30px_80px_-40px_rgba(29,78,216,0.9)] sm:rounded-[2.25rem] sm:px-12 sm:py-14">
               <div className="pointer-events-none absolute -left-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
@@ -646,21 +679,73 @@ export default function App() {
         </main>
 
         <footer className="border-t border-slate-200/70 bg-white">
-          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-4 py-8 sm:px-6 md:flex-row lg:px-8">
-            <div className="flex items-center gap-3">
-              <img src="/logo-mark.svg" alt="SmartPlanAI" className="h-9 w-9 rounded-xl" />
-              <div>
-                <p className="text-sm font-black text-slate-950">
-                  SmartPlan<span className="text-blue-600">AI</span>
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+            <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+              <div className="min-w-0 space-y-4">
+                <div className="flex items-center gap-3">
+                  <img src="/logo-mark.svg" alt="SmartPlanAI" className="h-10 w-10 rounded-xl shadow-md shadow-blue-100" />
+                  <div>
+                    <p className="text-base font-black tracking-tight text-slate-950">
+                      SmartPlan<span className="text-blue-600">AI</span>
+                    </p>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">Trợ lý sư phạm</p>
+                  </div>
+                </div>
+                <p className="max-w-sm text-sm leading-6 text-slate-600">
+                  Nền tảng AI giúp giáo viên THPT soạn giáo án, tạo đề kiểm tra, chấm bài và quản lý lớp học trên cùng một workspace.
                 </p>
-                <p className="text-xs text-slate-500">© 2026 SmartPlanAI. Tất cả quyền được bảo lưu.</p>
+                <div className="flex flex-wrap gap-2 text-[11px] font-bold text-slate-500">
+                  <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1">Chương trình GDPT 2018</span>
+                  <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1">CV 5512</span>
+                </div>
+              </div>
+
+              <div className="min-w-0">
+                <h3 className="text-xs font-black uppercase tracking-[0.16em] text-slate-900">Sản phẩm</h3>
+                <ul className="mt-4 space-y-2.5 text-sm font-semibold text-slate-600">
+                  <li><a href="#features" className="transition hover:text-blue-700">Soạn giáo án bằng AI</a></li>
+                  <li><a href="#features" className="transition hover:text-blue-700">Bảng Kiểm tra &amp; thi online</a></li>
+                  <li><a href="#features" className="transition hover:text-blue-700">Chấm tự luận bằng AI</a></li>
+                  <li><a href="#features" className="transition hover:text-blue-700">Lớp học &amp; sổ điểm</a></li>
+                  <li><a href="#features" className="transition hover:text-blue-700">Thư viện &amp; mẫu tài liệu</a></li>
+                </ul>
+              </div>
+
+              <div className="min-w-0">
+                <h3 className="text-xs font-black uppercase tracking-[0.16em] text-slate-900">Tính năng nổi bật</h3>
+                <ul className="mt-4 space-y-2.5 text-sm font-semibold text-slate-600">
+                  <li><a href="#features" className="transition hover:text-blue-700">Nhập đề từ PDF / Word / Excel</a></li>
+                  <li><a href="#features" className="transition hover:text-blue-700">Ma trận Bloom &amp; trộn đề</a></li>
+                  <li><a href="#features" className="transition hover:text-blue-700">Xuất Word · PDF · LaTeX</a></li>
+                  <li><a href="#features" className="transition hover:text-blue-700">Bài học tương tác</a></li>
+                  <li><a href="#features" className="transition hover:text-blue-700">Cổng học sinh &amp; phụ huynh</a></li>
+                </ul>
+              </div>
+
+              <div className="min-w-0">
+                <h3 className="text-xs font-black uppercase tracking-[0.16em] text-slate-900">Bắt đầu sử dụng</h3>
+                <ul className="mt-4 space-y-2.5 text-sm font-semibold text-slate-600">
+                  <li><button type="button" onClick={handleLogin} className="text-left transition hover:text-blue-700">Đăng nhập với Google</button></li>
+                  <li><button type="button" onClick={handleDemoLogin} className="text-left transition hover:text-blue-700">Trải nghiệm chế độ demo</button></li>
+                  <li><a href="#workflow" className="transition hover:text-blue-700">Quy trình 3 bước</a></li>
+                  <li><a href="#trust" className="transition hover:text-blue-700">Được giáo viên tin dùng</a></li>
+                  <li><a href="#cta" className="transition hover:text-blue-700">Bắt đầu miễn phí</a></li>
+                </ul>
               </div>
             </div>
-            <div className="flex items-center gap-6 text-xs font-bold text-slate-500">
-              <a href="#features" className="transition hover:text-blue-700">Tính năng</a>
-              <a href="#workflow" className="transition hover:text-blue-700">Quy trình</a>
-              <a href="#cta" className="transition hover:text-blue-700">Bắt đầu</a>
+
+            <div className="mt-10 flex flex-col gap-4 border-t border-slate-200/70 pt-6 md:flex-row md:items-center md:justify-between">
+              <p className="text-xs font-semibold text-slate-500">© 2026 SmartPlanAI · Tất cả quyền được bảo lưu.</p>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-bold text-slate-500">
+                <a href="#features" className="transition hover:text-blue-700">Tính năng</a>
+                <a href="#workflow" className="transition hover:text-blue-700">Quy trình</a>
+                <a href="#trust" className="transition hover:text-blue-700">Giáo viên</a>
+                <a href="#cta" className="transition hover:text-blue-700">Bắt đầu</a>
+              </div>
             </div>
+            <p className="mt-4 text-[11px] leading-5 text-slate-400">
+              Dữ liệu được lưu trữ và bảo mật trên Firebase. Nội dung do AI đề xuất chỉ mang tính hỗ trợ — giáo viên luôn là người duyệt cuối cùng trước khi sử dụng.
+            </p>
           </div>
         </footer>
       </div>
@@ -715,13 +800,15 @@ export default function App() {
           const activeKeyMissing = !allEmpty && !providerKey[activeProvider];
           if (!allEmpty && !activeKeyMissing) return null;
           return (
-            <div className="mx-4 mt-2 px-4 py-2.5 bg-amber-50 border border-amber-200 rounded-2xl flex items-center justify-between gap-3 text-sm">
-              <span className="text-amber-800 font-medium">
-                {allEmpty
-                  ? '⚠️ Chưa có API Key — các tính năng AI cần API key của riêng bạn. Vào Cài đặt để chọn nhà cung cấp và dán key (Gemini có key miễn phí).'
-                  : `⚠️ Chưa nhập API Key cho ${providerLabel[activeProvider] || activeProvider} (đang chọn) — vui lòng thêm key hoặc đổi provider.`}
+            <div className="mx-4 mt-3 flex items-center gap-3 rounded-2xl border border-amber-200/80 bg-gradient-to-r from-amber-50 via-orange-50/60 to-white px-3 py-2.5 shadow-sm shadow-amber-100/60 sm:mx-6 sm:px-4">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                <KeyRound className="h-4 w-4" />
               </span>
-              <button onClick={() => setIsSettingsOpen(true)} className="shrink-0 px-3 py-1 bg-amber-500 text-white rounded-xl font-bold text-xs hover:bg-amber-600 transition-colors">Cài đặt</button>
+              <p className="min-w-0 flex-1 text-xs font-bold leading-5 text-amber-900 sm:text-[13px]">
+                {allEmpty ? 'Chưa có API Key cho các tính năng AI.' : `Thiếu API Key cho ${providerLabel[activeProvider] || activeProvider} (đang chọn).`}
+                <span className="ml-1 hidden font-medium text-amber-700/90 md:inline">Vào Cài đặt để chọn nhà cung cấp và dán key — Gemini có key miễn phí.</span>
+              </p>
+              <button onClick={() => setIsSettingsOpen(true)} className="shrink-0 whitespace-nowrap rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-black text-white shadow-sm shadow-amber-200 transition-colors hover:bg-amber-600">Cài đặt</button>
             </div>
           );
         })()}

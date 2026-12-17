@@ -164,8 +164,8 @@ export const StudentAiCostChip = () => {
               <p className="text-base font-black text-slate-900">Chi phí AI của em</p>
               <p className="mt-1 text-xs font-semibold leading-5 text-slate-500">
                 {keyView?.hasKey && keyView.usable
-                  ? 'Em đang dùng khoá AI của mình: các lượt AI của em tính vào hạn mức khoá của em, không tốn tiền của thầy cô.'
-                  : 'Mỗi lần AI chấm bài hay soạn bài luyện cho em, thầy cô phải trả tiền cho AI. Em có thể tự nhập khoá AI của mình ở bên dưới để tự lo phần này.'}
+                  ? 'Em đang dùng khoá AI của em: các lượt AI của em tính vào hạn mức khoá của em, không tốn tiền của thầy cô.'
+                  : 'Mỗi lần AI chấm bài hay soạn bài luyện cho em, thầy cô phải trả tiền cho AI. Em có thể tự nhập khoá AI của em ở bên dưới để tự lo phần này.'}
               </p>
             </div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Đóng" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100">

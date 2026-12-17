@@ -200,7 +200,7 @@ export const ClassParentReportExport = ({ classId, className, classGrade, studen
         <input type="checkbox" checked={aiChoEmChuaCo} onChange={event => setAiChoEmChuaCo(event.target.checked)} className="mt-0.5 h-4 w-4 accent-indigo-600" />
         Em nào chưa có nhận xét đã lưu cho kì này thì để AI soạn nhận xét và kết quả theo yêu cầu cần đạt (mỗi em một lượt AI; được lưu để thầy cô soát sau).
       </label>
-      <p className="mt-1 text-xs font-semibold text-slate-500">{loi ? <span className="text-rose-600">{loi}</span> : tienDo || `${rangeLabel(ky)} — sửa ngày cho khớp lịch trường mình.`}</p>
+      <p className="mt-1 text-xs font-semibold text-slate-500">{loi ? <span className="text-rose-600">{loi}</span> : tienDo || `${rangeLabel(ky)} — sửa ngày cho khớp lịch trường của thầy cô.`}</p>
     </section>
     <ClassParentAccessPanel classId={classId} className={className} students={students} refreshKey={lanCongBo} showToast={showToast} />
     </>

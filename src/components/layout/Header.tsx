@@ -163,7 +163,11 @@ export const Header = ({ activeTab, data, userId, setIsSettingsOpen, setActiveTa
       <div className="flex min-w-0 items-center gap-2 sm:gap-4">
         <button
           onClick={onMenuClick}
-          className="p-2 text-slate-500 hover:bg-slate-50 rounded-xl transition-all"
+          className={`rounded-xl p-2 transition-all ${
+            isSidebarOpen
+              ? 'text-slate-500 hover:bg-slate-100 hover:text-blue-700'
+              : 'bg-blue-600 text-white shadow-md shadow-blue-200 hover:bg-blue-700'
+          }`}
           title={isSidebarOpen ? 'Ẩn thanh bên (Ctrl+B)' : 'Hiện thanh bên (Ctrl+B)'}
           aria-label={isSidebarOpen ? 'Ẩn thanh bên' : 'Hiện thanh bên'}
           aria-expanded={isSidebarOpen}

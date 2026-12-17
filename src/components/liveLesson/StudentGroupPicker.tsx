@@ -18,7 +18,7 @@ export function StudentGroupPicker({ sessionId, participantUid }: { sessionId: s
   };
   return <section className="student-group-card" aria-label="Nhóm học tập">
     <div><span className="activity-kicker">Cùng nhau khám phá</span><h2>{group ? `Em đang ở nhóm ${group}` : 'Nhận nhóm của em'}</h2>
-      <p>Chọn số nhóm thầy cô đã phân công. Cùng trao đổi, thử cách giải và mỗi em ghi lại điều mình hiểu.</p></div>
+      <p>Chọn số nhóm thầy cô đã phân công. Cùng trao đổi, thử cách giải và mỗi em ghi lại điều em hiểu.</p></div>
     <div className="student-group-form"><label>Số nhóm<select value={choice} onChange={e => setChoice(e.target.value)} disabled={busy}><option value="">Chọn nhóm</option>{CLASS_GROUPS.map(number => <option key={number} value={number}>Nhóm {number}</option>)}</select></label>
       <button type="button" onClick={() => void join()} disabled={busy || !choice || choice === group}>{busy ? 'Đang ghi nhận…' : group ? 'Đổi nhóm' : 'Xác nhận nhóm'}</button></div>
     {error && <p role="alert">Chưa ghi nhận nhóm: {error}</p>}

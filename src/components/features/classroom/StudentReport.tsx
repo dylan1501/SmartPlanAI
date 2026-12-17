@@ -392,7 +392,7 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
                 </>
               )}
             </div>
-            {loiKy ? <p className="text-xs font-bold text-rose-600">{loiKy}</p> : kyHopLe && <p className="text-xs font-semibold text-slate-500">{rangeLabel(kyHopLe)} — chỉ tính các bài có hạn nộp trong khoảng này. Sửa ngày cho khớp lịch trường mình.</p>}
+            {loiKy ? <p className="text-xs font-bold text-rose-600">{loiKy}</p> : kyHopLe && <p className="text-xs font-semibold text-slate-500">{rangeLabel(kyHopLe)} — chỉ tính các bài có hạn nộp trong khoảng này. Sửa ngày cho khớp lịch trường của thầy cô.</p>}
             {kyHopLe && (
               <div className="rounded-xl border border-violet-100 bg-violet-50/50 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">

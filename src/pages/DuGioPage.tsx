@@ -331,7 +331,7 @@ export function DuGioPage({ embedded, user: userNgoai }: DuGioPageProps = {}) {
       <KhungNgoai embedded={embedded}>
         <h1 className="mb-2 text-2xl font-bold">Biên bản dự giờ</h1>
         <p className="text-slate-600">
-          Bạn cần đăng nhập bằng Google để lập biên bản. Biên bản của bạn chỉ mình bạn đọc, trừ khi bạn tự đưa lên thư viện.
+          Bạn cần đăng nhập bằng Google để lập biên bản. Biên bản của bạn chỉ bạn đọc, trừ khi bạn tự đưa lên thư viện.
         </p>
         <a href="/" className={`${NUT} mt-4 inline-block bg-indigo-600 text-white hover:bg-indigo-700`}>
           Về trang chính để đăng nhập
@@ -396,7 +396,7 @@ export function DuGioPage({ embedded, user: userNgoai }: DuGioPageProps = {}) {
             {tab === 'toi'
               ? 'Bạn chưa lập biên bản nào.'
               : tab === 'vetoi'
-                ? 'Chưa có ai mời bạn tự đánh giá tiết dạy của mình.'
+                ? 'Chưa có ai mời bạn tự đánh giá tiết dạy của bạn.'
                 : 'Chưa có biên bản nào được chia sẻ.'}
           </p>
         ) : (

@@ -155,17 +155,20 @@ export const AIToolsTab = ({ data, isLoading, setIsLoading, showToast, setActive
       className="space-y-6 bg-[#f9f9ff]"
     >
       {missingApiKey && (
-        <section className="flex flex-col gap-3 rounded-xl border border-[#c0c7d3] bg-[#d9e3f9] p-4 text-[#121c2c] sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#3b6090]" />
-            <p className="text-sm leading-6 text-[#121c2c]">
-              Chưa có API Key — các tính năng AI cần API key của riêng bạn. Vào Cài đặt để chọn nhà cung cấp và dán key (Gemini có key miễn phí).
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200/80 bg-gradient-to-r from-amber-50 via-orange-50/60 to-white px-3 py-2.5 shadow-sm shadow-amber-100/60 sm:px-4">
+          <div className="flex min-w-0 items-start gap-2.5 text-xs font-bold leading-5 text-amber-900 sm:items-center sm:text-[13px]">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+              <AlertTriangle className="h-3.5 w-3.5" />
+            </span>
+            <p className="min-w-0 break-words">
+              Chưa có API Key cho các tính năng AI.
+              <span className="ml-1 hidden font-medium text-amber-700/90 md:inline">Vào Cài đặt để chọn nhà cung cấp và dán key — Gemini có key miễn phí.</span>
             </p>
           </div>
           <button
             type="button"
             onClick={() => onOpenSettings ? onOpenSettings() : showToast('Mở Hồ sơ và cài đặt để thêm API Key.', 'info')}
-            className="rounded-lg bg-[#3b6090] px-4 py-2 text-xs font-bold uppercase tracking-wide text-white transition-colors hover:bg-[#204877]"
+            className="shrink-0 whitespace-nowrap rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-black text-white shadow-sm shadow-amber-200 transition hover:bg-amber-600"
           >
             Cài đặt
           </button>

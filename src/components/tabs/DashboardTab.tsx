@@ -18,6 +18,7 @@ import { cn } from '../../lib/utils';
 import dayjs from 'dayjs';
 import { LearningAnalytics } from '../features/LearningAnalytics';
 import { TeacherBacklogCard } from '../features/classroom/TeacherBacklogCard';
+import { FeatureShowcase } from '../features/dashboard/FeatureShowcase';
 
 interface DashboardTabProps {
   data: AppData;
@@ -66,7 +67,7 @@ export const DashboardTab = ({ data, setCurrentPlan, setActiveTab, onOpenClassBa
             </div>
             <div>
               <h2 className="max-w-3xl text-3xl font-black leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
-                Chào {teacherName}, hôm nay mình tối ưu bài dạy nào?
+                Chào {teacherName}, hôm nay thầy cô muốn tối ưu bài dạy nào?
               </h2>
               <p className="mt-4 max-w-2xl text-sm font-semibold leading-7 text-slate-500 sm:text-base">
                 Bảng điều khiển được thiết kế lại theo hướng rõ ràng, ít nhiễu và ưu tiên các tác vụ giáo viên dùng thường xuyên: soạn giáo án, tạo đề, quản lý tài nguyên và theo dõi kết quả.
@@ -115,6 +116,8 @@ export const DashboardTab = ({ data, setCurrentPlan, setActiveTab, onOpenClassBa
           </div>
         </div>
       </section>
+
+      <FeatureShowcase />
 
       {onOpenClassBacklog && (data.classes?.length ?? 0) > 0 && (
         <TeacherBacklogCard classes={(data.classes || []).map(c => ({ id: c.id, name: c.name }))} onOpenClass={onOpenClassBacklog} />

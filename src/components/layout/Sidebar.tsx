@@ -6,8 +6,6 @@ import {
   Layout,
   MessageSquare,
   Settings,
-  PanelLeftClose,
-  PanelLeftOpen,
   LogOut,
   GraduationCap,
   ClipboardCheck,
@@ -138,17 +136,6 @@ export const Sidebar = ({
         >
           <Settings className="w-4.5 h-4.5 flex-shrink-0 group-hover:rotate-45 transition-transform" />
           {isSidebarOpen && <span className="text-sm font-medium">Cài đặt</span>}
-        </button>
-
-        <button
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          title={isSidebarOpen ? 'Ẩn thanh bên (Ctrl+B)' : 'Hiện thanh bên (Ctrl+B)'}
-          aria-label={isSidebarOpen ? 'Ẩn thanh bên' : 'Hiện thanh bên'}
-          aria-expanded={isSidebarOpen}
-          className={cn('w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-500 hover:bg-slate-50 transition-all', !isSidebarOpen && 'md:justify-center md:px-0')}
-        >
-          {isSidebarOpen ? <PanelLeftClose className="w-4.5 h-4.5" /> : <PanelLeftOpen className="w-4.5 h-4.5" />}
-          {isSidebarOpen && <span className="text-sm font-medium">Ẩn thanh bên</span>}
         </button>
 
         <button

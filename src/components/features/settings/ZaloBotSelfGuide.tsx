@@ -27,7 +27,7 @@ export const ZaloBotSelfGuide = () => (
     <div className="mt-4 space-y-4 text-sm leading-6 text-slate-700">
       <p>
         Mỗi bot ở gói miễn phí của Zalo nhắn được với tối đa <strong>50 người</strong> và gửi tối đa <strong>3.000 tin mỗi tháng</strong>.
-        Một tài khoản Zalo tạo được tối đa 3 bot. Vì vậy mỗi thầy cô nên có bot riêng cho lớp mình.
+        Một tài khoản Zalo tạo được tối đa 3 bot. Vì vậy mỗi thầy cô nên có bot riêng cho lớp của thầy cô.
       </p>
 
       <ol className="space-y-2">
