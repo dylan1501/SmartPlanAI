@@ -129,9 +129,9 @@ export const GradingViewSession = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Stats pill */}
-          <div className="flex items-center gap-4 bg-white rounded-2xl border border-slate-100 px-4 py-2">
+          <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-100 bg-white px-4 py-2">
             {[
               { label: 'TB', value: avg, color: 'text-blue-600' },
               { label: 'Giỏi', value: above8, color: 'text-emerald-600' },

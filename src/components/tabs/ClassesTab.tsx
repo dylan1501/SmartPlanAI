@@ -1145,8 +1145,8 @@ export const ClassesTab = ({ data, setData, user, showToast, focus, onFocusAppli
             </div>
           </div>
 
-          <div className="mt-4 overflow-x-auto rounded-3xl border border-slate-100">
-            <div className="hidden min-w-[760px] grid-cols-[1.2fr_0.8fr_0.8fr_0.8fr_auto] bg-slate-50 px-5 py-3 text-xs font-black uppercase tracking-wide text-slate-400 md:grid">
+          <div className="mt-4 max-h-[560px] overflow-auto rounded-3xl border border-slate-100">
+            <div className="sticky top-0 z-10 hidden min-w-[760px] grid-cols-[1.2fr_0.8fr_0.8fr_0.8fr_auto] bg-slate-50 px-5 py-3 text-xs font-black uppercase tracking-wide text-slate-400 md:grid">
               <span>Học sinh</span><span>Mã PIN</span><span>Tiến độ</span><span>Trạng thái</span><span className="sr-only">Thao tác</span>
             </div>
             {filteredStudents.length === 0 ? (

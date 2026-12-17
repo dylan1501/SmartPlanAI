@@ -733,7 +733,13 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
               <textarea
                 value={requirement}
                 onChange={(e) => setRequirement(e.target.value)}
-                placeholder={activeMode === 'audit' ? 'Ví dụ: Soát kỹ các ký hiệu Mathtype, kiểm tra chính tả...' : 'Ví dụ: Tăng độ khó phần Vận dụng cao...'}
+                placeholder={
+                  activeMode === 'audit'
+                    ? 'Ví dụ: Soát kỹ các ký hiệu Mathtype, kiểm tra chính tả...'
+                    : activeMode === 'shuffle'
+                      ? 'Ví dụ: Trộn thành 4 mã đề, giữ nguyên cấu trúc và độ khó...'
+                      : 'Ví dụ: Đề kiểm tra 45 phút chương 1, đủ 4 mức độ nhận thức...'
+                }
                 className="w-full px-5 py-4 rounded-3xl border border-slate-100 bg-slate-50 text-slate-700 outline-none focus:ring-2 focus:ring-primary transition-all min-h-[120px] text-sm"
               />
             </div>

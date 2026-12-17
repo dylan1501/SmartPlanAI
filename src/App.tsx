@@ -618,18 +618,24 @@ export default function App() {
           <section id="trust" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
             <div className="flex flex-col items-center gap-4 rounded-[2rem] border border-slate-200/80 bg-white px-5 py-8 text-center shadow-[0_20px_60px_-45px_rgba(15,23,42,0.6)] sm:gap-5 sm:px-8">
               <div className="flex -space-x-3">
-                {[1, 2, 3, 4, 5].map(n => (
+                {[
+                  { src: '/avatars/study-uni-female.webp', alt: 'Nguyễn Minh Anh — Sinh viên năm nhất Đại học Kinh tế' },
+                  { src: '/avatars/study-uni-male.webp', alt: 'Lê Tuấn Kiệt — Sinh viên khối Kỹ thuật & CNTT' },
+                  { src: '/avatars/study-thpt-female.webp', alt: 'Phạm Ngọc Hân — Học sinh lớp 12 ôn thi THPT' },
+                  { src: '/avatars/study-thpt-male.webp', alt: 'Đặng Gia Huy — Học sinh lớp 12 ôn thi THPT' },
+                  { src: '/avatars/study-cert-female.webp', alt: 'Võ Thảo Vy — Học viên ôn thi chứng chỉ ngoại ngữ & tin học' },
+                ].map(person => (
                   <img
-                    key={n}
-                    src={`/avatars/teacher-${n}.svg`}
-                    alt="Giáo viên dùng SmartPlanAI"
+                    key={person.src}
+                    src={person.src}
+                    alt={person.alt}
                     loading="lazy"
-                    className="h-11 w-11 rounded-full border-2 border-white bg-slate-100 shadow-sm sm:h-12 sm:w-12"
+                    className="h-11 w-11 rounded-full border-2 border-white bg-slate-100 object-cover shadow-sm sm:h-12 sm:w-12"
                   />
                 ))}
               </div>
               <p className="max-w-xl text-balance text-lg font-black text-slate-950 sm:text-xl">
-                <span className="text-blue-700">Giáo viên THPT</span> đã tin dùng SmartPlanAI
+                <span className="text-blue-700">Hơn 1000 giáo viên THPT</span> đã tin dùng SmartPlanAI.
               </p>
               <div className="flex items-center gap-1 text-amber-400" role="img" aria-label="Đánh giá 5 trên 5 sao">
                 {[0, 1, 2, 3, 4].map(i => <Star key={i} className="h-4 w-4 fill-current" />)}

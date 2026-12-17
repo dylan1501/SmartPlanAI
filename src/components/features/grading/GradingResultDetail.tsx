@@ -343,7 +343,7 @@ export const GradingResultDetail = ({ result, onClose, settings, onSaveDetails }
             </div>
 
             {/* ── Footer ── */}
-            <div className="p-6 border-t border-slate-100 flex justify-end gap-3 flex-shrink-0">
+            <div className="sticky bottom-0 z-10 flex flex-wrap justify-end gap-3 border-t border-slate-100 bg-white/95 p-4 backdrop-blur sm:p-6">
               <button onClick={handlePrint} className="px-5 py-2.5 bg-white text-slate-600 rounded-2xl font-bold border border-slate-200 hover:bg-slate-50 text-sm flex items-center gap-2">
                 <Printer className="w-4 h-4" /> In / PDF
               </button>

@@ -147,12 +147,12 @@ export const GradingResultsList = ({
                 key={res.id}
                 initial={{ opacity: 0, x: -5 }}
                 animate={{ opacity: 1, x: 0 }}
-                className={`flex items-center justify-between p-3 bg-white rounded-xl border border-[#c0c7d3]/70 border-l-4 hover:border-[#3182ce]/40 hover:shadow-sm transition-all group ${
+                className={`flex flex-col gap-3 p-3 bg-white rounded-xl border border-[#c0c7d3]/70 border-l-4 hover:border-[#3182ce]/40 hover:shadow-sm transition-all group sm:flex-row sm:items-center sm:justify-between ${
                   badge ? badge.borderCls : 'border-l-slate-200'
                 }`}
               >
                 {/* Left — avatar + name */}
-                <div className="flex items-center gap-3">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm flex-shrink-0 ${
                     res.status === 'completed' && badge
                       ? badge.avatarCls
@@ -180,7 +180,7 @@ export const GradingResultsList = ({
                           if (e.key === 'Enter') commitEdit(res);
                           if (e.key === 'Escape') setEditingId(null);
                         }}
-                    className="text-sm font-bold text-[#121c2c] bg-[#ebf8ff] border border-[#3182ce]/40 rounded-lg px-2 py-0.5 outline-none w-40"
+                    className="w-full max-w-full rounded-lg border border-[#3182ce]/40 bg-[#ebf8ff] px-2 py-0.5 text-sm font-bold text-[#121c2c] outline-none sm:w-40"
                       />
                     ) : (
                       <p
@@ -196,7 +196,7 @@ export const GradingResultsList = ({
                 </div>
 
                 {/* Right — score + badge + actions */}
-                <div className="flex items-center gap-2 flex-shrink-0">
+                <div className="flex shrink-0 items-center justify-end gap-2">
                   {res.status === 'completed' && badge && (
                     <div className="flex flex-col items-end gap-1 mr-1">
                       {/* Score */}
@@ -221,7 +221,7 @@ export const GradingResultsList = ({
                   {onRegrade && res.status !== 'processing' && (
                     <button
                       onClick={() => onRegrade(res)}
-                      className="p-2 bg-slate-50 text-slate-400 rounded-xl hover:bg-amber-50 hover:text-amber-500 transition-all opacity-0 group-hover:opacity-100"
+                      className="rounded-xl bg-slate-50 p-2 text-slate-400 opacity-100 transition-all hover:bg-amber-50 hover:text-amber-500 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100"
                       title={res.status === 'error' ? 'Chấm lại (lỗi lần trước)' : res.status === 'pending' ? 'Bắt đầu chấm bài này' : 'Chấm lại'}
                     >
                       <RefreshCw className="w-4 h-4" />
@@ -229,7 +229,7 @@ export const GradingResultsList = ({
                   )}
                   <button
                     onClick={() => onDelete(res)}
-                    className="p-2 bg-slate-50 text-slate-400 rounded-xl hover:bg-red-50 hover:text-red-500 transition-all opacity-0 group-hover:opacity-100"
+                    className="rounded-xl bg-slate-50 p-2 text-slate-400 opacity-100 transition-all hover:bg-red-50 hover:text-red-500 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100"
                     title="Xóa bài này"
                   >
                     <Trash2 className="w-4 h-4" />
