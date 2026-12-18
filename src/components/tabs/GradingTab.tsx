@@ -532,7 +532,7 @@ export const GradingTab = ({
                 <button
                   key={mode}
                   onClick={() => { setGradingMode(mode); setSmartWarnings([]); }}
-                    className={`flex items-center gap-2 px-4 py-2 -mb-[9px] border-b-2 text-sm font-bold transition-all ${
+                    className={`flex items-center gap-2 whitespace-nowrap border-b-2 px-2 py-2 -mb-[9px] text-xs font-bold transition-all sm:px-4 sm:text-sm ${
                     gradingMode === mode
                       ? 'border-primary text-[var(--color-primary)]'
                       : 'border-transparent text-slate-500 hover:text-[var(--color-primary)]'

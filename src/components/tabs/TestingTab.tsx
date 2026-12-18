@@ -769,15 +769,15 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
         </div>
 
         {/* Right Result Panel — flex-1 so MDEditor's 3-pane split gets max room */}
-        <div className="flex-1 min-w-0 flex flex-col bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden min-h-[600px]">
-          <div className="p-6 border-b border-slate-50 bg-slate-50/30 backdrop-blur-md flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-primary rounded-2xl text-white shadow-lg shadow-blue-100">
+        <div className="flex min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm lg:min-h-[600px]">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-50 bg-slate-50/30 p-4 backdrop-blur-md sm:p-6">
+            <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+              <div className="hidden shrink-0 p-2.5 bg-primary sm:block sm:p-3 rounded-2xl text-white shadow-lg shadow-blue-100">
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <div>
-                <h2 className="text-xl font-black text-slate-800">Review & Kết quả</h2>
-                <p className="text-sm text-slate-400 font-medium">Báo cáo đạt chuẩn kiểm định</p>
+                <h2 className="whitespace-nowrap text-base font-black text-slate-800 sm:text-xl">Xem lại kết quả</h2>
+                <p className="hidden text-sm font-medium text-slate-400 sm:block">Báo cáo đạt chuẩn kiểm định</p>
               </div>
             </div>
             <button

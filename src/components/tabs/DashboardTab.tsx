@@ -35,7 +35,8 @@ export const DashboardTab = ({ data, setCurrentPlan, setActiveTab, onOpenClassBa
   const lessonCount = data.lessonPlans?.length || 0;
   const publicCount = data.lessonPlans?.filter(p => p.isPublic)?.length || 0;
   const latestPlan = data.lessonPlans?.[0];
-  const teacherName = data.authorName?.split(' ').pop() || 'Thầy/Cô';
+  const nameTail = data.authorName?.trim().split(/\s+/).pop();
+  const teacherName = !nameTail || nameTail.toLocaleLowerCase('vi') === 'thử' ? 'thầy cô' : nameTail;
 
   const stats = [
     { label: 'Giáo án', value: lessonCount, icon: FileText, color: 'text-blue-700', bg: 'bg-blue-50', hint: 'Đang lưu trong thư viện' },
@@ -68,7 +69,7 @@ export const DashboardTab = ({ data, setCurrentPlan, setActiveTab, onOpenClassBa
               <h2 className="max-w-3xl text-3xl font-black leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
                 Chào {teacherName}, hôm nay mình tối ưu bài dạy nào?
               </h2>
-              <p className="mt-4 max-w-2xl text-sm font-semibold leading-7 text-slate-500 sm:text-base">
+              <p className="mt-4 max-w-2xl pr-14 text-sm font-semibold leading-7 text-slate-500 sm:pr-0 sm:text-base">
                 Bảng điều khiển được thiết kế lại theo hướng rõ ràng, ít nhiễu và ưu tiên các tác vụ giáo viên dùng thường xuyên: soạn giáo án, tạo đề, quản lý tài nguyên và theo dõi kết quả.
               </p>
             </div>

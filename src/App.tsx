@@ -620,7 +620,7 @@ export default function App() {
         openInOverleaf={() => loadExportUtils().then(m => m.openInOverleaf(latexContent, creator.currentPlan, showToast))}
         showToast={showToast}
       />
-      {activeTab !== 'chat' && activeTab !== 'creator' && !isSettingsOpen && <FloatingChatWidget {...chat} isLoading={isLoading} />}
+      {['duGio', 'aiBilling', 'admin'].includes(activeTab) && !isSettingsOpen && <FloatingChatWidget {...chat} isLoading={isLoading} />}
       {isTeacherSignedIn && <AiKeyGateModal />}
     </div>
   );

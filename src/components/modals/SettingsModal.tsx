@@ -123,38 +123,9 @@ const progressTone = (percent: number): string => {
   return 'bg-emerald-500';
 };
 
-export const SettingsModal = ({
-  isOpen,
-  onClose,
-  data,
-  setData,
-  showToast,
-  isAdmin = false,
-}: SettingsModalProps) => {
-  const [linkCode, setLinkCode] = useState<{ code: string; expiresAt: number; linkId: string } | null>(null);
-  const [linkBusy, setLinkBusy] = useState(false);
-  const [activeLinks, setActiveLinks] = useState<LinkSummary[]>([]);
-  const [linksLoading, setLinksLoading] = useState(false);
-  const [linksError, setLinksError] = useState<string | null>(null);
-  const [shares, setShares] = useState<any[]>([]);
-  const [shareResource, setShareResource] = useState('');
-  const [shareType, setShareType] = useState<'class' | 'lessonPlan'>('class');
-  const [granteeUid, setGranteeUid] = useState('');
-  const [shareRole, setShareRole] = useState<'read' | 'write'>('read');
-  const [shareExpiresAt, setShareExpiresAt] = useState('');
-  const [shareBusy, setShareBusy] = useState(false);
-  const localDateTimeMinimum = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-  const shareExpiryMillis = shareExpiresAt ? new Date(shareExpiresAt).getTime() : undefined;
-  const shareExpiryInvalid = shareExpiryMillis !== undefined && (!Number.isFinite(shareExpiryMillis) || shareExpiryMillis <= Date.now());
-  // Migrate giá trị cũ đã ngừng hỗ trợ (VD 'free-router' còn lưu trong Firestore) về gemini
-  // để modal không crash khi tra PROVIDERS/PROVIDER_MODELS.
-  const rawProvider = data.settings.selectedProvider as string | undefined;
-  const currentProvider: Provider = PROVIDERS.some(p => p.id === rawProvider)
-    ? (rawProvider as Provider)
-    : 'gemini';
-  const [activeTab, setActiveTab] = useState<Provider>(currentProvider);
-  /** Thẻ của Cài đặt (26/11): AI · Kết nối · Chia sẻ — gom mọi thứ về AI vào một chỗ. */
-  const [settingsTab, setSettingsTab] = useState<'ai' | 'connect' | 'share'>('ai');
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('profile');
+  const accountEmail = auth.currentUser?.email || 'Phiên dùng thử';
+  const displayName = data.authorName?.trim() || auth.currentUser?.displayName || 'Thầy Cô';
 
   useEffect(() => {
     if (!isOpen || !auth.currentUser) return;
@@ -260,15 +231,15 @@ export const SettingsModal = ({
             <div className="relative border-b border-blue-100 bg-white/88 px-5 py-4 sm:px-7">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--dewey-blue)] text-white shadow-[0_14px_30px_-18px_rgba(49,130,206,0.9)]">
-                    <Settings className="h-5 w-5" />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--dewey-blue)] text-white shadow-[0_14px_30px_-18px_rgba(49,130,206,0.9)] sm:h-12 sm:w-12">
+                    <Settings className="h-4 w-4 sm:h-5 sm:w-5" />
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-['Plus_Jakarta_Sans'] text-2xl font-bold text-slate-900">Hồ sơ & Cài đặt</h3>
-                      <span className="rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--dewey-blue)]">Knowledge Blue</span>
+                      <h3 className="font-['Plus_Jakarta_Sans'] text-lg font-bold text-slate-900 sm:text-2xl">Hồ sơ & Cài đặt</h3>
+                     <span className="hidden rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--dewey-blue)] sm:inline">Knowledge Blue</span>
                     </div>
-                    <p className="mt-1 text-sm font-medium text-slate-500">Quản lý nhà cung cấp AI, model, hạn mức API và kết nối bot xuất Drive.</p>
+                    <p className="mt-1 text-xs font-medium text-slate-500 sm:text-sm">Quản lý hồ sơ giáo viên, nhà cung cấp AI, kết nối và quyền chia sẻ.</p>
                   </div>
                 </div>
                 <button
@@ -327,14 +298,94 @@ export const SettingsModal = ({
               </aside>
 
               <div className="min-h-0 space-y-5 p-5 sm:p-7">
-                <div role="tablist" aria-label="Nhóm cài đặt" className="flex flex-wrap gap-2 rounded-2xl bg-slate-100 p-1">
-                  {([['ai', 'AI'], ['connect', 'Kết nối (Drive, Zalo)'], ['share', 'Chia sẻ']] as const).map(([id, label]) => (
-                    <button key={id} type="button" role="tab" aria-selected={settingsTab === id} onClick={() => setSettingsTab(id)}
-                      className={cn('flex-1 rounded-xl px-4 py-2 text-sm font-bold transition', settingsTab === id ? 'bg-white text-[var(--dewey-blue)] shadow-sm' : 'text-slate-600 hover:text-slate-900')}>
-                      {label}
+                <div role="tablist" aria-label="Nhóm cài đặt" className="flex flex-wrap gap-1 rounded-2xl bg-slate-100 p-1 lg:hidden">
+                  {SETTINGS_TABS.map(item => (
+                    <button key={item.id} type="button" role="tab" aria-selected={settingsTab === item.id} onClick={() => setSettingsTab(item.id)}
+                      className={cn('min-w-0 rounded-xl px-2.5 py-2 text-center text-xs font-bold transition', settingsTab === item.id ? 'bg-white text-[var(--dewey-blue)] shadow-sm' : 'text-slate-600 hover:text-slate-900')}>
+                      {item.short}
                     </button>
                   ))}
                 </div>
+                {settingsTab === 'profile' && (<>
+                <section className="overflow-hidden rounded-[24px] border border-blue-100 bg-white shadow-sm">
+                  <div className="relative bg-gradient-to-br from-[var(--dewey-blue)] to-blue-700 px-6 py-7 text-white">
+                    <div className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
+                    <div className="relative flex flex-wrap items-center gap-4">
+                      <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/15 text-xl font-black ring-1 ring-white/25 sm:h-16 sm:w-16 sm:text-2xl">{displayName.charAt(0).toUpperCase()}</div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[11px] font-black uppercase tracking-[0.18em] text-blue-100">Hồ sơ giáo viên</p>
+                        <h4 className="mt-1 break-words text-lg font-black leading-tight sm:text-2xl">{displayName}</h4>
+                        <p className="mt-1 truncate text-sm font-semibold text-blue-100">{accountEmail}</p>
+                      </div>
+                      <span className="hidden rounded-full bg-white/15 px-3 py-1.5 text-[11px] font-black uppercase tracking-wider ring-1 ring-white/20 sm:inline">Giáo viên</span>
+                    </div>
+                  </div>
+                  <div className="grid gap-4 p-6 sm:grid-cols-2">
+                    <label className="block sm:col-span-2">
+                      <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">Tên hiển thị trên giáo án và nhận xét</span>
+                      <input
+                        value={data.authorName}
+                        maxLength={60}
+                        onChange={event => setData(prev => ({ ...prev, authorName: event.target.value }))}
+                        placeholder="Ví dụ: Cô Nguyễn Minh Anh"
+                        className="mt-1.5 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold outline-none transition focus:border-[var(--dewey-blue)] focus:bg-white focus:ring-4 focus:ring-blue-100"
+                      />
+                      <span className="mt-1.5 block text-xs text-slate-400">Tên này xuất hiện ở đầu giáo án, phiếu học tập và phản hồi cho học sinh.</span>
+                    </label>
+                    <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                      <p className="text-[11px] font-black uppercase tracking-wider text-slate-400">Tài khoản</p>
+                      <p className="mt-1 break-all text-sm font-bold text-slate-800">{accountEmail}</p>
+                      <p className="mt-1 text-xs text-slate-500">Đổi email tại tài khoản Google.</p>
+                    </div>
+                    <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                      <p className="text-[11px] font-black uppercase tracking-wider text-slate-400">Vai trò</p>
+                      <p className="mt-1 text-sm font-bold text-slate-800">Giáo viên</p>
+                      <p className="mt-1 text-xs text-slate-500">Quản lý lớp, đề và bài chấm của mình.</p>
+                    </div>
+                  </div>
+                </section>
+                <section className="rounded-[24px] border border-blue-100 bg-white p-5 shadow-sm">
+                  <h4 className="font-['Plus_Jakarta_Sans'] text-lg font-bold text-slate-900">Hoạt động giảng dạy</h4>
+                  <div className="mt-4 grid grid-cols-3 gap-3">
+                    {[{ label: 'Lớp học', value: data.classes.length }, { label: 'Giáo án', value: data.lessonPlans.length }, { label: 'Môn học', value: data.subjects.length }].map(item => (
+                      <div key={item.label} className="rounded-2xl bg-blue-50/70 p-4 text-center">
+                        <p className="text-2xl font-black text-[var(--dewey-blue)]">{item.value}</p>
+                        <p className="mt-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">{item.label}</p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+                <section className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm">
+                  <div>
+                    <h4 className="font-bold text-slate-900">Nhà cung cấp AI đang dùng</h4>
+                    <p className="mt-1 text-sm text-slate-500">{providerStyle.label} · {activeTab === 'vercel-gateway' || activeApiKey ? 'đã có khoá' : 'chưa có khoá'}</p>
+                  </div>
+                  <button type="button" onClick={() => setSettingsTab('ai')} className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-[var(--dewey-blue)] hover:bg-blue-100">Quản lý AI</button>
+                </section>
+                </>)}
+
+                {settingsTab === 'security' && (<>
+                <section className="rounded-[24px] border border-blue-100 bg-white p-6 shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <div className="grid h-11 w-11 place-items-center rounded-2xl bg-emerald-50 text-emerald-600"><ShieldCheck className="h-5 w-5" /></div>
+                    <div><h4 className="font-['Plus_Jakarta_Sans'] text-lg font-bold text-slate-900">Bảo mật phiên và khoá AI</h4><p className="text-sm text-slate-500">Dữ liệu nhạy cảm chỉ nằm trên thiết bị này trừ khi thầy cô chủ động lưu.</p></div>
+                  </div>
+                  <div className="mt-5 space-y-3">
+                    {[
+                      'Khoá AI cá nhân lưu trong trình duyệt, không gửi lên máy chủ khi dùng chế độ khoá riêng.',
+                      'Phiên đăng nhập do Firebase quản lý; đăng xuất trên thiết bị lạ nếu nghi lộ tài khoản.',
+                      'Giáo án, bài chấm và tệp tải lên được phân quyền theo UID và lớp.',
+                      'Mã PIN phụ huynh chỉ dùng để xem đúng học sinh đã liên kết, giáo viên có thể thu hồi.',
+                    ].map(text => (
+                      <div key={text} className="flex items-start gap-3 rounded-2xl bg-slate-50 p-4 text-sm leading-6 text-slate-600">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> {text}
+                      </div>
+                    ))}
+                  </div>
+                  <a href="/chinh-sach/bao-mat" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[var(--dewey-blue)] hover:underline">Đọc chính sách bảo mật <ExternalLink className="h-4 w-4" /></a>
+                </section>
+                </>)}
+
                 {settingsTab === 'share' && (
                 <section className="rounded-[24px] border border-blue-100 bg-white p-5 shadow-sm">
                   <div className="mb-4"><h4 className="font-['Plus_Jakarta_Sans'] text-lg font-bold text-slate-900">Chia sẻ lớp / giáo án với giáo viên</h4><p className="mt-1 text-sm text-slate-500">Cấp quyền theo Firebase UID. Mặc định riêng tư; quyền ghi chưa mở thao tác trợ lý.</p></div>
