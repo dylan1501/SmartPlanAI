@@ -30,6 +30,8 @@ const StudentPortalPage = lazy(() => import('./pages/StudentPortalPage').then(m 
 const ParentPortalPage = lazy(() => import('./pages/ParentPortalPage').then(m => ({ default: m.ParentPortalPage })));
 const StudentClassExamPage = lazy(() => import('./pages/StudentClassExamPage').then(m => ({ default: m.StudentClassExamPage })));
 const DiscoverSelfStudyPage = lazy(() => import('./pages/DiscoverSelfStudyPage').then(m => ({ default: m.DiscoverSelfStudyPage })));
+const LegalPage = lazy(() => import('./pages/LegalPage').then(m => ({ default: m.LegalPage })));
+const ContactPage = lazy(() => import('./pages/ContactPage').then(m => ({ default: m.ContactPage })));
 
 const RouteLoading = () => (
   <main className="flex min-h-screen items-center justify-center bg-slate-50 p-6 text-slate-700">
@@ -128,6 +130,9 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/exam/:examId/grade" element={<Suspense fallback={<RouteLoading />}><TeacherGradingPage /></Suspense>} />
           <Route path="/exam/:examId/config" element={<Suspense fallback={<RouteLoading />}><ExamConfigPage /></Suspense>} />
           <Route path="/exam/:code" element={<Suspense fallback={<RouteLoading />}><StudentExamPage /></Suspense>} />
+          <Route path="/lien-he" element={<Suspense fallback={<RouteLoading />}><ContactPage /></Suspense>} />
+          <Route path="/chinh-sach" element={<Suspense fallback={<RouteLoading />}><LegalPage /></Suspense>} />
+          <Route path="/chinh-sach/:slug" element={<Suspense fallback={<RouteLoading />}><LegalPage /></Suspense>} />
           <Route path="*" element={<App />} />
         </Routes>
       </BrowserRouter>

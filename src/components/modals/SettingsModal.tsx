@@ -13,6 +13,7 @@ import {
   Save,
   Server,
   Settings,
+  Share2,
   ShieldCheck,
   User,
   X
@@ -123,6 +124,42 @@ const progressTone = (percent: number): string => {
   return 'bg-emerald-500';
 };
 
+type SettingsTab = 'profile' | 'ai' | 'connect' | 'share' | 'security';
+
+const SETTINGS_TABS: { id: SettingsTab; label: string; short: string; desc: string; icon: typeof User }[] = [
+  { id: 'profile', label: 'Hồ sơ giáo viên', short: 'Hồ sơ', desc: 'Tên hiển thị và tài khoản', icon: User },
+  { id: 'ai', label: 'AI & khoá', short: 'AI', desc: 'Model và hạn mức', icon: Cpu },
+  { id: 'connect', label: 'Kết nối', short: 'Kết nối', desc: 'Drive, Telegram, Zalo', icon: Database },
+  { id: 'share', label: 'Chia sẻ', short: 'Chia sẻ', desc: 'Quyền với giáo viên khác', icon: Share2 },
+  { id: 'security', label: 'Bảo mật', short: 'Bảo mật', desc: 'Phiên và dữ liệu cục bộ', icon: ShieldCheck },
+];
+
+export const SettingsModal = ({
+  isOpen,
+  onClose,
+  data,
+  setData,
+  showToast,
+  isAdmin = false,
+}: SettingsModalProps) => {
+  const [linkCode, setLinkCode] = useState<{ code: string; expiresAt: number; linkId: string } | null>(null);
+  const [linkBusy, setLinkBusy] = useState(false);
+  const [activeLinks, setActiveLinks] = useState<LinkSummary[]>([]);
+  const [linksLoading, setLinksLoading] = useState(false);
+  const [linksError, setLinksError] = useState<string | null>(null);
+  const [shares, setShares] = useState<any[]>([]);
+  const [shareResource, setShareResource] = useState('');
+  const [shareType, setShareType] = useState<'class' | 'lessonPlan'>('class');
+  const [granteeUid, setGranteeUid] = useState('');
+  const [shareRole, setShareRole] = useState<'read' | 'write'>('read');
+  const [shareExpiresAt, setShareExpiresAt] = useState('');
+  const [shareBusy, setShareBusy] = useState(false);
+  const localDateTimeMinimum = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+  const shareExpiryMillis = shareExpiresAt ? new Date(shareExpiresAt).getTime() : undefined;
+  const shareExpiryInvalid = shareExpiryMillis !== undefined && (!Number.isFinite(shareExpiryMillis) || shareExpiryMillis <= Date.now());
+  const rawProvider = data.settings.selectedProvider as string | undefined;
+  const currentProvider: Provider = PROVIDERS.some(p => p.id === rawProvider) ? (rawProvider as Provider) : 'gemini';
+  const [activeTab, setActiveTab] = useState<Provider>(currentProvider);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('profile');
   const accountEmail = auth.currentUser?.email || 'Phiên dùng thử';
   const displayName = data.authorName?.trim() || auth.currentUser?.displayName || 'Thầy Cô';
@@ -257,7 +294,7 @@ const progressTone = (percent: number): string => {
             </div>
 
             <div className="relative grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[240px_minmax(0,1fr)]">
-              <aside className="border-b border-blue-100 bg-blue-50/70 p-4 lg:border-b-0 lg:border-r lg:p-5">
+              <aside className="hidden border-b border-blue-100 bg-blue-50/70 p-4 lg:block lg:border-b-0 lg:border-r lg:p-5">
                 <div className="rounded-3xl border border-blue-100 bg-white p-4 shadow-sm">
                   <div className="flex items-center gap-3">
                     <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--dewey-blue)] text-white">
@@ -270,33 +307,34 @@ const progressTone = (percent: number): string => {
                   </div>
                   <div className="mt-4 space-y-2">
                     <div className="flex items-center justify-between rounded-2xl bg-blue-50 px-3 py-2 text-xs font-bold text-slate-600">
-                      <span>Provider</span>
+                      <span>Nhà cung cấp</span>
                       <span className={providerStyle.color}>{providerStyle.label}</span>
                     </div>
                     <div className="flex items-center justify-between rounded-2xl bg-slate-50 px-3 py-2 text-xs font-bold text-slate-600">
-                      <span>API Key</span>
-                      <span className={activeTab === 'vercel-gateway' || activeApiKey ? 'text-emerald-600' : 'text-amber-600'}>{activeTab === 'vercel-gateway' ? 'Server Vercel' : activeApiKey ? 'Đã nhập' : 'Chưa nhập'}</span>
+                      <span>Khoá AI</span>
+                      <span className={activeTab === 'vercel-gateway' || activeApiKey ? 'text-emerald-600' : 'text-amber-600'}>{activeTab === 'vercel-gateway' ? 'Server' : activeApiKey ? 'Đã nhập' : 'Chưa nhập'}</span>
                     </div>
                   </div>
                 </div>
 
-                <nav className="mt-4 space-y-2">
-                  {[
-                    { icon: Cpu, label: 'AI Providers', active: true },
-                    { icon: Activity, label: 'Hạn mức API', active: true },
-                    { icon: Server, label: 'Bot Drive', active: true },
-                    { icon: ShieldCheck, label: 'Bảo mật', active: false },
-                  ].map(item => (
-                    <div
-                      key={item.label}
+                <nav className="mt-4 space-y-1.5">
+                  {SETTINGS_TABS.map(item => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setSettingsTab(item.id)}
+                      aria-current={settingsTab === item.id ? 'page' : undefined}
                       className={cn(
-                        'flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold transition',
-                        item.active ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-400'
+                        'flex w-full items-start gap-3 rounded-2xl px-3.5 py-3 text-left transition',
+                        settingsTab === item.id ? 'bg-white text-slate-900 shadow-sm ring-1 ring-blue-100' : 'text-slate-600 hover:bg-white/70'
                       )}
                     >
-                      <item.icon className="h-4 w-4 text-[var(--dewey-blue)]" />
-                      {item.label}
-                    </div>
+                      <item.icon className={cn('mt-0.5 h-4 w-4 shrink-0', settingsTab === item.id ? 'text-[var(--dewey-blue)]' : 'text-slate-400')} />
+                      <span className="min-w-0">
+                        <span className="block text-sm font-bold">{item.label}</span>
+                        <span className="mt-0.5 block text-[11px] font-medium leading-4 text-slate-400">{item.desc}</span>
+                      </span>
+                    </button>
                   ))}
                 </nav>
               </aside>

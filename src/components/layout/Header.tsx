@@ -163,10 +163,7 @@ export const Header = ({ activeTab, data, userId, setIsSettingsOpen, setActiveTa
         >
           <Menu className="w-5 h-5" />
         </button>
-<<<<<<< HEAD
-=======
         <img src="/logo-mark.svg" alt="SmartPlanAI" className="hidden h-8 w-8 rounded-xl sm:block md:hidden" />
->>>>>>> 8a6626e8 (fix(mobile): sửa tràn và khoảng chật trên màn hẹp)
         <h1 className="truncate text-base sm:text-xl font-black text-slate-800 tracking-tight">{getTitle()}</h1>
         {activeTab === 'creator' && (
           <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-green-50 text-green-600 rounded-full text-[10px] font-bold uppercase tracking-widest border border-green-100">

@@ -16,6 +16,7 @@ import { isAdminEmail } from './lib/admin/adminConfig';
 import { Sidebar } from './components/layout/Sidebar';
 import { Header } from './components/layout/Header';
 import { FloatingChatWidget } from './components/layout/FloatingChatWidget';
+import { PublicFooter } from './components/layout/PublicFooter';
 import { DashboardTab } from './components/tabs/DashboardTab';
 import { AiKeyGateModal } from './components/features/aiBilling/AiKeyGateModal';
 import { AiBlockedBanner } from './components/features/aiBilling/AiBlockedBanner';
@@ -299,15 +300,15 @@ export default function App() {
                   </p>
                 </div>
                 <div className="flex flex-col gap-3 sm:flex-row">
-                  <button onClick={handleLogin} className="inline-flex items-center justify-center rounded-2xl bg-[#005ea1] px-6 py-4 text-sm font-black text-white shadow-lg shadow-blue-100 transition hover:-translate-y-0.5 hover:bg-[#2178c3]">
+                  <button onClick={handleLogin} className="inline-flex items-center justify-center whitespace-nowrap rounded-2xl bg-[#005ea1] px-6 py-4 text-sm font-black text-white shadow-lg shadow-blue-100 transition hover:-translate-y-0.5 hover:bg-[#2178c3]">
                     Đăng nhập với Google để bắt đầu
                   </button>
-                  <button onClick={handleDemoLogin} className="inline-flex items-center justify-center rounded-2xl border border-[#c0c7d3] bg-white px-6 py-4 text-sm font-black text-[#005ea1] transition hover:-translate-y-0.5 hover:border-[#005ea1]/40 hover:bg-[#eff4ff]">
+                  <button onClick={handleDemoLogin} className="inline-flex items-center justify-center whitespace-nowrap rounded-2xl border border-[#c0c7d3] bg-white px-6 py-4 text-sm font-black text-[#005ea1] transition hover:-translate-y-0.5 hover:border-[#005ea1]/40 hover:bg-[#eff4ff]">
                     Xem chế độ demo
                   </button>
                   <button
                     onClick={() => handleDemoLogin(true)}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-blue-200 bg-blue-50/60 px-5 py-3.5 text-sm font-black text-blue-700 transition hover:-translate-y-0.5 hover:bg-blue-100 sm:w-auto sm:px-6 sm:py-4"
+                    className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-dashed border-blue-200 bg-blue-50/60 px-5 py-3.5 text-sm font-black text-blue-700 transition hover:-translate-y-0.5 hover:bg-blue-100 sm:w-auto sm:px-6 sm:py-4"
                   >
                     Vào bản Admin test
                   </button>
@@ -376,17 +377,7 @@ export default function App() {
             </div>
           </section>
         </main>
-        <footer className="border-t border-[#c0c7d3]/50 bg-white px-4 py-8 sm:px-6">
-          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
-            <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#005ea1] text-sm font-black text-white">D</div>
-              <div>
-                <p className="text-sm font-black text-[#005ea1]">Giao An Dewey</p>
-                <p className="text-xs text-[color:var(--dewey-muted)]">© 2026 The Dewey Schools. All rights reserved.</p>
-              </div>
-            </div>
-          </div>
-        </footer>
+        <PublicFooter />
       </div>
     );
   }

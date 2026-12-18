@@ -340,6 +340,7 @@ export const CreatorTab = (props: CreatorTabProps) => {
                     )}
                  </div>
               </div>
+              </div>
 
               {/* View area switching */}
               {worksheetPreview ? (
@@ -371,11 +372,7 @@ export const CreatorTab = (props: CreatorTabProps) => {
                       </div>
                     </div>
                     
-                    <motion.div 
-                      initial={{ opacity: 0, scale: 0.98 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className="prose prose-indigo max-w-none markdown-body bg-white p-8 sm:p-12 rounded-[40px] border border-slate-100 shadow-xl relative overflow-hidden"
-                    >
+                    <div className="prose prose-indigo max-w-none markdown-body bg-white p-8 sm:p-12 rounded-[40px] border border-slate-100 shadow-xl relative overflow-hidden">
                       <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/5 rounded-full -mr-16 -mt-16 blur-2xl" />
                       <ReactMarkdown
                         remarkPlugins={[remarkGfm, remarkMath]}
@@ -424,7 +421,7 @@ export const CreatorTab = (props: CreatorTabProps) => {
                           }
                         }}
                       >{worksheetPreview.content}</ReactMarkdown>
-                    </motion.div>
+                    </div>
                   </div>
                 </div>
               ) : slidePreview ? (
