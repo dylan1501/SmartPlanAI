@@ -44,6 +44,12 @@ export const Sidebar = ({
   handleLogout,
   isAdmin = false
 }: SidebarProps) => {
+  const closeSidebarOnMobile = () => {
+    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches) {
+      setIsSidebarOpen(false);
+    }
+  };
+
   const menuItems = [
     { id: 'dashboard', label: 'Tổng quan', icon: LayoutDashboard },
     { id: 'classes', label: 'Lớp học', icon: Users },
@@ -97,6 +103,7 @@ export const Sidebar = ({
               key={item.id}
               onClick={() => {
                 item.id === 'creator' ? onCreatorTabClick() : setActiveTab(item.id as any);
+                closeSidebarOnMobile();
               }}
               className={cn(
                 'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all duration-200 group relative',
@@ -121,7 +128,7 @@ export const Sidebar = ({
 
       <div className="p-3 space-y-1 border-t border-slate-50 mt-auto">
         <button
-          onClick={() => setIsSettingsOpen(true)}
+          onClick={() => { setIsSettingsOpen(true); closeSidebarOnMobile(); }}
           className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-500 hover:bg-slate-50 transition-all group"
         >
           <Settings className="w-4.5 h-4.5 flex-shrink-0 group-hover:rotate-45 transition-transform" />
