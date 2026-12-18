@@ -437,7 +437,7 @@ export default function App() {
           );
         })()}
 
-        <div className="flex-1 overflow-y-auto p-4 sm:p-8">
+        <div className={activeTab === 'creator' ? 'flex-1 overflow-y-auto p-0 md:flex md:max-h-full md:min-h-0 md:flex-col md:overflow-hidden' : 'flex-1 overflow-y-auto p-4 pb-24 sm:p-8 sm:pb-24'}>
           {isTeacherSignedIn && activeTab !== 'aiBilling' && <AiBlockedBanner onOpen={() => setActiveTab('aiBilling')} />}
           <Suspense fallback={<div className="flex items-center justify-center h-64"><div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" /></div>}>
           <AnimatePresence mode="wait">

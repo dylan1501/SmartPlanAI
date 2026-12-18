@@ -176,10 +176,10 @@ export const CreatorTab = (props: CreatorTabProps) => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="h-full flex flex-col md:flex-row gap-6 relative"
+      className="relative flex min-h-full flex-col gap-4 pb-24 md:h-auto md:min-h-0 md:flex-1 md:flex-row md:gap-0 md:pb-0"
     >
-      <aside className="w-full md:w-80 md:shrink-0 flex flex-col gap-4 md:overflow-y-auto custom-scrollbar border-r border-slate-100 px-3 pb-1 md:max-h-full md:pb-0 md:pt-3 md:pl-4 xl:px-4">
-         <div className="flex-1 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm xl:p-5">
+      <aside className="custom-scrollbar flex w-full flex-col gap-4 border-r border-slate-200/80 px-3 pb-1 md:max-h-full md:w-72 md:shrink-0 md:overflow-y-auto md:px-0 md:pb-0">
+         <div className="flex-1 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm md:rounded-none md:border-0 md:border-b md:border-slate-200/80 md:shadow-none">
            <div>
              <button type="button" onClick={() => setMobileControlsOpen(value => !value)} className="flex w-full items-start gap-3 text-left md:cursor-default">
                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600">
@@ -198,12 +198,12 @@ export const CreatorTab = (props: CreatorTabProps) => {
          </div>
      </aside>
 
-      <main className="flex min-w-0 flex-1 flex-col overflow-x-hidden md:py-3 md:pr-4" style={{ position: 'relative' }}>
+      <main className="flex min-w-0 flex-1 flex-col overflow-x-hidden md:pl-4" style={{ position: 'relative' }}>
         <div className="absolute inset-0 z-0 bg-gradient-to-b from-slate-50/80 via-white to-white pointer-events-none" />
 
        {!hasResult && (
          <div className="relative z-10 flex flex-1 items-start justify-center overflow-y-auto p-4 custom-scrollbar sm:p-6 md:items-center">
-           <div className="grid w-full max-w-4xl gap-3 py-2 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:items-stretch">
+           <div className="grid w-full max-w-6xl gap-3 py-2 md:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] md:items-stretch">
              <div className="overflow-hidden rounded-3xl border border-blue-100/80 bg-gradient-to-br from-white via-blue-50/40 to-indigo-50/60 p-4 text-left shadow-sm sm:p-6">
                 <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-sm ring-1 ring-blue-100">
                  {props.generationMode === 'single' ? <Sparkles className="h-6 w-6" /> : <Layers className="h-6 w-6" />}
@@ -285,7 +285,7 @@ export const CreatorTab = (props: CreatorTabProps) => {
            <motion.div 
              initial={{ opacity: 0, y: 30 }}
              animate={{ opacity: 1, y: 0 }}
-             className="flex-1 flex flex-col bg-white rounded-[40px] border border-slate-100 shadow-2xl overflow-hidden min-h-0 relative z-10"
+             className="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-2xl md:rounded-none md:border-0"
            >
               {/* Header with actions */}
               <div className="sticky top-0 z-20 border-b border-slate-100 bg-white/95 p-3 backdrop-blur-md sm:p-4">
