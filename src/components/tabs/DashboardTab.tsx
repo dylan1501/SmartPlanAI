@@ -63,7 +63,7 @@ export const DashboardTab = ({ data, setCurrentPlan, setActiveTab, onOpenClassBa
         <div className="relative z-10 grid gap-8 lg:grid-cols-[1.4fr_0.8fr] lg:items-center">
           <div className="space-y-6">
             <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-blue-700">
-              <Sparkles className="h-3.5 w-3.5" /> Giao An Dewey Workspace
+              <Sparkles className="h-3.5 w-3.5" /> SmartPlanAI Workspace
             </div>
             <div>
               <h2 className="max-w-3xl text-3xl font-black leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">

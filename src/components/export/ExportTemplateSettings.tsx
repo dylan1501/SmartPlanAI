@@ -118,7 +118,7 @@ export const ExportTemplateSettings = ({
 
             <div className="flex min-h-[420px] flex-1 items-center justify-center overflow-auto rounded-[28px] border border-blue-100 bg-white/70 p-8">
               <div className={`${pageClass} relative rounded-[10px] bg-white p-7 shadow-[0_24px_80px_rgba(15,23,42,0.18)] ring-1 ring-slate-200 transition-all`}>
-                {headerEnabled && <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-2 text-[9px] font-bold uppercase tracking-widest text-slate-400"><span>Giao An Dewey</span><span>A4 Export</span></div>}
+                {headerEnabled && <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-2 text-[9px] font-bold uppercase tracking-widest text-slate-400"><span>SmartPlanAI</span><span>A4 Export</span></div>}
                 <div className="mx-auto mb-5 h-3 w-2/3 rounded bg-slate-900" />
                 <div className="space-y-3">
                   <div className="h-2.5 w-1/2 rounded bg-blue-200" />
