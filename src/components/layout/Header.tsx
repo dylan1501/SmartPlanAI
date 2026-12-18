@@ -140,7 +140,11 @@ export const Header = ({ activeTab, data, userId, setIsSettingsOpen, setActiveTa
       case 'dashboard': return 'Bảng điều khiển';
       case 'classes': return 'Quản lý lớp học';
       case 'creator': return 'Trình soạn thảo AI';
-      case 'library': return 'Thanh thư viện';
+      case 'library': return 'Thư viện';
+      case 'testing': return 'Bảng Kiểm tra';
+      case 'grading': return 'Chấm điểm AI';
+      case 'duGio': return 'Dự giờ';
+      case 'lessonUpgrade': return 'Nâng cấp giáo án';
       case 'templates': return 'Mẫu tài liệu';
       case 'chat': return 'AI Tutor';
       case 'exams': return 'Thi online';
