@@ -400,7 +400,7 @@ export const LibraryTab = ({
 
                         {editingId !== plan.id && (
                           <>
-                            <div className="mb-4 flex flex-wrap gap-1.5 rounded-2xl bg-slate-50/70 p-2 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100" onClick={(e) => e.stopPropagation()}>
+                            <div className="mb-4 flex flex-wrap gap-1.5 rounded-2xl border border-slate-100 bg-slate-50/80 p-2 opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
                               <button title="Tạo Phiếu học tập" onClick={(e) => handleQuickWorksheet(plan, e)}
                                 disabled={isGeneratingWorksheetFor === plan.id}
                                 className={cn('rounded-xl p-2 transition-all', isGeneratingWorksheetFor === plan.id ? 'bg-teal-100 text-teal-600' : 'bg-white text-slate-400 hover:bg-teal-50 hover:text-teal-600 disabled:opacity-50')}>
@@ -421,10 +421,6 @@ export const LibraryTab = ({
                                   <UploadCloud className="h-4 w-4" />
                                 </button>
                               )}
-                              <button title="Xem preview" onClick={(e) => { e.stopPropagation(); setViewingPlan(plan); }}
-                                className="rounded-xl bg-white p-2 text-slate-400 transition-all hover:bg-blue-50 hover:text-blue-600">
-                                <Eye className="h-4 w-4" />
-                              </button>
                               {libraryTab === 'personal' && (
                                 <>
                                   <button title="Nhân bản" onClick={(e) => { e.stopPropagation(); duplicatePlan(plan); }}
@@ -452,7 +448,13 @@ export const LibraryTab = ({
                             </div>
                             <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
                               <span className="truncate text-xs font-bold text-slate-400">{plan.authorName || user?.displayName || 'Ẩn danh'}</span>
-                              <span className="flex items-center gap-1 text-xs font-black text-blue-600">Xem preview <ArrowUpRight className="h-3.5 w-3.5" /></span>
+                              <button
+                                type="button"
+                                onClick={(e) => { e.stopPropagation(); setViewingPlan(plan); }}
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-black text-white shadow-sm transition hover:bg-blue-700"
+                              >
+                                <Eye className="h-3.5 w-3.5" /> Xem trước
+                              </button>
                             </div>
                           </>
                         )}
@@ -511,7 +513,7 @@ export const LibraryTab = ({
                           </div>
                         </div>
                       </div>
-                      <div className="mb-4 flex flex-wrap gap-1.5 rounded-2xl bg-slate-50/70 p-2 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100" onClick={(e) => e.stopPropagation()}>
+                      <div className="mb-4 flex flex-wrap gap-1.5 rounded-2xl border border-slate-100 bg-slate-50/80 p-2 opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
                         {libraryTab === 'personal' && (
                           <>
                             <button title={exam.isPublic ? 'Thu hồi khỏi Kho chung' : 'Chia sẻ lên Kho chung'}

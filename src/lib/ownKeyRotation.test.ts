@@ -45,7 +45,7 @@ describe('tự xoay khoá riêng', () => {
       selectedProvider: 'claude', selectedModel: 'claude-sonnet-5-5', claudeApiKey: 'c-1', grokApiKey: 'g-1', openaiApiKey: 'o-1',
       keyRotation: { crossProvider: true, order: ['grok', 'deepseek', 'openai'], models: { openai: 'gpt-6.2-sol' } },
     });
-    expect(rotationPlan(settings)).toEqual(['claude', 'grok', 'openai']);
+    expect(rotationPlan(settings)).toEqual(['claude', 'grok', 'openai', 'gemini']);
     const seen: string[] = [];
     const out = await withKeyRotation(settings, async s => {
       seen.push(`${s.selectedProvider}:${s.selectedModel}`);

@@ -492,37 +492,35 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="h-full flex flex-col gap-0 overflow-hidden"
+      className="flex h-full flex-col gap-0 overflow-hidden"
     >
-      {/* Mode Selector — compact horizontal cards to save vertical space */}
-      <div className="grid grid-cols-3 gap-2 p-4 pb-0 flex-shrink-0">
-        {(Object.keys(modeContent) as TestingMode[]).map((mode) => (
-          <button
-            key={mode}
-            onClick={() => setActiveMode(mode)}
-            className={`p-3 rounded-2xl border-2 transition-all flex items-center gap-2.5 text-left ${
-              activeMode === mode
-                ? 'bg-primary border-primary text-white shadow-lg shadow-blue-100'
-                : 'bg-white border-slate-100 text-slate-600 hover:border-blue-200 shadow-sm'
-            }`}
-          >
-            <div className={`p-2 rounded-xl shrink-0 ${activeMode === mode ? 'bg-white/20' : 'bg-blue-50 text-primary'}`}>
-              {modeContent[mode].icon}
-            </div>
-            <div className="min-w-0">
-              <h3 className="font-black text-sm leading-tight truncate">{modeContent[mode].title}</h3>
-              <p className={`text-[10px] mt-0.5 leading-tight line-clamp-1 ${activeMode === mode ? 'text-blue-100' : 'text-slate-400'}`}>
-                {modeContent[mode].desc}
-              </p>
-            </div>
-          </button>
-        ))}
-      </div>
-
-      <div className="flex flex-col lg:flex-row gap-4 p-4 flex-1 min-h-0 overflow-hidden">
+     <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-3 sm:p-4 lg:flex-row lg:gap-0 lg:overflow-hidden lg:p-0">
         {/* Left Control Panel — fixed 320px so MDEditor gets ≥640px */}
-        <div className="lg:w-80 shrink-0 overflow-y-auto space-y-4">
-          <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-5">
+       <div className="space-y-4 overflow-visible lg:min-h-0 lg:w-72 lg:shrink-0 lg:overflow-y-auto lg:border-r lg:border-slate-200/80 lg:pb-0">
+        <div className="grid grid-cols-1 gap-2 p-3 pb-0 sm:grid-cols-3 lg:grid-cols-1">
+          {(Object.keys(modeContent) as TestingMode[]).map((mode) => (
+            <button
+              key={mode}
+              onClick={() => setActiveMode(mode)}
+              className={`flex min-w-0 items-center gap-2 rounded-2xl border-2 p-2.5 text-left transition-all ${
+                activeMode === mode
+                  ? 'border-primary bg-primary text-white shadow-lg shadow-blue-100'
+                  : 'border-slate-100 bg-white text-slate-600 shadow-sm hover:border-blue-200'
+              }`}
+            >
+              <div className={`shrink-0 rounded-xl p-1.5 ${activeMode === mode ? 'bg-white/20' : 'bg-blue-50 text-primary'}`}>
+                {modeContent[mode].icon}
+              </div>
+              <div className="min-w-0">
+                <h3 className="truncate text-xs font-black leading-tight">{modeContent[mode].title}</h3>
+                <p className={`mt-0.5 hidden text-[10px] leading-tight line-clamp-1 sm:block ${activeMode === mode ? 'text-blue-100' : 'text-slate-400'}`}>
+                  {modeContent[mode].desc}
+                </p>
+              </div>
+            </button>
+          ))}
+        </div>
+         <div className="space-y-5 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm lg:rounded-none lg:border-0 lg:border-b lg:border-slate-200/80 lg:p-5 lg:shadow-none">
             <h4 className="font-bold text-slate-800 flex items-center gap-2">
               <Upload className="w-5 h-5 text-primary" />
               Thiết lập dữ liệu đầu vào
@@ -531,10 +529,10 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
             {activeMode === 'create' && (
               <button
                 onClick={() => setIsMathOcrOpen(true)}
-                className="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-xl font-bold shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 px-3 py-3 text-sm font-bold text-white shadow-sm transition-all hover:shadow-md"
               >
-                <Image className="w-5 h-5" />
-                Upload ảnh đề Toán → LaTeX
+                <Image className="h-5 w-5 shrink-0" />
+                <span className="text-center leading-tight">Ảnh đề Toán → LaTeX</span>
               </button>
             )}
 
@@ -769,7 +767,7 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
         </div>
 
         {/* Right Result Panel — flex-1 so MDEditor's 3-pane split gets max room */}
-        <div className="flex min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm lg:min-h-[600px]">
+       <div className="flex min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm lg:min-h-0 lg:rounded-none lg:border-0 lg:pl-4">
           <div className="flex items-center justify-between gap-2 border-b border-slate-50 bg-slate-50/30 p-4 backdrop-blur-md sm:p-6">
             <div className="flex min-w-0 items-center gap-3 sm:gap-4">
               <div className="hidden shrink-0 p-2.5 bg-primary sm:block sm:p-3 rounded-2xl text-white shadow-lg shadow-blue-100">

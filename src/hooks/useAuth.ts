@@ -7,6 +7,7 @@ import Swal from 'sweetalert2';
 export const useAuth = () => {
   const [user, setUser] = useState<User | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
+  const [isDemoAdmin, setIsDemoAdmin] = useState(false);
   const authEventRef = useRef(0);
 
   const showToast = (title: string, icon: 'success' | 'error' | 'warning' | 'info' = 'success') => {
@@ -14,10 +15,18 @@ export const useAuth = () => {
       title,
       icon,
       toast: true,
-      position: 'top-end',
+      position: 'bottom-end',
       showConfirmButton: false,
-      timer: 3000,
+      timer: 2600,
       timerProgressBar: true,
+      width: 360,
+      padding: '12px 14px',
+      customClass: {
+        popup: 'smart-toast',
+        title: 'smart-toast-title',
+        icon: 'smart-toast-icon',
+        timerProgressBar: 'smart-toast-progress',
+      },
     });
   };
 
@@ -56,11 +65,13 @@ export const useAuth = () => {
   };
 
   const handleLogout = async () => {
+    setIsDemoAdmin(false);
     await signOut(auth);
     showToast('Đã đăng xuất');
   };
 
-  const handleDemoLogin = async () => {
+  const handleDemoLogin = async (asAdmin = false) => {
+    setIsDemoAdmin(asAdmin);
     // Ưu tiên Anonymous Auth để chế độ dùng thử có token thật (Firestore rules cho phép ghi).
     // Nếu Anonymous chưa bật trong Firebase Console thì fallback về mock user cũ (offline, không lưu cloud).
     try {
@@ -68,7 +79,7 @@ export const useAuth = () => {
       try {
         await updateProfile(credential.user, { displayName: 'Khách dùng thử' });
       } catch { /* tên hiển thị không bắt buộc */ }
-      showToast('Đã vào tài khoản khách. Nội dung bạn lưu được giữ trên hệ thống của tài khoản này.', 'info');
+      showToast(asAdmin ? 'Đã vào bản thử quyền Admin. Một số thao tác ghi máy chủ có thể cần tài khoản Google thật.' : 'Đã vào tài khoản khách. Nội dung bạn lưu được giữ trên hệ thống của tài khoản này.', 'info');
     } catch (err) {
       console.warn('Anonymous Auth chưa bật trong Firebase Console — dùng demo cục bộ', err);
       const mockUser: any = {
@@ -82,5 +93,5 @@ export const useAuth = () => {
     }
   };
 
-  return { user, isAuthLoading, handleLogin, handleLogout, handleDemoLogin, showToast };
+  return { user, isAuthLoading, handleLogin, handleLogout, handleDemoLogin, isDemoAdmin, showToast };
 };

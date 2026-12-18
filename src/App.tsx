@@ -60,7 +60,7 @@ import { teacherClassFromServer } from './lib/classroom/teacherClassFromServer';
 import type { TeacherClass } from './types';
 
 export default function App() {
-  const { user, isAuthLoading, handleLogin, handleLogout, handleDemoLogin, showToast } = useAuth();
+  const { user, isAuthLoading, handleLogin, handleLogout, handleDemoLogin, isDemoAdmin, showToast } = useAuth();
   const {
     data, setData, communityPlans, isLoading, setIsLoading,
     fetchCommunityPlans, updateTemplate, updateTemplateFileSkeleton, addTemplate, deleteTemplate, deleteFile,
@@ -71,7 +71,13 @@ export default function App() {
   
   const [activeTab, setActiveTab] = useState<'dashboard' | 'classes' | 'creator' | 'library' | 'chat' | 'templates' | 'testing' | 'grading' | 'exams' | 'adaptiveLessons' | 'aiTools' | 'lessonUpgrade' | 'duGio' | 'lessonSchedule' | 'aiBilling' | 'admin'>('dashboard');
   // Chỉ để hiện mục Quản trị; quyền thật kiểm lại ở máy chủ (email Google đã xác minh).
-  const isAdmin = Boolean(user && !user.isAnonymous && user.emailVerified && isAdminEmail(user.email));
+  const [adminRole, setAdminRole] = useState<string | null>(null);
+  useEffect(() => {
+    if (!user || user.isAnonymous || !user.emailVerified) { setAdminRole(null); return; }
+    if (isAdminEmail(user.email)) { setAdminRole('owner'); return; }
+    loadAdminWhoAmI().then(data => setAdminRole(data.role)).catch(() => setAdminRole(null));
+  }, [user?.uid, user?.email, user?.emailVerified]);
+  const isAdmin = isDemoAdmin || Boolean(user && !user.isAnonymous && user.emailVerified && (adminRole !== null || isAdminEmail(user.email)));
   const isTeacherSignedIn = Boolean(user && !user.isAnonymous);
   // Ví web đang trả thay cho khoá Gemini (chế độ "chỉ ví"/"cả hai", web đã bật tính phí) → không nhắc nhập khoá Gemini.
   const aiMode = useAiModeSnapshot();
@@ -299,6 +305,12 @@ export default function App() {
                   <button onClick={handleDemoLogin} className="inline-flex items-center justify-center rounded-2xl border border-[#c0c7d3] bg-white px-6 py-4 text-sm font-black text-[#005ea1] transition hover:-translate-y-0.5 hover:border-[#005ea1]/40 hover:bg-[#eff4ff]">
                     Xem chế độ demo
                   </button>
+                  <button
+                    onClick={() => handleDemoLogin(true)}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-blue-200 bg-blue-50/60 px-5 py-3.5 text-sm font-black text-blue-700 transition hover:-translate-y-0.5 hover:bg-blue-100 sm:w-auto sm:px-6 sm:py-4"
+                  >
+                    Vào bản Admin test
+                  </button>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-3">
                   {highlights.map(item => (
@@ -437,7 +449,7 @@ export default function App() {
           );
         })()}
 
-        <div className={activeTab === 'creator' ? 'flex-1 overflow-y-auto p-0 md:flex md:max-h-full md:min-h-0 md:flex-col md:overflow-hidden' : 'flex-1 overflow-y-auto p-4 pb-24 sm:p-8 sm:pb-24'}>
+        <div className={['creator', 'testing'].includes(activeTab) ? 'flex-1 overflow-y-auto p-0 md:flex md:max-h-full md:min-h-0 md:flex-col md:overflow-hidden' : 'flex-1 overflow-y-auto p-4 pb-24 sm:p-8 sm:pb-24'}>
           {isTeacherSignedIn && activeTab !== 'aiBilling' && <AiBlockedBanner onOpen={() => setActiveTab('aiBilling')} />}
           <Suspense fallback={<div className="flex items-center justify-center h-64"><div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" /></div>}>
           <AnimatePresence mode="wait">

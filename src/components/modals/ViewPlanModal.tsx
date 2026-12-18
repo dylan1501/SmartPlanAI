@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Edit3, FileText, Calendar, User, ClipboardList, Home } from 'lucide-react';
+import { Edit3, FileText, Calendar, User, ClipboardList, Home, X, FileDown, FileOutput, Wand2 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -85,86 +85,86 @@ export const ViewPlanModal = ({ plan, data, showToast, onClose, onEdit }: ViewPl
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.95, opacity: 0 }}
-            className="bg-white rounded-3xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden"
+            className="flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header */}
-            <div className="p-4 sm:p-6 border-b border-slate-100 bg-slate-50 flex flex-col gap-4 shrink-0">
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-2">
-                  <FileText className="w-5 h-5 text-blue-500 shrink-0" />
-                  <h3 className="text-xl font-bold text-slate-800 break-words">{plan.title}</h3>
+            <header className="shrink-0 border-b border-slate-200 bg-white">
+              <div className="flex items-start gap-3 px-4 py-4 sm:px-6 sm:py-5">
+                <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                  <FileText className="h-5 w-5" />
                 </div>
-                <div className="flex flex-wrap gap-2 items-center text-xs font-bold">
-                  <span className="text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg uppercase">Lớp {plan.grade || '?'}</span>
-                  <span className="text-orange-600 bg-orange-50 px-2.5 py-1 rounded-lg uppercase">Tuần {plan.week || '?'}</span>
-                  <span className="flex items-center gap-1 text-slate-400">
-                    <User className="w-3 h-3" /> {plan.authorName || 'Ẩn danh'}
-                  </span>
-                  <span className="flex items-center gap-1 text-slate-400">
-                    <Calendar className="w-3 h-3" /> {dayjs(plan.updatedAt).format('DD/MM/YYYY')}
-                  </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] font-black uppercase tracking-[0.18em] text-blue-600">Xem trước giáo án</p>
+                  <h3 className="mt-1 break-words text-lg font-black leading-tight text-slate-900 sm:text-xl">{plan.title}</h3>
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                    <span className="rounded-md bg-blue-50 px-2 py-0.5 uppercase text-blue-700">Lớp {plan.grade || '?'}</span>
+                    <span className="rounded-md bg-orange-50 px-2 py-0.5 uppercase text-orange-700">Tuần {plan.week || '?'}</span>
+                    <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-slate-500"><User className="h-3 w-3" /> {plan.authorName || 'Ẩn danh'}</span>
+                    <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-slate-500"><Calendar className="h-3 w-3" /> {dayjs(plan.updatedAt).format('DD/MM/YYYY')}</span>
+                  </div>
                 </div>
-              </div>
-              <div className="flex flex-wrap gap-2 justify-end">
-                <button
-                onClick={() => withGuardrail(plan.content, data.templates?.find(t => t.id === plan.templateId)?.files?.find(f => !!f.skeleton)?.skeleton, 'export_word', handleGenerateInclassWorksheet)}
-                disabled={isGeneratingSlide}
-                className="px-3 sm:px-4 py-2.5 bg-white border border-green-200 text-green-700 hover:bg-green-50 hover:border-green-300 rounded-xl font-bold text-sm flex items-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                title="Dùng AI sinh Phiếu học tập tại lớp"
-              >
-                {isGeneratingSlide ? <Loader2 className="w-4 h-4 animate-spin" /> : <ClipboardList className="w-4 h-4" />}
-                {isGeneratingSlide ? 'Đang xử lý...' : 'Tạo Phiếu học tập'}
-                </button>
-
-                <button
-                onClick={() => withGuardrail(plan.content, data.templates?.find(t => t.id === plan.templateId)?.files?.find(f => !!f.skeleton)?.skeleton, 'export_word', handleGenerateHomeworkWorksheet)}
-                disabled={isGeneratingSlide}
-                className="px-3 sm:px-4 py-2.5 bg-white border border-orange-200 text-orange-700 hover:bg-orange-50 hover:border-orange-300 rounded-xl font-bold text-sm flex items-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                title="Dùng AI sinh Phiếu bài tập về nhà"
-              >
-                {isGeneratingSlide ? <Loader2 className="w-4 h-4 animate-spin" /> : <Home className="w-4 h-4" />}
-                {isGeneratingSlide ? 'Đang xử lý...' : 'Tạo Bài tập về nhà'}
-                </button>
-                <button
-                onClick={() => withGuardrail(plan.content, data.templates?.find(t => t.id === plan.templateId)?.files?.find(f => !!f.skeleton)?.skeleton, 'export_word', handleGeneratePPTX)}
-                disabled={isGeneratingSlide}
-                className="px-3 sm:px-4 py-2.5 bg-white border border-orange-200 text-orange-600 hover:bg-orange-50 hover:border-orange-300 rounded-xl font-bold text-sm flex items-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isGeneratingSlide ? <Loader2 className="w-4 h-4 animate-spin" /> : <Presentation className="w-4 h-4" />}
-                {isGeneratingSlide ? 'Đang xử lý...' : 'Tạo Slide PPTX'}
-                </button>
-                <button
-                onClick={() => withGuardrail(plan.content, data.templates?.find(t => t.id === plan.templateId)?.files?.find(f => !!f.skeleton)?.skeleton, 'export_pdf', () => exportUtils.exportToPDF(plan, showToast, 'portrait'))}
-                className="px-3 sm:px-4 py-2.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl font-bold text-sm flex items-center gap-2 transition-all shadow-sm"
-              >
-                Tải PDF
-                </button>
-                <button
-                onClick={() => withGuardrail(plan.content, data.templates?.find(t => t.id === plan.templateId)?.files?.find(f => !!f.skeleton)?.skeleton, 'export_word', () => {
-                  import('../../utils/wordExportA4').then(m => m.exportToWordA4(plan, showToast, 'portrait'));
-                })}
-                className="px-3 sm:px-4 py-2.5 bg-blue-600 text-white hover:bg-blue-700 rounded-xl font-bold text-sm flex items-center gap-2 transition-all shadow-lg shadow-blue-200"
-              >
-                Xuất Word (.docx)
-                </button>
-
-                <button
-                onClick={onClose}
-                className="px-3 sm:px-4 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl font-bold text-sm hover:bg-slate-100 transition-colors"
-              >
-                Đóng
-                </button>
-                <button
-                onClick={() => onEdit(plan)}
-                className="px-3 sm:px-4 py-2.5 gradient-bg text-white rounded-xl font-bold text-sm flex items-center gap-2 shadow-lg shadow-blue-200 hover:opacity-90 transition-opacity"
-              >
-                <Edit3 className="w-4 h-4" /> Mở để chỉnh sửa
+                <button type="button" onClick={onClose} aria-label="Đóng xem trước" className="rounded-xl border border-slate-200 p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800">
+                  <X className="h-4 w-4" />
                 </button>
               </div>
-            </div>
-            <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-8">
-              <div data-testid="lesson-plan-preview" className="prose prose-slate max-w-none markdown-body">
+
+              <div className="flex items-center gap-2 overflow-x-auto border-t border-slate-100 bg-slate-50/80 px-4 py-2.5 sm:px-6">
+                <span className="hidden shrink-0 items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400 sm:inline-flex"><Wand2 className="h-3.5 w-3.5" /> Tạo tài liệu</span>
+                <button
+                  type="button"
+                  onClick={() => withGuardrail(plan.content, data.templates?.find(t => t.id === plan.templateId)?.files?.find(f => !!f.skeleton)?.skeleton, 'export_word', handleGenerateInclassWorksheet)}
+                  disabled={isGeneratingSlide}
+                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-bold text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-50"
+                  title="Dùng AI sinh Phiếu học tập tại lớp"
+                >
+                  {isGeneratingSlide ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ClipboardList className="h-3.5 w-3.5" />} Phiếu học tập
+                </button>
+                <button
+                  type="button"
+                  onClick={() => withGuardrail(plan.content, data.templates?.find(t => t.id === plan.templateId)?.files?.find(f => !!f.skeleton)?.skeleton, 'export_word', handleGenerateHomeworkWorksheet)}
+                  disabled={isGeneratingSlide}
+                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-orange-200 bg-white px-3 py-2 text-xs font-bold text-orange-700 transition hover:bg-orange-50 disabled:opacity-50"
+                  title="Dùng AI sinh Phiếu bài tập về nhà"
+                >
+                  {isGeneratingSlide ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Home className="h-3.5 w-3.5" />} Bài tập về nhà
+                </button>
+                <button
+                  type="button"
+                  onClick={() => withGuardrail(plan.content, data.templates?.find(t => t.id === plan.templateId)?.files?.find(f => !!f.skeleton)?.skeleton, 'export_word', handleGeneratePPTX)}
+                  disabled={isGeneratingSlide}
+                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs font-bold text-violet-700 transition hover:bg-violet-50 disabled:opacity-50"
+                >
+                  {isGeneratingSlide ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Presentation className="h-3.5 w-3.5" />} Slide PPTX
+                </button>
+
+                <span className="mx-1 hidden h-5 w-px shrink-0 bg-slate-200 sm:block" />
+                <button
+                  type="button"
+                  onClick={() => withGuardrail(plan.content, data.templates?.find(t => t.id === plan.templateId)?.files?.find(f => !!f.skeleton)?.skeleton, 'export_pdf', () => exportUtils.exportToPDF(plan, showToast, 'portrait'))}
+                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-100"
+                >
+                  <FileDown className="h-3.5 w-3.5" /> PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => withGuardrail(plan.content, data.templates?.find(t => t.id === plan.templateId)?.files?.find(f => !!f.skeleton)?.skeleton, 'export_word', () => {
+                    import('../../utils/wordExportA4').then(m => m.exportToWordA4(plan, showToast, 'portrait'));
+                  })}
+                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-100"
+                >
+                  <FileOutput className="h-3.5 w-3.5" /> Word
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onEdit(plan)}
+                  className="ml-auto inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-black text-white shadow-sm transition hover:bg-blue-700"
+                >
+                  <Edit3 className="h-3.5 w-3.5" /> Chỉnh sửa
+                </button>
+              </div>
+            </header>
+            <div className="min-h-0 flex-1 overflow-y-auto bg-slate-100 p-3 sm:p-6">
+              <div data-testid="lesson-plan-preview" className="markdown-body prose prose-slate mx-auto min-w-0 max-w-4xl overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-10">
                 <ReactMarkdown
                   remarkPlugins={[remarkGfm, remarkMath]}
                   rehypePlugins={[rehypeKatex]}

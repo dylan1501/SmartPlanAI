@@ -17,23 +17,13 @@ export const withCurrentDefaultModel = (settings: AppData['settings']): AppData[
   settings.selectedModel === LEGACY_DEFAULT_MODEL ? { ...settings, selectedModel: DEFAULT_DATA.settings.selectedModel } : settings;
 
 /**
- * Chuyển nhà cung cấp cũ sang Vilao (10/2026).
- *
- * Vì sao: từ G2, Vilao là đường chính — khoá nằm ở máy chủ, giáo viên không phải trả gì thêm. Nhưng
- * cài đặt lưu từ trước vẫn mang `'gemini'`, mà chọn Gemini khi CHƯA có key riêng thì chỉ nhận câu
- * "chưa có API key" — bẫy đã gặp thật: giáo viên tưởng phải mua key Google, dán key trả phí vào rồi
- * mất tiền trong khi đường Vilao vẫn sống.
- *
- * Chỉ chuyển khi người dùng LƯU LẠI đúng giá trị mặc định cũ và KHÔNG có key Gemini riêng: ai đã tự
- * chọn Gemini và có key thì giữ nguyên ý định của họ.
+ * Mặc định mới là Google AI Studio; cấu hình Vilao cũ chưa có khoá riêng được chuyển về Gemini.
+ * Ai đã có khoá Vilao thì giữ nguyên ý định.
  */
-export const withVilaoDefaultProvider = (settings: AppData['settings']): AppData['settings'] => {
-  const hasOwnGeminiKey = Boolean(
-    (settings.geminiApiKeys ?? []).some(key => String(key ?? '').trim()) || String(settings.geminiApiKey ?? '').trim(),
-  );
-  if (settings.selectedProvider !== 'gemini' || hasOwnGeminiKey) return settings;
-  return { ...settings, selectedProvider: DEFAULT_DATA.settings.selectedProvider };
-};
+export const withVilaoDefaultProvider = (settings: AppData['settings']): AppData['settings'] =>
+  settings.selectedProvider === 'vilao' && !settings.vilaoApiKey
+    ? { ...settings, selectedProvider: DEFAULT_DATA.settings.selectedProvider }
+    : settings;
 
 const buildLocalCache = (data: AppData) => ({
   settings: data.settings,

@@ -12,17 +12,17 @@ import { withVilaoDefaultProvider } from './useAppState';
  * dán key trả phí vào và mất tiền — trong khi đường Vilao (khoá ở máy chủ) vẫn sống. Gốc là
  * cài đặt cũ còn lưu `selectedProvider: 'gemini'` mà không có key riêng.
  */
-describe('chuyển nhà cung cấp cũ sang Vilao', () => {
+describe('mặc định Google AI Studio và chuyển cấu hình Vilao cũ', () => {
   const base = DEFAULT_DATA.settings;
 
-  it('provider mặc định là vilao', () => {
-    expect(base.selectedProvider).toBe('vilao');
+  it('provider mặc định là Google AI Studio', () => {
+    expect(base.selectedProvider).toBe('gemini');
   });
 
-  it('lưu "gemini" mà KHÔNG có key riêng thì chuyển sang vilao', () => {
+  it('lưu "gemini" mà chưa có key vẫn giữ Google AI Studio', () => {
     const next = withVilaoDefaultProvider({ ...base, selectedProvider: 'gemini', geminiApiKey: '', geminiApiKeys: [] });
 
-    expect(next.selectedProvider).toBe('vilao');
+    expect(next.selectedProvider).toBe('gemini');
   });
 
   it('đã có key Gemini riêng thì GIỮ nguyên ý định dùng Gemini', () => {
@@ -37,8 +37,14 @@ describe('chuyển nhà cung cấp cũ sang Vilao', () => {
     expect(next.selectedProvider).toBe('gemini');
   });
 
-  it('danh sách khoá toàn ô rỗng thì KHÔNG tính là có key', () => {
-    const next = withVilaoDefaultProvider({ ...base, selectedProvider: 'gemini', geminiApiKey: '', geminiApiKeys: ['', '  '] });
+  it('cấu hình vilao chưa có khoá riêng được chuyển sang Google AI Studio', () => {
+    const next = withVilaoDefaultProvider({ ...base, selectedProvider: 'vilao', vilaoApiKey: '' });
+
+    expect(next.selectedProvider).toBe('gemini');
+  });
+
+  it('vilao đã có khoá riêng thì giữ nguyên', () => {
+    const next = withVilaoDefaultProvider({ ...base, selectedProvider: 'vilao', vilaoApiKey: 'sk-vilao' });
 
     expect(next.selectedProvider).toBe('vilao');
   });
@@ -46,7 +52,7 @@ describe('chuyển nhà cung cấp cũ sang Vilao', () => {
   it('provider khác (claude/openai/vilao…) không bị đụng', () => {
     expect(withVilaoDefaultProvider({ ...base, selectedProvider: 'claude' }).selectedProvider).toBe('claude');
     expect(withVilaoDefaultProvider({ ...base, selectedProvider: 'openai' }).selectedProvider).toBe('openai');
-    expect(withVilaoDefaultProvider({ ...base, selectedProvider: 'vilao' }).selectedProvider).toBe('vilao');
+    expect(withVilaoDefaultProvider({ ...base, selectedProvider: 'vilao', vilaoApiKey: 'sk' }).selectedProvider).toBe('vilao');
   });
 
   it('không sửa các trường khác của cài đặt', () => {

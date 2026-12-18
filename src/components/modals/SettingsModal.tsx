@@ -63,7 +63,7 @@ interface SettingsModalProps {
 type Provider = ApiProvider;
 
 const PROVIDERS: { id: Provider; label: string; color: string; bg: string; border: string; accent: string }[] = [
-  { id: 'gemini', label: 'Gemini', color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-500', accent: 'from-blue-500 to-sky-400' },
+  { id: 'gemini', label: 'Google AI Studio', color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-500', accent: 'from-blue-500 to-sky-400' },
   { id: 'claude', label: 'Claude', color: 'text-orange-600', bg: 'bg-orange-50', border: 'border-orange-500', accent: 'from-orange-500 to-amber-400' },
   { id: 'openai', label: 'ChatGPT', color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-500', accent: 'from-emerald-500 to-teal-400' },
   { id: 'grok', label: 'Grok', color: 'text-purple-600', bg: 'bg-purple-50', border: 'border-purple-500', accent: 'from-purple-500 to-fuchsia-400' },
@@ -99,7 +99,7 @@ const PROVIDER_LINKS: Record<Provider, { url: string; label: string }> = {
 };
 
 const providerName = (provider: Provider): string => {
-  if (provider === 'gemini') return 'Google Gemini';
+  if (provider === 'gemini') return 'Google AI Studio';
   if (provider === 'claude') return 'Anthropic Claude';
   if (provider === 'grok') return 'xAI Grok';
   if (provider === 'deepseek') return 'DeepSeek';
@@ -126,6 +126,10 @@ const progressTone = (percent: number): string => {
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('profile');
   const accountEmail = auth.currentUser?.email || 'Phiên dùng thử';
   const displayName = data.authorName?.trim() || auth.currentUser?.displayName || 'Thầy Cô';
+
+  useEffect(() => {
+    if (isOpen) setActiveTab(currentProvider);
+  }, [isOpen, currentProvider]);
 
   useEffect(() => {
     if (!isOpen || !auth.currentUser) return;

@@ -11,6 +11,7 @@ import {
   Search,
   Sparkles,
   WandSparkles,
+  Tag,
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -39,6 +40,25 @@ interface AIToolsTabProps {
 }
 
 const categoryFilters: Array<'all' | AIToolCategory> = ['all', 'prompt', 'education', 'design', 'coding', 'research', 'utility'];
+
+const categoryStyles: Record<AIToolCategory, { chip: string; active: string; dot: string; logo: string }> = {
+  prompt: { chip: 'bg-indigo-50 text-indigo-700 border-indigo-100', active: 'bg-indigo-600 text-white border-indigo-600', dot: 'bg-indigo-500', logo: 'bg-indigo-50 text-indigo-600' },
+  education: { chip: 'bg-blue-50 text-blue-700 border-blue-100', active: 'bg-blue-600 text-white border-blue-600', dot: 'bg-blue-500', logo: 'bg-blue-50 text-blue-600' },
+  design: { chip: 'bg-rose-50 text-rose-700 border-rose-100', active: 'bg-rose-600 text-white border-rose-600', dot: 'bg-rose-500', logo: 'bg-rose-50 text-rose-600' },
+  coding: { chip: 'bg-slate-100 text-slate-700 border-slate-200', active: 'bg-slate-800 text-white border-slate-800', dot: 'bg-slate-600', logo: 'bg-slate-100 text-slate-700' },
+  research: { chip: 'bg-emerald-50 text-emerald-700 border-emerald-100', active: 'bg-emerald-600 text-white border-emerald-600', dot: 'bg-emerald-500', logo: 'bg-emerald-50 text-emerald-600' },
+  utility: { chip: 'bg-amber-50 text-amber-700 border-amber-100', active: 'bg-amber-500 text-white border-amber-500', dot: 'bg-amber-400', logo: 'bg-amber-50 text-amber-600' },
+};
+
+const toolLogo = (url?: string) => {
+  if (!url) return '';
+  try {
+    return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(new URL(url).hostname)}&sz=64`;
+  } catch {
+    return '';
+  }
+};
+
 
 const examples = [
   'Tôi đang dùng Google Gemini, tôi muốn tạo bài kiểm tra 15 phút về logarit lớp 12 có đáp án.',
@@ -145,6 +165,18 @@ export const AIToolsTab = ({ data, isLoading, setIsLoading, showToast, setActive
       return;
     }
     window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
+  const openPromptWriter = (toolId: string) => {
+    if (toolId === 'image-prompt') {
+      setTargetTool('Midjourney / Image AI');
+      setPurpose('Hình ảnh minh hoạ');
+    } else if (toolId === 'coding-prompt') {
+      setTargetTool('Cursor / Coding AI');
+      setPurpose('Sửa code / lập trình');
+    }
+    document.getElementById('prompt-writer-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    showToast('Đã chọn sẵn công cụ và mục đích trong khung Viết Prompt.', 'info');
   };
 
   return (
@@ -342,10 +374,13 @@ export const AIToolsTab = ({ data, isLoading, setIsLoading, showToast, setActive
               key={category}
               onClick={() => setActiveCategory(category)}
               className={cn(
-                'rounded-full px-3 py-1.5 text-xs font-black transition-all',
-                activeCategory === category ? 'bg-blue-600 text-white shadow-md shadow-blue-100' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-black transition-all',
+                category === 'all'
+                  ? activeCategory === 'all' ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-100'
+                  : activeCategory === category ? categoryStyles[category].active : `${categoryStyles[category].chip} hover:-translate-y-0.5`
               )}
             >
+              {category !== 'all' && <span className={cn('h-1.5 w-1.5 rounded-full', activeCategory === category ? 'bg-white' : categoryStyles[category].dot)} />}
               {category === 'all' ? 'Tất cả' : AI_TOOL_CATEGORY_LABELS[category]}
             </button>
           ))}
@@ -355,12 +390,38 @@ export const AIToolsTab = ({ data, isLoading, setIsLoading, showToast, setActive
           {filteredTools.map(tool => {
             const Icon = tool.icon;
             return (
-              <article key={tool.id} className={cn('group rounded-3xl border p-5 transition-all hover:-translate-y-1 hover:shadow-lg', tool.featured ? 'border-blue-200 bg-blue-50/60' : 'border-slate-100 bg-white')}>
+              <article
+                key={tool.id}
+                onClick={() => {
+                  if (tool.internalAction === 'prompt-writer') openPromptWriter(tool.id);
+                  else if (tool.internalAction === 'lesson-upgrade' && setActiveTab) setActiveTab('lessonUpgrade');
+                  else openTool(tool.url);
+                }}
+                className={cn('group flex cursor-pointer flex-col rounded-3xl border p-5 transition-all hover:-translate-y-1 hover:shadow-xl', tool.featured ? 'border-blue-200 bg-blue-50/50' : 'border-slate-100 bg-white')}
+              >
                 <div className="mb-4 flex items-start justify-between gap-3">
-                  <div className={cn('flex h-11 w-11 items-center justify-center rounded-2xl', tool.featured ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600')}>
+                  <div className={cn('relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl', categoryStyles[tool.category].logo)}>
                     <Icon className="h-5 w-5" />
+                    {toolLogo(tool.url) && (
+                      <img
+                        src={toolLogo(tool.url)}
+                        alt=""
+                        loading="lazy"
+                        className="absolute inset-0 h-full w-full bg-white object-contain p-2"
+                        onError={event => { event.currentTarget.style.display = 'none'; }}
+                      />
+                    )}
                   </div>
-                  {tool.badge && <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-slate-500 shadow-sm">{tool.badge}</span>}
+                  <div className="flex flex-wrap justify-end gap-1.5">
+                    <button
+                      type="button"
+                      onClick={event => { event.stopPropagation(); setActiveCategory(tool.category); }}
+                      className={cn('inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-black transition hover:brightness-95', categoryStyles[tool.category].chip)}
+                    >
+                      <Tag className="h-3 w-3" /> {AI_TOOL_CATEGORY_LABELS[tool.category]}
+                    </button>
+                    {tool.badge && <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-slate-500 shadow-sm">{tool.badge}</span>}
+                  </div>
                 </div>
                 <h4 className="font-black text-slate-800">{tool.name}</h4>
                 {tool.sourceLabel && <p className="mt-1 text-[11px] font-black uppercase tracking-wide text-blue-500">{tool.sourceLabel}</p>}
@@ -371,41 +432,55 @@ export const AIToolsTab = ({ data, isLoading, setIsLoading, showToast, setActive
                 </div>
                 {(tool.note || tool.accountInfo || tool.apiKeyRequired || tool.quickLinks?.length) && (
                   <div className="mt-3 space-y-2 rounded-2xl border border-amber-100 bg-amber-50/80 px-3 py-2.5">
-                    <p className="text-[11px] font-black uppercase tracking-wide text-amber-700">Giới thiệu & hướng dẫn</p>
+                    <p className="text-[11px] font-black uppercase tracking-wide text-amber-700">Giới thiệu &amp; hướng dẫn</p>
                     {tool.note && <p className="text-[11px] font-semibold leading-relaxed text-amber-700">{tool.note}</p>}
                     {tool.accountInfo && <p className="rounded-xl bg-white/70 px-2 py-1.5 text-[11px] font-black leading-relaxed text-slate-700">Tài khoản: {tool.accountInfo}</p>}
                     {tool.apiKeyRequired && <p className="text-[11px] font-semibold leading-relaxed text-amber-700">Cần API key để sử dụng app.</p>}
                     {tool.quickLinks && tool.quickLinks.length > 0 && (
                       <div className="flex flex-wrap gap-1.5">
                         {tool.quickLinks.map(link => (
-                          <button
+                          <a
                             key={`${tool.id}-${link.label}`}
-                            type="button"
-                            onClick={() => openTool(link.url)}
+                            href={link.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={event => event.stopPropagation()}
                             className="rounded-full bg-white px-2.5 py-1 text-[10px] font-black text-blue-600 shadow-sm transition-all hover:bg-blue-600 hover:text-white"
                           >
                             {link.label}
-                          </button>
+                          </a>
                         ))}
                       </div>
                     )}
                   </div>
                 )}
-                <button
-                  onClick={() => {
-                    if (tool.internalAction === 'prompt-writer') {
-                      document.getElementById('prompt-writer-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    } else if (tool.internalAction === 'lesson-upgrade' && setActiveTab) {
-                      setActiveTab('lessonUpgrade');
-                    } else {
-                      openTool(tool.url);
-                    }
-                  }}
-                  className="mt-4 inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-2 text-xs font-black text-white transition-all group-hover:bg-blue-600"
-                >
-                  {tool.internalAction ? 'Mở công cụ' : tool.url ? 'Mở website' : 'Đang chuẩn bị'}
-                  {tool.url ? <ExternalLink className="h-3.5 w-3.5" /> : <ArrowUpRight className="h-3.5 w-3.5" />}
-                </button>
+                <div className="mt-auto pt-4">
+                  {tool.internalAction ? (
+                    <button
+                      type="button"
+                      onClick={event => {
+                        event.stopPropagation();
+                        if (tool.internalAction === 'prompt-writer') openPromptWriter(tool.id);
+                        else if (setActiveTab) setActiveTab('lessonUpgrade');
+                      }}
+                      className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-2 text-xs font-black text-white transition-all group-hover:bg-blue-600"
+                    >
+                      Mở công cụ <ArrowUpRight className="h-3.5 w-3.5" />
+                    </button>
+                  ) : tool.url ? (
+                    <a
+                      href={tool.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={event => event.stopPropagation()}
+                      className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-2 text-xs font-black text-white transition-all group-hover:bg-blue-600"
+                    >
+                      Mở website <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  ) : (
+                    <span className="inline-flex items-center gap-2 rounded-2xl bg-slate-200 px-4 py-2 text-xs font-black text-slate-500">Đang chuẩn bị</span>
+                  )}
+                </div>
               </article>
             );
           })}
