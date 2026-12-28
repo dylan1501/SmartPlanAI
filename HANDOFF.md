@@ -2,6 +2,12 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
+## Triển khai Vercel: sửa maxDuration vượt gói Hobby — 28/12
+- Nguyên nhân deploy đỏ: `vercel.json` khai `api/grade-homework.ts` 840 giây và `api/ai-relay.ts` 300 giây; gói Hobby chỉ nhận tối đa 60, Vercel từ chối trước bước build. Đổi sang 60 thì deployment `3rrMSMLYb3jtGYFejDfUyezcCiuK` lên **success**.
+- Ngân sách trong mã (`GRADING_BUDGET_MS`, `RELAY_MAX_DURATION_S`) vẫn giữ cho gói Pro; trên Hobby hàm bị cắt ở 60 giây. Cần nâng Pro nếu muốn chấm bài dài trở lại.
+- Production `https://smartplanai.vercel.app` đã chạy bundle mới; form Admin test **không hiện** vì thiếu `VITE_ENABLE_TEST_ADMIN_LOGIN=true`.
+- Test `grade-homework.duration` và `ai-relay` chỉ yêu cầu cấu hình triển khai ≤ 60 giây.
+
 ## Trang Quản trị: kiểm quyền + cổng "Đăng nhập Admin test" admin / 123456 — 28/12 (Claude, đã commit trên `main`)
 - Đường vào và quyền: menu trái → **Quản trị**. Mục này hiện khi `isAdmin` (`App.tsx`), tức là email Google đã xác minh nằm trong `ADMIN_EMAILS` hoặc đang ở phiên demo admin (`isDemoAdmin`). Quyền thật kiểm ở `requireAdmin` (`api/_admin.ts`): token Google, `email_verified`, không ẩn danh, email trong `ADMIN_EMAILS`. Bảng mục và giới hạn ghi ở `README.md`, mục "Trang Quản trị".
 - Khoảng trống: chưa có tạo, khoá/mở khoá, xoá tài khoản giáo viên, chưa có đổi quyền. Danh sách người dùng chỉ đọc. Trường `disabled` có trong `adminOverview` nhưng UI không hiện, cũng chưa có API đổi. Thêm admin = sửa `ADMIN_EMAILS` rồi phát hành. Nếu làm CRUD sau này thì phải đi qua `requireAdmin` + Firebase Admin SDK ở máy chủ, không làm phía client.

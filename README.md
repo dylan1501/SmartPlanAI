@@ -19,6 +19,12 @@ View your app in AI Studio: https://ai.studio/apps/6c839a1d-7797-4bd5-81c8-52a82
 
 Chung cho OCR: PDF có dưới 50 ký tự chữ được coi là bản scan; hệ thống đọc 6 trang đầu. File `.doc` đời cũ (Word 97-2003) cần lưu lại thành `.docx`.
 
+## Triển khai Vercel
+
+- Gói Hobby giới hạn hàm tối đa **60 giây**. `vercel.json` đang khai 60 cho `api/grade-homework.ts` và `api/ai-relay.ts`; khai 840/300 sẽ làm Vercel từ chối deployment trước khi build.
+- Muốn chấm bài dài hoặc relay AI quá 60 giây phải nâng gói Pro rồi tăng lại `maxDuration` và cập nhật test tương ứng.
+- Form Admin test chỉ có trên bản build khi đặt `VITE_ENABLE_TEST_ADMIN_LOGIN=true`; không đặt biến này trên Production.
+
 ## Trang Quản trị
 
 **Vào từ đâu:** menu trái → **Quản trị** (mục cuối; trên điện thoại bấm **Menu** ở thanh dưới). Mục này chỉ hiện khi:
