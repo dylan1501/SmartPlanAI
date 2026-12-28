@@ -20,7 +20,7 @@ interface Teacher {
  * Nhóm dùng THẲNG khoá chung mà chủ dự án đã chốt: không cần khoá riêng hay bấm đồng ý, nhưng VẪN trừ ví khi bật
  * tính phí (miễn phí thì gán mã giảm giá 100%). Chủ dự án luôn được máy chủ tự thêm và là người duy nhất miễn ví.
  */
-const DEFAULT_GROUP = ['hanh.nguyenthi01@thedeweyschools.edu.vn', 'van.vucam@thedeweyschools.edu.vn', 'hong.tranminh@thedeweyschools.edu.vn'];
+const DEFAULT_GROUP: string[] = [];
 
 const card = 'rounded-3xl border border-slate-100 bg-white p-5 shadow-sm';
 const input = 'rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-indigo-400';
