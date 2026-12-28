@@ -643,20 +643,20 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
             {activeMode === 'create' && (
               <div className="space-y-3">
                 <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Cấu trúc câu hỏi</label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {([
                     { key: 'mcq', label: 'TN 4 phương án', color: 'text-primary bg-blue-50' },
                     { key: 'trueFalse4', label: 'Đúng/Sai 4 ý', color: 'text-purple-600 bg-purple-50' },
                     { key: 'shortAnswer', label: 'Trả lời ngắn', color: 'text-emerald-600 bg-emerald-50' },
                     { key: 'essay', label: 'Tự luận', color: 'text-orange-600 bg-orange-50' },
                   ] as const).map(({ key, label, color }) => (
-                    <div key={key} className={`flex flex-col items-center rounded-2xl p-3 ${color}`}>
-                      <span className="text-[10px] font-bold uppercase tracking-wider mb-1.5 text-center leading-tight">{label}</span>
+                    <div key={key} className={`flex items-center justify-between sm:flex-col sm:justify-start rounded-2xl p-3 ${color}`}>
+                      <span className="text-[10px] font-bold uppercase tracking-wider sm:mb-1.5 text-center leading-tight">{label}</span>
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => setQuestionStructure(s => ({ ...s, [key]: Math.max(0, s[key] - 1) }))}
-                          className="w-6 h-6 rounded-lg bg-white/60 hover:bg-white font-black text-base flex items-center justify-center leading-none"
+                          className="w-10 h-10 lg:w-6 lg:h-6 rounded-lg bg-white/60 hover:bg-white font-black text-base flex items-center justify-center leading-none"
                         >−</button>
                         <input
                           type="number"
@@ -671,7 +671,7 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
                         <button
                           type="button"
                           onClick={() => setQuestionStructure(s => ({ ...s, [key]: s[key] + 1 }))}
-                          className="w-6 h-6 rounded-lg bg-white/60 hover:bg-white font-black text-base flex items-center justify-center leading-none"
+                          className="w-10 h-10 lg:w-6 lg:h-6 rounded-lg bg-white/60 hover:bg-white font-black text-base flex items-center justify-center leading-none"
                         >+</button>
                       </div>
                     </div>
@@ -767,7 +767,7 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
         </div>
 
         {/* Right Result Panel — flex-1 so MDEditor's 3-pane split gets max room */}
-       <div className="flex min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm lg:min-h-0 lg:rounded-none lg:border-0 lg:pl-4">
+       <div className={`flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm lg:min-h-0 lg:rounded-none lg:border-0 lg:pl-4 ${testResult ? 'max-lg:h-[85dvh] max-lg:min-h-[600px] max-lg:flex-none' : 'min-h-[420px]'}`}>
           <div className="flex items-center justify-between gap-2 border-b border-slate-50 bg-slate-50/30 p-4 backdrop-blur-md sm:p-6">
             <div className="flex min-w-0 items-center gap-3 sm:gap-4">
               <div className="hidden shrink-0 p-2.5 bg-primary sm:block sm:p-3 rounded-2xl text-white shadow-lg shadow-blue-100">

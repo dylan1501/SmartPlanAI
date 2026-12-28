@@ -29,6 +29,7 @@ import {
 } from '../../utils/promptBuilder';
 import { cn } from '../../lib/utils';
 import { PromptBuilderModal } from '../features/prompt-builder/PromptBuilderModal';
+import { matchesSearch } from '../../utils/vietnameseSearch';
 
 interface AIToolsTabProps {
   data: AppData;
@@ -100,7 +101,6 @@ export const AIToolsTab = ({ data, isLoading, setIsLoading, showToast, setActive
   const missingApiKey = !data.settings.geminiApiKey && !data.settings.claudeApiKey && !data.settings.openaiApiKey && !data.settings.grokApiKey && !data.settings.deepseekApiKey;
 
   const filteredTools = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
     return AI_TOOL_LINKS.filter(tool => {
       const matchCategory = activeCategory === 'all' || tool.category === activeCategory;
       const searchableText = [
@@ -114,10 +114,8 @@ export const AIToolsTab = ({ data, isLoading, setIsLoading, showToast, setActive
         ...(tool.quickLinks || []).flatMap(link => [link.label, link.url]),
       ]
         .filter(Boolean)
-        .join(' ')
-        .toLowerCase();
-      const matchSearch = !q || searchableText.includes(q);
-      return matchCategory && matchSearch;
+        .join(' ');
+      return matchCategory && matchesSearch(searchableText, searchQuery);
     });
   }, [activeCategory, searchQuery]);
 

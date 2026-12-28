@@ -25,7 +25,9 @@ import type { StudentFeedItem } from '../../../../lib/classroom/studentNotificat
 import type { StudentDiscoverCatalogItem } from '../../../../lib/discover/types';
 import type { StudentAdaptiveAssignment } from '../../../../services/studentPortalApi';
 import { StudentClosedAdaptive } from './StudentClosedAdaptive';
+import { StudentGameLessons } from './StudentGameLessons';
 import { StudentGroupHomework } from './StudentGroupHomework';
+import { matchesSearch } from '../../../../utils/vietnameseSearch';
 
 const StudentPublishedReports = lazy(() => import('./StudentPublishedReports').then(module => ({ default: module.StudentPublishedReports })));
 
@@ -182,12 +184,11 @@ export const buildWorkspaceRows = (studentId: string, assignments: AssignmentDoc
 export const workspaceNeedsAction = (row: WorkspaceRow): boolean => (row.assignment?.submissionLocked !== true && (row.clarificationCount > 0 || row.submission?.errorReason === 'exam_code'))
   || Boolean(row.assignment?.submissionLocked !== true && row.assignment && (row.state.status === 'todo' || row.state.status === 'retry'));
 export const filterWorkspaceRows = (rows: readonly WorkspaceRow[], query: string, filter: FilterKey, from: string, to: string, statistics = false): WorkspaceRow[] => {
-  const needle = query.trim().toLocaleLowerCase('vi-VN');
   return rows.filter(row => {
     const day = vnDay(statistics ? row.statDate : row.date);
     const statusMatches = filter === 'all' || (filter === 'action' ? workspaceNeedsAction(row)
       : filter === 'graded' ? row.score !== null : ['waiting', 'grading', 'pending-approval'].includes(row.state.status));
-    return (!needle || row.title.toLocaleLowerCase('vi-VN').includes(needle)) && statusMatches
+    return matchesSearch(row.title, query) && statusMatches
       && (!from || day >= from) && (!to || day <= to);
   });
 };
@@ -378,6 +379,7 @@ export const StudentPortalDashboard = (props: Props) => {
         )}
 
 
+      {section === 'assignments' && !opened && !showPractice && <StudentGameLessons key={`game-${session.studentId}`} />}
       {section === 'assignments' && !opened && !showPractice && <StudentGroupHomework key={session.studentId} />}
       {section === 'assignments' && !opened && !showPractice && <section aria-labelledby="assignments-heading">
         <div className="flex flex-wrap items-center justify-between gap-2"><h1 id="assignments-heading" className="text-xl font-black text-slate-900">Bài tập của em</h1>
@@ -551,7 +553,7 @@ export const StudentPortalDashboard = (props: Props) => {
           {!hasProfileData ? (
             <div className="mt-3 rounded-[1.5rem] border border-slate-200 bg-white px-5 py-9 text-center shadow-sm">
               <Sparkles className="mx-auto mb-2 h-8 w-8 text-indigo-200" />
-              <p className="text-sm font-medium leading-6 text-slate-500">Sau vài bài đã chấm, chỗ này sẽ ghi em đang vững phần nào và nên luyện thêm phần nào.</p>
+              <p className="text-sm font-medium leading-6 text-slate-500">Khi có thêm bài đã chấm, em sẽ thấy những nội dung mình làm tốt và những phần cần luyện thêm.</p>
             </div>
           ) : (
             <div className="mt-3 space-y-3">
@@ -585,7 +587,7 @@ export const StudentPortalDashboard = (props: Props) => {
 
               {legacyTopics.length > 0 && (
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-sm"><p className="mb-3 flex items-center gap-2 text-sm font-black text-emerald-700"><TrendingUp className="h-4 w-4" /> Em đang vững</p><div className="flex flex-wrap gap-2">{strongTopics.map(topic => <span key={topic} className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">{topic}</span>)}{strongTopics.length === 0 && <span className="text-sm font-semibold text-slate-400">Chưa đủ dữ liệu.</span>}</div></div>
+                  <div className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-sm"><p className="mb-3 flex items-center gap-2 text-sm font-black text-emerald-700"><TrendingUp className="h-4 w-4" /> Phần em làm tốt</p><div className="flex flex-wrap gap-2">{strongTopics.map(topic => <span key={topic} className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">{topic}</span>)}{strongTopics.length === 0 && <span className="text-sm font-semibold text-slate-400">Chưa đủ dữ liệu.</span>}</div></div>
                   <div className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-sm"><p className="mb-3 flex items-center gap-2 text-sm font-black text-amber-700"><Target className="h-4 w-4" /> Nên luyện thêm</p><div className="flex flex-wrap gap-2">{weakTopics.map(topic => <span key={topic} className="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700">{topic}</span>)}{weakTopics.length === 0 && <span className="text-sm font-semibold text-slate-400">Chưa đủ dữ liệu.</span>}</div></div>
                 </div>
               )}

@@ -2,6 +2,67 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
+## Giao diện điện thoại và máy tính bảng, đợt 1 — 25/12 (Claude, nhánh `claude/giao-dien-dien-thoai-may-tinh-bang`, chủ máy duyệt phát hành 26/12; đang chạy trên Cloud Run `giaoandewey-00051-swv`, dựng từ `285268e` nhánh `claude/ghep-giao-dien-va-game`)
+- Điện thoại: menu tự đóng sau khi chọn, thêm `TeacherBottomNav` ở đáy (thay nút menu ở đầu trang). Dưới 1024px: menu thu gọn sẵn, ô tìm học sinh mở bằng nút kính lúp.
+- Bảng Kiểm tra và Chấm điểm: trước đây khoá chiều cao nên nút "Bắt đầu" nằm ngoài màn hình; nay dưới 1024px cả trang cuộn tự nhiên. Từ 1024px giữ nguyên.
+- Lớp `touch-readable` (`index.css`) nâng chữ từ 12px, nút từ 40px cho ba trang Soạn giáo án, Bảng Kiểm tra, Chấm điểm.
+- `main` đã gộp đủ bản đang chạy (giao diện, tiết học qua game, tiến độ lớp, tìm Thư viện), chủ máy duyệt gộp 26/12. Trước khi đăng web, kiểm bản đang chạy có nằm trong `main` không. Lùi: `giaoandewey-00050-vjl`.
+- Còn lại cho đợt 2: chia nhóm Công cụ AI. Ngoài phạm vi, chưa sửa: khung sửa đề trên máy tính 1366x768 chỉ cao khoảng 136px.
+
+## Phát hành game 227 bài — 26/12 (Claude, nhánh `fix/tien-do-va-thu-vien`; chủ máy duyệt sáng 26/12)
+- Trang game dựng từ `5ed6d3b` (nhánh `claude/mathverse-full-class`): 227 bài, đủ 148 tiết từ tuần 19 của Toán 10, 11, 12. Trang trước đó: `5ad9cfd`, 173 bài. Máy chủ lớp (Worker) không đổi, vẫn `b026497c`.
+- Web chỉ đổi `src/data/gameLessons.json` (`27ec296`): giữ nguyên 173 bài cũ, thêm 54 bài. Không dùng `a7c87ac` vì nhánh đó thiếu các bản sửa đang chạy.
+- Thứ tự: trang game trước, web sau. Lùi web: `giaoandewey-00049-wd6`. Lùi trang: `git push origin $(git commit-tree 5ad9cfd^{tree} -p <commit trang mới> -m 'lui trang game'):refs/heads/mathverse-1614-game`.
+- Đang chạy từ 08:41 ngày 26/12: trang game `6691eeb`, web `giaoandewey-00050-vjl` dựng từ `f01baf1`, nhận 100% truy cập. Gói danh mục trên mạng trùng từng byte với bản dựng.
+- Đã kiểm: 3.109 test gói bài, 5.530 test web, `lint`, `lint:api`, build, chạy thử lệnh phát hành. Chưa kiểm: iPhone thật, lớp thật, tài khoản giáo viên thật.
+
+## Tiến độ thẻ lớp, tìm trong Thư viện, số tiết game — 25/12 (Claude, nhánh `fix/tien-do-va-thu-vien` từ `4173750`; đang chạy trên Cloud Run `giaoandewey-00049-wd6`, chưa đẩy lên GitHub, chưa vào main)
+- Thẻ lớp: bỏ "Tiến độ chung" (đọc trường `progress` luôn bằng 0), thay bằng "Đã nộp bài đang mở" tính từ bài nộp thật: `openAssignmentProgress.ts`. API `teacherSubmissions` có `summaryOnly: true`, chỉ trả cặp bài – học sinh.
+- Thư viện: đang tìm hoặc lọc thì tự tải nốt các trang còn lại (trước đây chỉ tìm trong 20 giáo án đã tải). Tải lỗi thì dừng, còn nút bấm lại.
+- Danh mục game: 71 bài ghi sai số tiết (lấy số dòng thay cho số tiết), đã sửa theo phân phối; `gameLessons.test.ts` chặn lặp lại.
+- Đã kiểm: vitest đủ bộ ở `8aeb346` (2 test quá giờ khi máy tải nặng, chạy riêng đạt), `lint`; trang đang chạy khớp từng byte với bản dựng. Chưa kiểm: tài khoản giáo viên thật.
+- Lùi: đưa lượt truy cập về `giaoandewey-00048-gvv` (chưa có số tiết) hoặc `giaoandewey-00047-582` (trước ngày 25/12).
+
+## Học qua game: nối MathVerse với web — 25/12 (Claude, nhánh `claude/noi-game-web` từ `12bcb4f`), ĐÃ lên mạng 25/12
+- Giáo viên: tab "Học qua game" trong lớp, chọn tiết, mở tiết, vào điều khiển, mở màn chiếu, xem kết quả từng em. Học sinh đã đăng nhập PIN bấm "Vào game" là vào đúng phòng, không gõ mã. Kết quả không tính vào sổ điểm.
+- Mã: `api/_game-lessons.ts` (gọi từ `api/classroom.ts`, không thêm function), `src/lib/classroom/gameLessons.ts`, `GameLessonsPanel.tsx`, `student/StudentGameLessons.tsx`. Danh mục `src/data/gameLessons.json` do `mathverse-1614/src/danh-muc-web.mjs` (nhánh `claude/mathverse-full-class`) sinh ra, không sửa tay; chạy lại mỗi lần phát hành trang game.
+- Tên thật và mã học sinh không sang máy chủ game: chỉ có tên gọi ngắn ("Minh A.") và mã băm riêng từng phòng. `gameRooms` chỉ đọc ghi qua API, `firestore.rules` không đổi.
+- Đang chạy: Worker `mathverse-lop` bản `b026497c` từ `d65c68e` (lùi: `929811b4`); trang game nhánh `mathverse-1614-game` `5ad9cfd`, 173 bài (trước đó `65e1ab4`); khoá đã có trong Secret Manager.
+- Lần đăng sau vẫn cần duyệt riêng, đúng thứ tự: (1) máy chủ lớp Cloudflare, (2) trang game, (3) tạo khoá `MATHVERSE_CREATE_KEY` trong Secret Manager (trùng khoá của Worker, không in ra chat hay log) và cho tài khoản chạy dịch vụ quyền đọc, (4) web. Không đặt biến thẳng trên Cloud Run: `cloudrun-deploy.py` thay toàn bộ biến mỗi lần đăng, và chỉ gắn khoá có tên trong `SECRET_NAMES`. Trước bước (4) phải kiểm tên khoá đã có trong Secret Manager, vì script thiếu khoá vẫn đăng và nút "Mở tiết" sẽ báo lỗi.
+- Phòng game bị xoá thật sau 30 ngày. Kết quả chỉ về web khi giáo viên bấm "Xem kết quả" hoặc "Kết thúc tiết"; thẻ tiết đang mở có câu nhắc.
+- Đã kiểm: chạy trọn luồng với lớp giả 27 em 20/20 (web và API thật, kho dữ liệu trong bộ nhớ thay Firestore), 57 test liên quan, `lint`, `lint:api`, build.
+- Chưa kiểm: Firestore thật, iPhone thật, lớp thật.
+
+## Luyện tập chấm theo đáp án thật — 25/12 (Claude, nhánh `fix/luyen-tap-dap-an` từ `0e02276`; đã lên Cloud Run `giaoandewey-00047-582`, đã vào main)
+- Lỗi: bài được giao và bài thư viện dựng phần luyện tập từ bản đã bỏ đáp án (`stripAnswers`) nên luôn coi A là đúng.
+- Sửa: nộp bài đầu xong, `api/_adaptive-submit.ts` trả thêm `practiceLesson` (`toPracticeLesson`). Bài đầu và bài cuối vẫn do máy chủ chấm và giấu đáp án.
+- Câu luyện tập trùng câu cuối (215/218 bài): câu máy chấm thì bỏ, nhiệm vụ tự luận thì thay lời giải bằng lời nhắc.
+- `revealSolution` trong `adaptiveEngine.ts` nay vẽ công thức khi mở lời giải.
+- Đã kiểm: test liên quan 138/138 (5 test quá giờ khi máy quá tải, chạy riêng đạt), `lint`, `lint:api`, build đạt; quét 218 bài: 654 câu, 439 giữ nguyên, 215 giấu, 0 lệch.
+- Chưa kiểm: tài khoản học sinh thật (trên web mới kiểm mã mới, cấu hình, trang thư viện).
+
+## Tìm không dấu, giảm chuyển động — 23/12 (Claude, đã lên main và Cloud Run `giaoandewey-00045-xfz` 24/12, từ `8e4e6ba`)
+- Commit `511d98a`. Hàm chung `src/utils/vietnameseSearch.ts` (`matchesSearch`) cho 14 ô tìm kiếm và bảng tiến độ lớp: gõ không dấu khớp mọi dấu, gõ có dấu phải đúng dấu. Ô tìm mới thì dùng hàm này.
+- `MotionConfig reducedMotion="user"` ở `main.tsx` và khối `prefers-reduced-motion` cuối `index.css`; giữ `animate-spin`.
+- Đã kiểm trên bản ghép `f96fdf4`: 5499 test (1 test Word quá giờ khi máy quá tải, chạy riêng đạt 6/6), lint, lint:api, build đạt; thử bản build ở `/discover-self-study`, trang chủ, chế độ demo. Trên web thật: `/discover-self-study`, `/adaptive-library` tìm không dấu đúng, log không lỗi. Chưa kiểm: tài khoản giáo viên, học sinh, phụ huynh thật. Lùi bản: `giaoandewey-00044-6qv`.
+- Đã ghép `main` tới `f96fdf4` (phiếu báo cáo học tập của Codex, hồ sơ năng lực); code không xung đột.
+## Phiếu báo cáo học tập theo bài học — 23/12 (Codex sửa, Claude kiểm và đăng)
+- Phiếu phụ huynh/học sinh: kết quả theo bài SGK kèm điểm SSM, chỉ lấy bài có từ 3 câu cùng tiêu chí; bài lệch tổng điểm hiện dòng "đang được thầy cô đối chiếu"; "Bài gần nhất" tính theo ngày giao; một danh sách ưu tiên ôn (`learningSteps`) dùng chung cho mọi phần.
+- Mục Điểm mạnh không khen nội dung có bài đang cần luyện. Chưa có gì để khen thì `noStrength` nói đúng lí do (từng tốt nhưng giảm / chưa nổi bật / ít bài).
+- Bảng giáo viên và Excel vẫn tính mọi bài: `buildLoGrid` không đổi (1.200 bảng thử khớp). Vì vậy điểm có thể khác phiếu gia đình, màn giáo viên có ghi chú.
+- 24/12, sửa sau khi Codex kiểm bản trên web:
+  - Diễn biến, trung bình tháng và so sánh xếp bài theo hạn (`resultDate`), bài cũ nộp muộn không thành "bài gần nhất".
+  - Nhận xét của giáo viên in nguyên văn ở mọi bản. `address` chỉ đổi từ xưng hô.
+  - Không đọc được nhận xét đã lưu thì dừng em đó (`classReportNote`), không soạn hay lưu đè. Màn từng em khoá Lưu và PDF, có nút Tải lại.
+  - Tên PDF có mã học sinh, `uniqueName` chống trùng trong ZIP. Hồ sơ Excel của năm khác năm của sổ điểm thì để trống Điểm theo dõi và ghi lưu ý.
+- Chưa kiểm: học sinh thật, tài khoản phụ huynh.
+
+## Hồ sơ năng lực cả lớp — 23/12 (Claude, đã lên main và Cloud Run `giaoandewey-00043-jd9`)
+- Màn lớp → Báo cáo → "Hồ sơ năng lực cả lớp": tải ZIP, mỗi học sinh một file Excel "Mã - Họ tên" theo mẫu tổ Toán (chủ máy duyệt mẫu 23/12). Chỉ đọc, không ghi lên web hay Drive.
+- File: `ClassPortfolioExport.tsx`, `src/lib/classroom/competency/classPortfolioExport.ts`, mẫu `public/mau/ho-so-nang-luc-toan-thpt.xlsx`. Đổi mẫu: sửa `scripts/mau-ho-so-nang-luc`, chạy `python -B dung_mau.py --web` (sinh cả file mẫu và vị trí ô trong `classPortfolioTemplate.json`).
+- Đã kiểm: 252 test liên quan, lint, lint:api, build đạt; Excel tính lại khớp 238 ô công thức. Chưa kiểm: tài khoản giáo viên với lớp thật, Google Sheets.
+- Việc sau, cần duyệt riêng: cập nhật thẳng file trên Drive theo mã học sinh, thử một lớp trước.
+
 ## Đợt sửa bài web lần 2 — 17/12 (Codex tìm và sửa, Claude kiểm chéo và đăng)
 - Rà xong 218 bài (2.185 câu). Đợt này đăng các bản sửa toán còn lại trong `banToan-w11-batch2.snapshot.json` và `banToan-w5-w6.snapshot.json`; mỗi bài có test `tests/lesson*Correction.test.ts`. Claude giải lại từng bản sửa, loại `a0ec776` (12-11-79: 139/3 ≈ 46,33 là đúng).
 - 12-18-137: nội dung HK1, HK2 ghi lại theo `PPCT THCS-THPT 26-27.xlsx`, sheet `G12` (HK2 có mặt phẳng, đường thẳng, mặt cầu, góc, xác suất có điều kiện).
