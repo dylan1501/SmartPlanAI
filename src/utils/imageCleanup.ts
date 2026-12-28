@@ -46,22 +46,31 @@ export const applyCleanFilterToCanvas = (canvas: HTMLCanvasElement, ctx: CanvasR
  * Trả về chuỗi Base64 đã được tối ưu.
  */
 export const cleanImageBase64 = (dataUrl: string): Promise<string> => {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = img.width;
-      canvas.height = img.height;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        return resolve(dataUrl);
-      }
-      ctx.drawImage(img, 0, 0);
-      applyCleanFilterToCanvas(canvas, ctx);
-      // Nén lại dưới dạng JPEG 90%
-      resolve(canvas.toDataURL('image/jpeg', 0.9));
-    };
-    img.onerror = reject;
-    img.src = dataUrl;
+  // Làm sạch chỉ là bước phụ: ảnh không giải mã/vẽ được thì giữ ảnh gốc, không làm hỏng cả lượt tải lên.
+  return new Promise((resolve) => {
+    try {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width;
+          canvas.height = img.height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            return resolve(dataUrl);
+          }
+          ctx.drawImage(img, 0, 0);
+          applyCleanFilterToCanvas(canvas, ctx);
+          // Nén lại dưới dạng JPEG 90%
+          resolve(canvas.toDataURL('image/jpeg', 0.9));
+        } catch {
+          resolve(dataUrl);
+        }
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    } catch {
+      resolve(dataUrl);
+    }
   });
 };

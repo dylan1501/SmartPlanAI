@@ -7,7 +7,7 @@ type Settings = AppData['settings'];
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 
-const MATH_OCR_SYSTEM_PROMPT = `Bạn là hệ thống OCR chuyên dụng cho đề thi Toán THPT Việt Nam. Nhiệm vụ: chuyển ảnh
+export const MATH_OCR_SYSTEM_PROMPT = `Bạn là hệ thống OCR chuyên dụng cho đề thi Toán THPT Việt Nam. Nhiệm vụ: chuyển ảnh
 thành Markdown + LaTeX CHÍNH XÁC TUYỆT ĐỐI, không diễn giải, không giải bài.
 
 QUY TẮC OUTPUT:

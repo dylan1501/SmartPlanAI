@@ -10,6 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { auth } from '../lib/firebase';
+import { readCachedSettings } from '../hooks/useAppState';
 import { isMissingApiKeyError } from '../lib/aiProviders';
 import type { AppData } from '../types';
 
@@ -49,17 +50,9 @@ import {
 } from '../lib/dugio/luuTru';
 import { LOAI_PHAN_TICH, bienBanRong, type BienBanDuGio } from '../lib/dugio/types';
 
-const CACHE_KEY = 'smart_lesson_plan_data';
-
-/** Đọc Settings từ cache dùng chung với app chính (mô hình BYOK). */
+/** Đọc Settings từ cache theo tài khoản hiện tại (mô hình BYOK). */
 function docCaiDat(): Settings | null {
-  try {
-    const raw = localStorage.getItem(CACHE_KEY);
-    if (!raw) return null;
-    return (JSON.parse(raw)?.settings as Settings) ?? null;
-  } catch {
-    return null;
-  }
+  return readCachedSettings(auth.currentUser?.uid);
 }
 
 const O = 'w-full rounded-lg border border-slate-300 bg-white p-2 text-sm';

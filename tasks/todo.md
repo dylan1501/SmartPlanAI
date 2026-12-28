@@ -1,3 +1,13 @@
+# TODO - 28/12/2026: Soạn từ tài liệu có sẵn (nhánh `claude/tai-lieu-phieu-hoc-tap`, đang gộp vào `main`)
+
+- [x] 1. Tài liệu tham khảo: TXT/MD, OCR ảnh/PDF scan (`extractReferenceDocument`), báo lỗi từng tệp, `accept` ô chọn tệp, `cleanImageBase64` giữ ảnh gốc khi lỗi.
+- [x] 2. Trang `/tai-lieu/phieu-hoc-tap` (`DocumentWorksheetPage` + `lib/documentWorksheet.ts`), mục menu "Tạo phiếu từ tài liệu".
+- [x] 3. Mục menu "Bài giảng từ tài liệu" → `/lesson-gen`.
+- [x] 4. README (mục tính năng) + HANDOFF.
+- [ ] Kiểm trên trình duyệt thật: OCR với key thật, màn 390px, Xuất Word A4.
+- [x] Việc riêng: ba trang riêng đọc cài đặt qua `readCachedSettings(uid)`; bỏ `loadAdminWhoAmI` không tồn tại; sửa nút demo bị coi là Admin; `tsc --noEmit` sạch.
+- [x] Lỗi khoá AI không hợp lệ hiển thị thông báo tiếng Việt thay vì JSON Google.
+
 # TODO - 28/10/2026: Batch2 HOÀN THÀNH — 10/10 bài Tuần 11 V8.8 (R1–R7 + Task 9–11 chốt đợt)
 
 Plan: [2026-10-26-week11-batch2-v88.md](../docs/superpowers/plans/2026-10-26-week11-batch2-v88.md) — Gate D duyệt 28/10: `gate-d-12-11-79.md` (thầy chốt 4 đề xuất: S0–S10 = 1-4-2-5-2-1-8-2-7-4-4 phút; 3 BLOCKER sửa số; `category` AI-error "Lỗi đại số"; kind `practice` + timeline key `gateD1279`).

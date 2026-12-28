@@ -1,7 +1,7 @@
 import * as mammoth from 'mammoth';
 import * as pdfjsLib from 'pdfjs-dist';
 import * as XLSX from 'xlsx';
-import { TemplateFile } from '../types';
+import type { AppData, TemplateFile } from '../types';
 import { createDocumentSkeleton } from '../lib/documentSkeleton';
 import { cleanImageBase64 } from './imageCleanup';
 import { pdfToImages } from './examImportUtils';
@@ -93,8 +93,13 @@ export const extractTextFromPDF = async (file: File): Promise<string> => {
 
 export const extractTextFromWord = async (file: File): Promise<string> => {
   const arrayBuffer = await file.arrayBuffer();
-  const result = await mammoth.extractRawText({ arrayBuffer });
-  return result.value;
+  try {
+    const result = await mammoth.extractRawText({ arrayBuffer });
+    return result.value;
+  } catch {
+    // mammoth chỉ đọc .docx; .doc đời cũ (Word 97-2003) hoặc tệp hỏng rơi vào đây.
+    throw new Error(`Không đọc được "${file.name}". Nếu là Word 97-2003 (.doc), hãy mở bằng Word và lưu lại thành .docx.`);
+  }
 };
 
 export const extractTextFromExcel = async (file: File): Promise<string> => {
@@ -148,6 +153,9 @@ export const processUploadedFile = async (
     content = await extractTextFromWord(file);
   } else if (type === 'xlsx' || type === 'xls') {
     content = await extractTextFromExcel(file);
+  } else if (type === 'txt' || type === 'md') {
+    // Bỏ BOM UTF-8 (Notepad cũ hay chèn) để ký tự lạ không lọt vào đầu tài liệu.
+    content = (await file.text()).replace(/^\uFEFF/, '');
   } else if (['png', 'jpg', 'jpeg', 'webp'].includes(type)) {
     content = await extractBase64FromImage(file);
     if (autoClean) {
@@ -165,4 +173,35 @@ export const processUploadedFile = async (
     category,
     skeleton: shouldBuildSkeleton ? createDocumentSkeleton(content, file.name) : undefined
   }];
+};
+
+/**
+ * Tài liệu tham khảo mà AI đọc dưới dạng CHỮ (soạn giáo án, tạo phiếu): nội dung được ghép thẳng vào prompt,
+ * nên ảnh và PDF scan phải OCR thành chữ — không để base64 ảnh lọt vào prompt. Không lấy được chữ thì ném lỗi
+ * (thiếu API key, AI lỗi, tệp rỗng) để nơi gọi báo rõ, thay vì trả về một tệp rỗng. Nơi gọi ghép tên tệp khi báo.
+ */
+export const extractReferenceDocument = async (
+  file: File,
+  index: number,
+  settings: AppData['settings'],
+): Promise<TemplateFile> => {
+  const parts = await processUploadedFile(file, 'lesson_doc', index, true);
+  const images = parts.map(part => part.content).filter(content => content.startsWith('data:image/'));
+  if (images.length === 0) {
+    if (!parts[0]?.content.trim()) {
+      throw new Error('Không có chữ đọc được. Dùng bản có chữ (DOCX, PDF có chữ, TXT, MD) hoặc ảnh chụp rõ nét hơn.');
+    }
+    return parts[0];
+  }
+  const [{ callAIWithVision }, { MATH_OCR_SYSTEM_PROMPT }] = await Promise.all([import('../lib/aiProviders'), import('./examUtils')]);
+  const content = (await callAIWithVision(MATH_OCR_SYSTEM_PROMPT, images, settings)).trim();
+  if (!content) throw new Error('AI không đọc được chữ trong ảnh/PDF scan. Thử ảnh rõ nét hơn hoặc bản có chữ.');
+  return {
+    id: `file-${Date.now()}-${index}`,
+    name: file.name,
+    type: 'txt',
+    content,
+    category: 'lesson_doc',
+    skeleton: createDocumentSkeleton(content, file.name),
+  };
 };

@@ -6,6 +6,7 @@ import rehypeKatex from 'rehype-katex';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { useSearchParams } from 'react-router-dom';
 import { auth } from '../lib/firebase';
+import { readCachedSettings } from '../hooks/useAppState';
 import { callAIWithVision } from '../lib/aiProviders';
 import { DEFAULT_DATA, type AppData } from '../types';
 import { listAccessibleClasses } from '../lib/classroom/classroomService';
@@ -214,11 +215,7 @@ export const V871OwnerPrivatePackageCard = ({
   );
 };
 
-const reviewSettings = (): AppData['settings'] => {
-  try { return { ...DEFAULT_DATA.settings,
-    ...(JSON.parse(window.localStorage.getItem('smart_lesson_plan_data') ?? '{}') as { settings?: AppData['settings'] }).settings };
-  } catch { return DEFAULT_DATA.settings; }
-};
+const reviewSettings = (): AppData['settings'] => readCachedSettings(auth.currentUser?.uid);
 
 const blobAsDataUrl = (blob: Blob): Promise<string> => new Promise((resolve, reject) => {
   const reader = new FileReader();

@@ -21,7 +21,7 @@ const press = (tree: ReactNode, label: string, innerWidth = 1366) => {
 const sidebar = (overrides = {}) => {
   const props = {
     activeTab: 'dashboard', setActiveTab: vi.fn(), onCreatorTabClick: vi.fn(), isSidebarOpen: true,
-    setIsSidebarOpen: vi.fn(), setIsSettingsOpen: vi.fn(), handleLogout: vi.fn(), ...overrides,
+    setIsSidebarOpen: vi.fn(), setIsSettingsOpen: vi.fn(), handleLogout: vi.fn(), onOpenRoute: vi.fn(), ...overrides,
   };
   return { props, tree: Sidebar(props) };
 };
@@ -42,10 +42,27 @@ describe('menu giáo viên', () => {
 
   it('menu thu gọn vẫn có tên mục và không trùng biểu tượng', () => {
     const { tree } = sidebar({ isSidebarOpen: false, isAdmin: true });
-    const markup = buttons(tree).slice(0, 16).map(button => renderToStaticMarkup(button));
+    const markup = buttons(tree).slice(0, 18).map(button => renderToStaticMarkup(button));
     expect(markup[1]).toContain('aria-label="Lớp học"');
     const icons = markup.map(html => html.match(/<svg.*<\/svg>/)?.[0].replace(/ class="[^"]*"/, ''));
-    expect(new Set(icons).size).toBe(16);
+    expect(new Set(icons).size).toBe(18);
+  });
+
+  it.each([
+    ['Tạo phiếu từ tài liệu', '/tai-lieu/phieu-hoc-tap'],
+    ['Bài giảng từ tài liệu', '/lesson-gen'],
+  ])('mục %s mở trang riêng qua router, không đổi tab, tự đóng menu trên điện thoại', (label, path) => {
+    const { props, tree } = sidebar();
+    press(tree, label, 375);
+    expect(props.onOpenRoute).toHaveBeenCalledWith(path);
+    expect(props.setActiveTab).not.toHaveBeenCalled();
+    expect(props.setIsSidebarOpen).toHaveBeenCalledWith(false);
+  });
+
+  it('mục trang riêng không bao giờ ở trạng thái đang chọn', () => {
+    const { tree } = sidebar({ activeTab: 'lessonGen' });
+    const markup = buttons(tree).map(button => renderToStaticMarkup(button));
+    expect(markup.some(html => html.includes('bg-blue-600'))).toBe(false);
   });
 });
 

@@ -14,6 +14,7 @@ import { V88_1_LABEL } from '../lib/lessonCompiler/v832/v88Version';
 import { DEFAULT_DATA, type AppData } from '../types';
 import type { LessonPlanDraft } from '../lib/lessonGen/planValidator';
 import { auth } from '../lib/firebase';
+import { readCachedSettings } from '../hooks/useAppState';
 import { getGeneratedRuntimeDefinition, getLessonGenDraft, saveLessonGenDraft, updateLessonGenDraft, uploadLessonGenSource } from '../services/lessonGenDraftService';
 import { LessonPlanReview } from '../components/lessonGen/LessonPlanReview';
 import { LiveLessonLauncher } from '../components/liveLesson/LiveLessonLauncher';
@@ -34,17 +35,7 @@ const issueLabel = (issue: LessonSourceIssue): string => {
   return 'Tài liệu có câu mang tính chỉ dẫn; hệ thống chỉ coi đó là nội dung tham khảo.';
 };
 
-const readLessonGenSettings = (): AppData['settings'] => {
-  if (typeof window === 'undefined') return DEFAULT_DATA.settings;
-  try {
-    const cached = window.localStorage.getItem('smart_lesson_plan_data');
-    if (!cached) return DEFAULT_DATA.settings;
-    const parsed = JSON.parse(cached) as { settings?: Partial<AppData['settings']> };
-    return { ...DEFAULT_DATA.settings, ...parsed.settings };
-  } catch {
-    return DEFAULT_DATA.settings;
-  }
-};
+const readLessonGenSettings = (): AppData['settings'] => readCachedSettings(auth.currentUser?.uid);
 
 // BrowserRouter changes history before React commits a batched navigation.
 const browserRouteIdentity = () => typeof window === 'undefined' ? null

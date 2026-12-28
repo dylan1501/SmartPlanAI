@@ -227,7 +227,7 @@ export const CreatorTab = (props: CreatorTabProps) => {
                      <button
                        key={item.label}
                        type="button"
-                       onClick={() => props.setSingleRequirement(value => value.trim() ? `${value.trim()}\n${item.text}` : item.text)}
+                       onClick={() => props.setSingleRequirement(props.singleRequirement.trim() ? `${props.singleRequirement.trim()}\n${item.text}` : item.text)}
                         className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-white bg-white/80 px-3 py-2.5 text-left text-xs font-bold text-slate-600 shadow-sm transition hover:border-blue-200 hover:text-blue-700 md:w-full"
                      >
                        <item.icon className="h-3.5 w-3.5 text-blue-500" /> {item.label}

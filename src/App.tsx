@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import Swal from 'sweetalert2';
+import { useNavigate } from 'react-router-dom';
 
 // Hooks
 import { useAuth } from './hooks/useAuth';
@@ -70,14 +71,14 @@ export default function App() {
     loadMorePlans, hasMorePlans, loadMoreCommunity, hasMoreCommunity,
     saveGradingSession, deleteGradingSession, deleteGradingResult,
   } = useAppState(user, showToast);
-  
+  const navigate = useNavigate();
+
   const [activeTab, setActiveTab] = useState<'dashboard' | 'classes' | 'creator' | 'library' | 'chat' | 'templates' | 'testing' | 'grading' | 'exams' | 'adaptiveLessons' | 'aiTools' | 'lessonUpgrade' | 'duGio' | 'lessonSchedule' | 'aiBilling' | 'admin'>('dashboard');
   // Chỉ để hiện mục Quản trị; quyền thật kiểm lại ở máy chủ (email Google đã xác minh).
   const [adminRole, setAdminRole] = useState<string | null>(null);
   useEffect(() => {
     if (!user || user.isAnonymous || !user.emailVerified) { setAdminRole(null); return; }
-    if (isAdminEmail(user.email)) { setAdminRole('owner'); return; }
-    loadAdminWhoAmI().then(data => setAdminRole(data.role)).catch(() => setAdminRole(null));
+    setAdminRole(isAdminEmail(user.email) ? 'owner' : null);
   }, [user?.uid, user?.email, user?.emailVerified]);
   const isAdmin = isDemoAdmin || Boolean(user && !user.isAnonymous && user.emailVerified && (adminRole !== null || isAdminEmail(user.email)));
   const isTeacherSignedIn = Boolean(user && !user.isAnonymous);
@@ -210,8 +211,18 @@ export default function App() {
     setIsLoading(true);
     try {
       const processedFiles: TemplateFile[] = [];
+      const failures: string[] = [];
+      const { processUploadedFile, extractReferenceDocument } = await loadFileUtils();
       for (let i = 0; i < files.length; i++) {
-        const { processUploadedFile } = await loadFileUtils();
+        if (uploadingFiles.category === 'lesson_doc') {
+          // Tài liệu tham khảo vào prompt dạng chữ: ảnh/PDF scan được OCR; tệp không lấy được chữ thì báo, không thêm tệp rỗng.
+          try {
+            processedFiles.push(await extractReferenceDocument(files[i], i, data.settings));
+          } catch (error: any) {
+            failures.push(`${files[i].name}: ${error.message}`);
+          }
+          continue;
+        }
         const resultFiles = await processUploadedFile(files[i], uploadingFiles.category, i);
         processedFiles.push(...resultFiles);
       }
@@ -236,7 +247,8 @@ export default function App() {
         const saved = await updateTemplate(tId, { files: [...(template.files || []), ...processedFiles] });
         if (!saved) throw new Error('Không lưu được tệp mẫu lên Cloud.');
       }
-      showToast('Tải tệp lên thành công!');
+      if (failures.length > 0) showToast(failures.join(' • '), processedFiles.length > 0 ? 'warning' : 'error');
+      else showToast('Tải tệp lên thành công!');
     } catch (error: any) {
       showToast(error.message, 'error');
     } finally {
@@ -277,7 +289,7 @@ export default function App() {
               <a href="#features" className="hover:text-[#005ea1]">Tính năng</a>
             </nav>
             <div className="flex items-center gap-2">
-              <button onClick={handleDemoLogin} className="hidden rounded-full border border-[#c0c7d3] px-4 py-2 text-sm font-bold text-[#414751] transition hover:border-[#005ea1]/40 hover:bg-[#eff4ff] hover:text-[#005ea1] sm:inline-flex">Dùng thử</button>
+              <button onClick={() => handleDemoLogin()} className="hidden rounded-full border border-[#c0c7d3] px-4 py-2 text-sm font-bold text-[#414751] transition hover:border-[#005ea1]/40 hover:bg-[#eff4ff] hover:text-[#005ea1] sm:inline-flex">Dùng thử</button>
               <button onClick={handleLogin} className="rounded-full bg-[#005ea1] px-4 py-2 text-sm font-bold text-white shadow-sm shadow-blue-100 transition hover:bg-[#2178c3]">Đăng nhập</button>
             </div>
           </div>
@@ -304,7 +316,7 @@ export default function App() {
                   <button onClick={handleLogin} className="inline-flex items-center justify-center whitespace-nowrap rounded-2xl bg-[#005ea1] px-6 py-4 text-sm font-black text-white shadow-lg shadow-blue-100 transition hover:-translate-y-0.5 hover:bg-[#2178c3]">
                     Đăng nhập với Google để bắt đầu
                   </button>
-                  <button onClick={handleDemoLogin} className="inline-flex items-center justify-center whitespace-nowrap rounded-2xl border border-[#c0c7d3] bg-white px-6 py-4 text-sm font-black text-[#005ea1] transition hover:-translate-y-0.5 hover:border-[#005ea1]/40 hover:bg-[#eff4ff]">
+                  <button onClick={() => handleDemoLogin()} className="inline-flex items-center justify-center whitespace-nowrap rounded-2xl border border-[#c0c7d3] bg-white px-6 py-4 text-sm font-black text-[#005ea1] transition hover:-translate-y-0.5 hover:border-[#005ea1]/40 hover:bg-[#eff4ff]">
                     Xem chế độ demo
                   </button>
                   <button
@@ -385,7 +397,7 @@ export default function App() {
 
   return (
     <div className="h-dvh w-full flex bg-slate-50 font-sans overflow-hidden">
-      <input type="file" ref={fileInputRef} onChange={handleFileUpload} multiple className="hidden" />
+      <input type="file" ref={fileInputRef} onChange={handleFileUpload} multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.md,.png,.jpg,.jpeg,.webp" className="hidden" />
       {liveLessonToLaunch && <LiveLessonLauncher lesson={liveLessonToLaunch} user={user} classes={data.classes} onClose={() => setLiveLessonToLaunch(null)} />}
       
       {/* Mobile backdrop — closes sidebar when tapping outside */}
@@ -403,6 +415,7 @@ export default function App() {
         }}
         isSidebarOpen={isSidebarOpen} setIsSidebarOpen={setIsSidebarOpen}
         setIsSettingsOpen={setIsSettingsOpen} handleLogout={handleLogout}
+        onOpenRoute={navigate}
         isAdmin={isAdmin}
       />
 

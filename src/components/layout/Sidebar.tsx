@@ -20,7 +20,10 @@ import {
   CalendarRange,
   Wallet,
   LibraryBig,
-  Wrench
+  Wrench,
+  FileUp,
+  BookOpenText,
+  type LucideIcon
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
@@ -32,6 +35,8 @@ interface SidebarProps {
   setIsSidebarOpen: (val: boolean) => void;
   setIsSettingsOpen: (val: boolean) => void;
   handleLogout: () => void;
+  /** Mở trang riêng ngoài các tab (router), ví dụ `/lesson-gen`. */
+  onOpenRoute: (path: string) => void;
   /** Tài khoản chủ dự án — hiện thêm mục Quản trị (quyền thật kiểm ở máy chủ). */
   isAdmin?: boolean;
 }
@@ -44,15 +49,19 @@ export const Sidebar = ({
   setIsSidebarOpen,
   setIsSettingsOpen,
   handleLogout,
+  onOpenRoute,
   isAdmin = false
 }: SidebarProps) => {
 
-  const menuItems = [
+  // Mục có `path` là trang riêng (router), không phải tab: không bao giờ ở trạng thái active trong khung app.
+  const menuItems: { id: string; label: string; icon: LucideIcon; path?: string }[] = [
     { id: 'dashboard', label: 'Tổng quan', icon: LayoutDashboard },
     { id: 'classes', label: 'Lớp học', icon: Users },
     { id: 'lessonSchedule', label: 'Lịch báo giảng', icon: CalendarRange },
     { id: 'creator', label: 'Soạn giáo án', icon: Plus },
     { id: 'lessonUpgrade', label: 'Nâng cấp giáo án', icon: WandSparkles },
+    { id: 'documentWorksheet', label: 'Tạo phiếu từ tài liệu', icon: FileUp, path: '/tai-lieu/phieu-hoc-tap' },
+    { id: 'lessonGen', label: 'Bài giảng từ tài liệu', icon: BookOpenText, path: '/lesson-gen' },
     { id: 'testing', label: 'Bảng Kiểm tra', icon: GraduationCap },
     { id: 'exams', label: 'Thi online', icon: Globe },
     { id: 'grading', label: 'Chấm điểm AI', icon: ClipboardCheck },
@@ -99,12 +108,14 @@ export const Sidebar = ({
       {/* overflow-y-auto: menu dài thì cuộn trong vùng này, KHÔNG đẩy mất nút Thu gọn/Đăng xuất ở footer */}
       <nav className="flex-1 overflow-y-auto px-3 space-y-1 mt-2">
         {menuItems.map((item) => {
-          const isActive = activeTab === item.id;
+          const isActive = !item.path && activeTab === item.id;
           return (
             <button
               key={item.id}
               onClick={() => {
-                item.id === 'creator' ? onCreatorTabClick() : setActiveTab(item.id as any);
+                if (item.path) onOpenRoute(item.path);
+                else if (item.id === 'creator') onCreatorTabClick();
+                else setActiveTab(item.id as any);
                 closeOnPhone();
               }}
               aria-label={item.label}
