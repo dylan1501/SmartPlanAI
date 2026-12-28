@@ -2,7 +2,7 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
-## Soạn từ tài liệu có sẵn: OCR tài liệu tham khảo, tạo phiếu từ tài liệu, `/lesson-gen` vào menu — 28/12 (Claude, nhánh `claude/tai-lieu-phieu-hoc-tap` từ `5415155`; **đã gộp `main` tại `86dcd3c5` ngày 28/12**)
+## Soạn từ tài liệu có sẵn: OCR tài liệu tham khảo, tạo phiếu từ tài liệu, `/lesson-gen` vào menu — 28/12 (Claude, nhánh `claude/tai-lieu-phieu-hoc-tap` từ `5415155`; **đã gộp `main` tại `86dcd3c5`, vá tiếp `c93316d7` ngày 28/12**)
 - Bốn luồng và đường vào ghi ở `README.md`, mục "Tính năng: soạn từ tài liệu có sẵn".
 - Tài liệu tham khảo của Soạn giáo án: thêm TXT/MD (`processUploadedFile`, bỏ BOM). Nội dung tài liệu được ghép vào prompt dạng chữ, nên ảnh/PDF scan nay được OCR qua `extractReferenceDocument` (`fileUtils.ts`, dùng lại `MATH_OCR_SYSTEM_PROMPT` + `callAIWithVision`). Trước đây ảnh lọt vào prompt dạng base64, PDF scan vào dạng tệp rỗng. Lỗi từng tệp được báo theo tên tệp, tệp khác vẫn vào. Ô chọn tệp dùng chung của App có `accept` theo đúng các định dạng `processUploadedFile` đọc được.
 - `cleanImageBase64`: ảnh không vẽ được thì giữ ảnh gốc, không làm hỏng lượt tải (trước đây reject, hoặc treo nếu canvas ném lỗi).
@@ -10,7 +10,7 @@
 - Menu trái thêm "Tạo phiếu từ tài liệu" và "Bài giảng từ tài liệu" (`onOpenRoute` → `navigate`). Hai mục này không bao giờ active vì là trang riêng.
 - Đã sửa các lỗi có sẵn gặp trong đợt này: `LessonGenPage`, `V832StudioPage`, `DuGioPage` đọc cài đặt AI đúng tài khoản qua `readCachedSettings(uid)`; bỏ lời gọi `loadAdminWhoAmI()` không tồn tại ở `App.tsx`; hai nút demo truyền `MouseEvent` vào `handleDemoLogin` khiến chế độ thường bị coi là Admin; nút gợi ý Creator gọi setter sai chữ ký.
 - Lỗi khoá AI không hợp lệ/đã thu hồi được đổi thành thông báo tiếng Việt kèm lối vào Cài đặt, không in JSON thô của Google.
-- Đã kiểm: vitest các file liên quan (55 test); `tsc --noEmit` sạch; `npm run build` đạt. Chrome headless 390px/1365px: không tràn ngang; txt rỗng báo "Không có chữ đọc được"; txt có chữ hiện số ký tự và mở nút tạo; lỗi khoá cũ hiển thị hướng dẫn thay vì JSON. Chưa kiểm: OCR và tạo phiếu với khoá thật, Xuất Word A4.
+- Đã kiểm: toàn bộ 555 file / 5.571 test đạt; `tsc --noEmit` sạch; `npm run build` đạt. Chrome headless 390px/1365px: không tràn ngang; txt rỗng báo "Không có chữ đọc được"; txt có chữ hiện số ký tự và mở nút tạo; lỗi khoá cũ hiển thị hướng dẫn thay vì JSON. Chưa kiểm: OCR và tạo phiếu với khoá thật, Xuất Word A4.
 
 ## Giao diện điện thoại và máy tính bảng, đợt 1 — 25/12 (Claude, nhánh `claude/giao-dien-dien-thoai-may-tinh-bang`, chủ máy duyệt phát hành 26/12; đang chạy trên Cloud Run `giaoandewey-00051-swv`, dựng từ `285268e` nhánh `claude/ghep-giao-dien-va-game`)
 - Điện thoại: menu tự đóng sau khi chọn, thêm `TeacherBottomNav` ở đáy (thay nút menu ở đầu trang). Dưới 1024px: menu thu gọn sẵn, ô tìm học sinh mở bằng nút kính lúp.

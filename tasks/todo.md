@@ -1,10 +1,11 @@
-# TODO - 28/12/2026: Soạn từ tài liệu có sẵn (đã gộp `main` tại `86dcd3c5`)
+# TODO - 28/12/2026: Soạn từ tài liệu có sẵn (đã gộp `main` tại `86dcd3c5`, vá `c93316d7`)
 
 - [x] 1. Tài liệu tham khảo: TXT/MD, OCR ảnh/PDF scan (`extractReferenceDocument`), báo lỗi từng tệp, `accept` ô chọn tệp, `cleanImageBase64` giữ ảnh gốc khi lỗi.
 - [x] 2. Trang `/tai-lieu/phieu-hoc-tap` (`DocumentWorksheetPage` + `lib/documentWorksheet.ts`), mục menu "Tạo phiếu từ tài liệu".
 - [x] 3. Mục menu "Bài giảng từ tài liệu" → `/lesson-gen`.
 - [x] 4. README (mục tính năng) + HANDOFF.
 - [x] Kiểm 1365px/390px: upload TXT, đếm ký tự, khoá lỗi hiện thông báo thân thiện.
+- [x] Toàn bộ 555 file / 5.571 test đạt; build đạt.
 - [ ] Chưa kiểm: OCR/tạo phiếu bằng khoá thật, Xuất Word A4.
 - [x] Việc riêng: ba trang riêng đọc cài đặt qua `readCachedSettings(uid)`; bỏ `loadAdminWhoAmI` không tồn tại; sửa nút demo bị coi là Admin; `tsc --noEmit` sạch.
 - [x] Lỗi khoá AI không hợp lệ hiển thị thông báo tiếng Việt thay vì JSON Google.
