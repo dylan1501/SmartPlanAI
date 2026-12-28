@@ -2,7 +2,7 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
-## Soạn từ tài liệu có sẵn: OCR tài liệu tham khảo, tạo phiếu từ tài liệu, `/lesson-gen` vào menu — 28/12 (Claude, nhánh `claude/tai-lieu-phieu-hoc-tap` từ `5415155`; đã kiểm, đang gộp vào `main`)
+## Soạn từ tài liệu có sẵn: OCR tài liệu tham khảo, tạo phiếu từ tài liệu, `/lesson-gen` vào menu — 28/12 (Claude, nhánh `claude/tai-lieu-phieu-hoc-tap` từ `5415155`; **đã gộp `main` tại `86dcd3c5` ngày 28/12**)
 - Bốn luồng và đường vào ghi ở `README.md`, mục "Tính năng: soạn từ tài liệu có sẵn".
 - Tài liệu tham khảo của Soạn giáo án: thêm TXT/MD (`processUploadedFile`, bỏ BOM). Nội dung tài liệu được ghép vào prompt dạng chữ, nên ảnh/PDF scan nay được OCR qua `extractReferenceDocument` (`fileUtils.ts`, dùng lại `MATH_OCR_SYSTEM_PROMPT` + `callAIWithVision`). Trước đây ảnh lọt vào prompt dạng base64, PDF scan vào dạng tệp rỗng. Lỗi từng tệp được báo theo tên tệp, tệp khác vẫn vào. Ô chọn tệp dùng chung của App có `accept` theo đúng các định dạng `processUploadedFile` đọc được.
 - `cleanImageBase64`: ảnh không vẽ được thì giữ ảnh gốc, không làm hỏng lượt tải (trước đây reject, hoặc treo nếu canvas ném lỗi).

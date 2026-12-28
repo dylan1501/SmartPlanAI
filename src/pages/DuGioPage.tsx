@@ -10,7 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { auth } from '../lib/firebase';
-import { readCachedSettings } from '../hooks/useAppState';
+import { readCachedSettings } from '../lib/cachedSettings';
 import { isMissingApiKeyError } from '../lib/aiProviders';
 import type { AppData } from '../types';
 

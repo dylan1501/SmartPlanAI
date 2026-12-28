@@ -59,8 +59,6 @@ const readLocalCache = (uid?: string | null): AppData => {
   }
 };
 
-/** Cài đặt AI (nhà cung cấp, key) mà app chính đã lưu cho tài khoản này — cho các trang riêng ngoài khung App. */
-export const readCachedSettings = (uid?: string | null): AppData['settings'] => readLocalCache(uid).settings;
 
 const fetchCollectionSafely = async <T,>(label: string, loader: () => Promise<T>, fallback: T): Promise<T> => {
   try {

@@ -14,7 +14,7 @@ import { V88_1_LABEL } from '../lib/lessonCompiler/v832/v88Version';
 import { DEFAULT_DATA, type AppData } from '../types';
 import type { LessonPlanDraft } from '../lib/lessonGen/planValidator';
 import { auth } from '../lib/firebase';
-import { readCachedSettings } from '../hooks/useAppState';
+import { readCachedSettings } from '../lib/cachedSettings';
 import { getGeneratedRuntimeDefinition, getLessonGenDraft, saveLessonGenDraft, updateLessonGenDraft, uploadLessonGenSource } from '../services/lessonGenDraftService';
 import { LessonPlanReview } from '../components/lessonGen/LessonPlanReview';
 import { LiveLessonLauncher } from '../components/liveLesson/LiveLessonLauncher';

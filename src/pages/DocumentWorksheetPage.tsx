@@ -8,7 +8,7 @@ import rehypeKatex from 'rehype-katex';
 import { AlertCircle, ArrowLeft, Copy, Download, FileUp, Loader2, Sparkles, X } from 'lucide-react';
 import { auth } from '../lib/firebase';
 import { callAI, isMissingApiKeyError } from '../lib/aiProviders';
-import { readCachedSettings } from '../hooks/useAppState';
+import { readCachedSettings } from '../lib/cachedSettings';
 import { DEFAULT_DATA, type TemplateFile } from '../types';
 import {
   DOCUMENT_WORKSHEET_ACCEPT,

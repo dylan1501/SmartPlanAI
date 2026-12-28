@@ -6,7 +6,7 @@ import rehypeKatex from 'rehype-katex';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { useSearchParams } from 'react-router-dom';
 import { auth } from '../lib/firebase';
-import { readCachedSettings } from '../hooks/useAppState';
+import { readCachedSettings } from '../lib/cachedSettings';
 import { callAIWithVision } from '../lib/aiProviders';
 import { DEFAULT_DATA, type AppData } from '../types';
 import { listAccessibleClasses } from '../lib/classroom/classroomService';
