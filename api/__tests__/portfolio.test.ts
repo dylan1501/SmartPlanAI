@@ -54,7 +54,7 @@ const call = async (body: DocData) => {
   return res;
 };
 
-const TEACHER = { uid: 'gv-cuong', email: 'congapro60@gmail.com' };
+const TEACHER = { uid: 'gv-cuong', email: 'admin@example.com' };
 const OTHER_TEACHER = { uid: 'gv-khac', email: 'khac@gmail.com' };
 const STUDENT_A = { uid: 'anon-a', firebase: { sign_in_provider: 'anonymous' } };
 const DOC = 'lop-1__a';

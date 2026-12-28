@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { classKey, findExistingClass, parseClassFileName, parseRoster, sameName, suggestTeacherUid } from './classSetup';
 
 const users = [
-  { uid: 'cuong-main', email: 'congapro60@gmail.com', displayName: 'việt cường vũ' },
-  { uid: 'cuong-school', email: 'cuong.vuviet@thedeweyschools.edu.vn', displayName: 'Cường Vũ Việt' },
+  { uid: 'cuong-main', email: 'admin@example.com', displayName: 'việt cường vũ' },
+  { uid: 'cuong-school', email: 'school-admin@example.com', displayName: 'Cường Vũ Việt' },
   { uid: 'van-school', email: 'van.vucam@thedeweyschools.edu.vn', displayName: 'Vũ Cẩm Vân (TDS-THT)' },
   { uid: 'van-gmail', email: 'vucamvan97@gmail.com', displayName: 'Cẩm Vân Vũ' },
   { uid: 'hanh', email: 'hanh.nguyenthi01@thedeweyschools.edu.vn', displayName: 'Nguyễn Thị Hạnh ( TDS - THT )' },

@@ -15,7 +15,7 @@ vi.mock('firebase-admin/auth', () => ({
     verifyIdToken: async () => h.claims,
     getUserByEmail: async (email: string) => {
       if (email === 'co.lan@truong.vn') return { uid: 'gv-lan' };
-      if (email === 'cuong.vuviet@thedeweyschools.edu.vn') return { uid: 'admin-truong' };
+      if (email === 'school-admin@example.com') return { uid: 'admin-truong' };
       throw new Error('not found');
     },
   }),
@@ -441,7 +441,7 @@ describe('khoá AI + trần chi tiêu', () => {
       expect(keys).toEqual([OWN_KEY, OWNER_KEY]);
       expect(h.store['teacherAiKeys/admin-truong']).toMatchObject({ keyStatus: 'exhausted' });
       const res: any = { statusCode: 0, payload: null, status(c: number) { res.statusCode = c; return res; }, json(p: any) { res.payload = p; return res; } };
-      h.claims = { uid: 'admin-truong', email: 'cuong.vuviet@thedeweyschools.edu.vn' };
+      h.claims = { uid: 'admin-truong', email: 'school-admin@example.com' };
       await handleAiKeyAction(fakeDb() as never, { idToken: 't', action: 'aiKeyStatus' }, res);
       expect(res.payload).toMatchObject({ shared: true, mode: 'both' });
     });

@@ -80,7 +80,7 @@ describe('ước tính trước bộ đếm', () => {
 });
 
 it('chỉ email chủ dự án là admin', () => {
-  expect(isAdminEmail('CongaPro60@gmail.com ')).toBe(true);
+  expect(isAdminEmail('Admin@Example.com ')).toBe(true);
   expect(isAdminEmail('someone@gmail.com')).toBe(false);
   expect(isAdminEmail(null)).toBe(false);
 });

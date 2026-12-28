@@ -1,6 +1,6 @@
 # ĐỐI CHIẾU Gate D ↔ giáo án Ban Toán gốc (tải từ Thư viện 2026-10-25)
 
-> Nguồn gốc vừa tải: `tasks/giaoan-goc-g10.md` (30.726 ký tự) · `tasks/giaoan-goc-g11.md` (26.628) · `tasks/giaoan-goc-g12.md` (23.542), lấy từ Firestore `lessonPlans` bằng phiên GV `congapro60@gmail.com`.
+> Nguồn gốc vừa tải: `tasks/giaoan-goc-g10.md` (30.726 ký tự) · `tasks/giaoan-goc-g11.md` (26.628) · `tasks/giaoan-goc-g12.md` (23.542), lấy từ Firestore `lessonPlans` bằng phiên GV `admin@example.com`.
 > Đây là **giáo án thật của thầy**, không phải bản tôi tưởng tượng. Mục đích file này: chỉ ra chỗ Gate D đã lệch để sửa trước khi code Gate C.
 
 ## 0. Kết luận trước

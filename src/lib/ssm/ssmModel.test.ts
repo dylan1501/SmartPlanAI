@@ -109,8 +109,8 @@ describe('matchRoster', () => {
 });
 
 describe('ssmAccountAllowed', () => {
-  const MAIL_TRUONG = 'cuong.vuviet@thedeweyschools.edu.vn';
-  const GMAIL = 'congapro60@gmail.com';
+  const MAIL_TRUONG = 'school-admin@example.com';
+  const GMAIL = 'admin@example.com';
 
   it('chủ dự án: app đã gộp về Gmail nhưng SSM đăng nhập mail trường (hoặc ngược lại) → hợp lệ', () => {
     expect(ssmAccountAllowed(MAIL_TRUONG, GMAIL)).toBe(true);

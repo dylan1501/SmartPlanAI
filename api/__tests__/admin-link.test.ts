@@ -11,7 +11,7 @@ vi.mock('firebase-admin/auth', () => ({
       if (!h.claims) throw new Error('bad token');
       return h.claims;
     },
-    getUserByEmail: async (email: string) => ({ uid: email === 'congapro60@gmail.com' ? 'uid-chinh' : 'uid-khac' }),
+    getUserByEmail: async (email: string) => ({ uid: email === 'admin@example.com' ? 'uid-chinh' : 'uid-khac' }),
     createCustomToken: async (uid: string, claims: unknown) => { h.minted.push({ uid, claims }); return 'custom-token'; },
   }),
 }));
@@ -27,7 +27,7 @@ const mockRes = () => {
   return r;
 };
 
-const SCHOOL = { uid: 'uid-truong', email: 'cuong.vuviet@thedeweyschools.edu.vn', email_verified: true, firebase: { sign_in_provider: 'google.com' } };
+const SCHOOL = { uid: 'uid-truong', email: 'school-admin@example.com', email_verified: true, firebase: { sign_in_provider: 'google.com' } };
 
 beforeEach(() => {
   h.claims = { ...SCHOOL };
@@ -43,7 +43,7 @@ describe('handleAdminLinkAction', () => {
     const res = mockRes();
     expect(await handleAdminLinkAction({ action: 'linkAdminSession', idToken: 't' }, res as never)).toBe(true);
     expect(res.code).toBe(200);
-    expect(res.body).toMatchObject({ customToken: 'custom-token', linkedEmail: SCHOOL.email, primaryEmail: 'congapro60@gmail.com' });
+    expect(res.body).toMatchObject({ customToken: 'custom-token', linkedEmail: SCHOOL.email, primaryEmail: 'admin@example.com' });
     expect(h.minted).toEqual([{ uid: 'uid-chinh', claims: { linkedEmail: SCHOOL.email } }]);
   });
 
@@ -52,7 +52,7 @@ describe('handleAdminLinkAction', () => {
     ['mail chưa xác minh', { email_verified: false }],
     ['không đăng nhập bằng Google', { firebase: { sign_in_provider: 'custom' } }],
     ['khách ẩn danh', { email: undefined, firebase: { sign_in_provider: 'anonymous' } }],
-    ['chính là tài khoản chính', { email: 'congapro60@gmail.com' }],
+    ['chính là tài khoản chính', { email: 'admin@example.com' }],
   ])('từ chối: %s', async (_name, override) => {
     h.claims = { ...SCHOOL, ...override };
     const res = mockRes();

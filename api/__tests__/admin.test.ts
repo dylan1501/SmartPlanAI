@@ -16,7 +16,7 @@ vi.mock('firebase-admin/auth', () => ({
     },
     listUsers: async () => ({
       users: [
-        { uid: 'gv-cuong', email: 'congapro60@gmail.com', displayName: 'Cường', disabled: false, providerData: [{ providerId: 'google.com' }], metadata: { creationTime: 'c', lastSignInTime: 's', lastRefreshTime: 'r' } },
+        { uid: 'gv-cuong', email: 'admin@example.com', displayName: 'Cường', disabled: false, providerData: [{ providerId: 'google.com' }], metadata: { creationTime: 'c', lastSignInTime: 's', lastRefreshTime: 'r' } },
         { uid: 'hs-1', providerData: [], metadata: {} },
       ],
       pageToken: undefined,
@@ -83,7 +83,7 @@ const call = async (body: DocData) => {
   return res;
 };
 
-const ADMIN = { uid: 'gv-cuong', email: 'congapro60@gmail.com', email_verified: true, firebase: { sign_in_provider: 'google.com' } };
+const ADMIN = { uid: 'gv-cuong', email: 'admin@example.com', email_verified: true, firebase: { sign_in_provider: 'google.com' } };
 
 describe('trang quản trị', () => {
   beforeEach(() => {

@@ -94,7 +94,7 @@ const call = async (body: DocData): Promise<any> => {
   return res;
 };
 
-const TEACHER = { uid: 'gv-cuong', email: 'congapro60@gmail.com' };
+const TEACHER = { uid: 'gv-cuong', email: 'admin@example.com' };
 const OTHER_TEACHER = { uid: 'gv-khac', email: 'khac@gmail.com' };
 const INPUT = (name: string) => ({ studentName: name, className: '10Olinda', period: { title: 'Báo cáo tháng 9/2026 — 10Olinda', range: '01/09/2026 – 30/09/2026', kind: 'month' }, report: { studentId: name === 'An' ? 'a' : 'b', overallSummary: 'x' } });
 const PUBLISH = { action: 'publishParentReports', classId: 'lop-1', kind: 'month', from: '2026-09-01', to: '2026-09-30' };

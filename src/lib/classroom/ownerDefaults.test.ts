@@ -4,7 +4,7 @@ vi.mock('../firebase', () => ({ auth: { currentUser: null } }));
 
 import { effectiveBranding, effectiveClassProgram, ownerBrandingDefaults, ownerClassProgram } from './ownerDefaults';
 
-const OWNER = 'congapro60@gmail.com';
+const OWNER = 'admin@example.com';
 
 const withStorage = (data: Record<string, string>, run: () => void) => {
   const store = new Map(Object.entries(data));
@@ -15,7 +15,7 @@ const withStorage = (data: Record<string, string>, run: () => void) => {
 describe('giá trị điền sẵn cho chủ dự án', () => {
   it('chủ dự án (cả hai mail admin) có tên trường + tên giáo viên; giáo viên khác không có gì', () => {
     expect(ownerBrandingDefaults(OWNER)).toEqual({ schoolName: 'The Dewey Schools', teacherName: 'Vũ Việt Cường' });
-    expect(ownerBrandingDefaults('cuong.vuviet@thedeweyschools.edu.vn')).not.toBeNull();
+    expect(ownerBrandingDefaults('school-admin@example.com')).not.toBeNull();
     expect(ownerBrandingDefaults('co.lan@truong.vn')).toBeNull();
     expect(ownerBrandingDefaults(null)).toBeNull();
   });
