@@ -7,7 +7,7 @@
  */
 import type { VercelResponse } from '@vercel/node';
 import { getAuth } from 'firebase-admin/auth';
-import { PRIMARY_ADMIN_EMAIL, isAdminEmail } from '../src/lib/admin/adminConfig.js';
+import { isAdminEmail, primaryAdminEmail } from './_admin-emails.js';
 
 type Body = Record<string, unknown>;
 
@@ -17,17 +17,18 @@ export const handleAdminLinkAction = async (body: Body, res: VercelResponse): Pr
     const decoded = await getAuth().verifyIdToken(String(body.idToken || ''));
     const email = typeof decoded.email === 'string' ? decoded.email.trim().toLowerCase() : '';
     const viaGoogle = decoded.firebase?.sign_in_provider === 'google.com';
-    if (decoded.email_verified !== true || !viaGoogle || !isAdminEmail(email) || email === PRIMARY_ADMIN_EMAIL) {
+    const primaryEmail = primaryAdminEmail();
+    if (decoded.email_verified !== true || !viaGoogle || !isAdminEmail(email) || email === primaryEmail) {
       res.status(403).json({ error: 'Tài khoản này không thuộc nhóm quản trị cần gộp.' });
       return true;
     }
-    const primary = await getAuth().getUserByEmail(PRIMARY_ADMIN_EMAIL);
+    const primary = await getAuth().getUserByEmail(primaryEmail);
     if (primary.uid === decoded.uid) {
       res.status(403).json({ error: 'Đã là tài khoản chính.' });
       return true;
     }
     const customToken = await getAuth().createCustomToken(primary.uid, { linkedEmail: email });
-    res.status(200).json({ customToken, linkedEmail: email, primaryEmail: PRIMARY_ADMIN_EMAIL });
+    res.status(200).json({ customToken, linkedEmail: email, primaryEmail });
   } catch (error) {
     console.error('[admin-link] lỗi', error);
     res.status(401).json({ error: 'Không gộp được phiên đăng nhập.' });

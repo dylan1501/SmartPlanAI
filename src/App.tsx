@@ -281,7 +281,7 @@ export default function App() {
         <header className="sticky top-0 z-30 border-b border-[#c0c7d3]/50 bg-white/90 backdrop-blur-xl">
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#005ea1] text-lg font-black text-white shadow-sm shadow-blue-100">D</div>
+              <img src="/logo-mark.svg" alt="" className="h-10 w-10 rounded-2xl shadow-sm shadow-blue-100" />
               <div>
                 <p className="text-base font-black tracking-tight text-[#005ea1]">SmartPlanAI</p>
                 <p className="hidden text-[11px] font-semibold uppercase tracking-[0.16em] text-[color:var(--dewey-muted)] sm:block">AI lesson workspace</p>

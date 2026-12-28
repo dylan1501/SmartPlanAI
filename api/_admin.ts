@@ -1,6 +1,6 @@
 /// <reference types="node" />
 /**
- * TRANG QUẢN TRỊ của chủ dự án (congapro60@gmail.com): ai đã dùng web, lớp của từng giáo viên,
+ * TRANG QUẢN TRỊ của chủ dự án: ai đã dùng web, lớp của từng giáo viên,
  * token AI + tiền theo giáo viên, tỷ giá. CHỈ ĐỌC dữ liệu người khác — không sửa lớp/bài của ai.
  *
  * Quyền kiểm Ở MÁY CHỦ: token Google đã xác minh email + email thuộc ADMIN_EMAILS. Giao diện ẩn/hiện
@@ -10,7 +10,8 @@ import type { VercelResponse } from '@vercel/node';
 import { handleRefreshRestore } from './_refresh-restore.js';
 import { handleGhkiRestore } from './_ghki-restore.js';
 import { getAuth } from 'firebase-admin/auth';
-import { isAdminEmail, METERING_START_DAY } from '../src/lib/admin/adminConfig.js';
+import { METERING_START_DAY } from '../src/lib/admin/adminConfig.js';
+import { isAdminEmail } from './_admin-emails.js';
 import { aggregateUsage, type UsageRecord } from '../src/lib/admin/billing.js';
 import { fetchVcbUsdSell, isStatementMonth, monthOverview, ownerMapsFor, statementFor, usageRecordFromDoc } from './_ai-billing.js';
 import { adminWalletAction } from './_ai-wallet.js';

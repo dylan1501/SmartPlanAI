@@ -93,6 +93,7 @@ export const useLessonCreator = (
   const [bulkResults, setBulkResults] = useState<LessonPlan[]>([]);
   const [bulkProgress, setBulkProgress] = useState({ current: 0, total: 0, currentTitle: '' });
   const [revisionPrompt, setRevisionPrompt] = useState('');
+  const [generationError, setGenerationError] = useState<string | null>(null);
   const cancelBulkRef = useRef(false);
 
   // Mirror định dạng vào currentPlan để mọi đường lưu/xuất (kể cả khi CHƯA lưu) route đúng loại.
@@ -155,6 +156,7 @@ export const useLessonCreator = (
     // Hàng đợi tự quản cờ chạy và cờ huỷ của nó — không đụng trạng thái của form soạn đơn.
     if (!job) {
       setIsLoading(true);
+      setGenerationError(null);
       setBulkResults([]);
       cancelBulkRef.current = false;
 
@@ -652,6 +654,7 @@ III. QUY TẮC LATEX & FONT CHỮ — BẮT BUỘC:
       }
     } catch (error: any) {
       if (job) throw error;
+      setGenerationError(error.message || 'Lỗi soạn thảo');
       showToast(error.message || 'Lỗi soạn thảo', 'error');
     } finally {
       if (!job) {
@@ -705,6 +708,7 @@ III. QUY TẮC LATEX & FONT CHỮ — BẮT BUỘC:
     bulkCommand, setBulkCommand,
     bulkResults, setBulkResults,
     bulkProgress,
+    generationError,
     handleCreateLesson,
     cancelBulk,
     handleReviseLesson,

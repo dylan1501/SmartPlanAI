@@ -19,6 +19,13 @@ View your app in AI Studio: https://ai.studio/apps/6c839a1d-7797-4bd5-81c8-52a82
 
 Chung cho OCR: PDF có dưới 50 ký tự chữ được coi là bản scan; hệ thống đọc 6 trang đầu. File `.doc` đời cũ (Word 97-2003) cần lưu lại thành `.docx`.
 
+## Trạng thái và lỗi tác vụ AI
+
+- Các luồng AI chính hiển thị bước đang chạy, số giây đã chờ và cảnh báo khi quá 20/60 giây thay vì chỉ xoay vòng.
+- Khi lỗi, thẻ chuyển đỏ, giữ thông báo và có nút **Thử lại**.
+- Áp dụng: Soạn giáo án, Bảng Kiểm tra, tạo phiếu từ tài liệu, phân tích cả lớp, AI tự giải đề.
+- Component dùng chung: `src/components/features/ai/AiTaskStatus.tsx`.
+
 ## Triển khai Vercel
 
 - Gói Hobby giới hạn hàm tối đa **60 giây**. `vercel.json` đang khai 60 cho `api/grade-homework.ts` và `api/ai-relay.ts`; khai 840/300 sẽ làm Vercel từ chối deployment trước khi build.
@@ -29,10 +36,19 @@ Chung cho OCR: PDF có dưới 50 ký tự chữ được coi là bản scan; h�
 
 **Vào từ đâu:** menu trái → **Quản trị** (mục cuối; trên điện thoại bấm **Menu** ở thanh dưới). Mục này chỉ hiện khi:
 
-- đăng nhập Google bằng email nằm trong `ADMIN_EMAILS` (`src/lib/admin/adminConfig.ts`) và email đã xác minh, hoặc
+- đăng nhập Google bằng email đã xác minh nằm trong `VITE_ADMIN_EMAILS` (giao diện) và `ADMIN_EMAILS` (máy chủ), hoặc
 - đang ở phiên demo admin (xem *Đăng nhập Admin test* bên dưới).
 
-**Quyền thật nằm ở máy chủ:** mọi action `admin*` của `/api/classroom` đi qua `requireAdmin` (`api/_admin.ts`), chỉ nhận token Google đã xác minh email, không ẩn danh, email thuộc `ADMIN_EMAILS`. Phiên demo admin chỉ xem được khung trang; dữ liệu bị từ chối ("Cần đăng nhập tài khoản quản trị.").
+**Cấu hình bắt buộc:** đặt các biến sau trong `.env.local` khi chạy máy và Environment Variables trên Vercel (Production + Preview):
+```bash
+VITE_ADMIN_EMAILS=admin1@example.com,admin2@example.com
+VITE_PRIMARY_ADMIN_EMAIL=admin1@example.com
+ADMIN_EMAILS=admin1@example.com,admin2@example.com
+PRIMARY_ADMIN_EMAIL=admin1@example.com
+```
+Thiếu biến thì tab Quản trị ẩn và API quản trị từ chối mọi người.
+
+**Quyền thật nằm ở máy chủ:** mọi action `admin*` của `/api/classroom` đi qua `requireAdmin` (`api/_admin.ts`), chỉ nhận token Google đã xác minh email, không ẩn danh, email thuộc `ADMIN_EMAILS` (biến môi trường). Phiên demo admin chỉ xem được khung trang; dữ liệu bị từ chối ("Cần đăng nhập tài khoản quản trị.").
 
 | Mục | Làm được |
 |---|---|
@@ -43,7 +59,7 @@ Chung cho OCR: PDF có dưới 50 ký tự chữ được coi là bản scan; h�
 | 5. Chuẩn bị lớp từ folder Drive | Tạo lớp cho một giáo viên từ Sheet trong Drive, nối file điểm thi. |
 | 6–10 và công cụ vận hành | Nhóm email dùng khoá AI chung, tài khoản nhận tiền nạp, mã giảm giá, điều chỉnh ví giáo viên, sao kê tháng, nhiều khoá Gemini, đo model chấm, các bảng khôi phục sự cố. |
 
-**Chưa có:** tạo, khoá/mở khoá, xoá tài khoản giáo viên; đổi quyền (thêm hoặc hạ admin). Máy chủ có trả trường `disabled` nhưng giao diện không hiện và chưa có API đổi. Giáo viên tự có tài khoản khi đăng nhập Google lần đầu; muốn thêm admin phải sửa `ADMIN_EMAILS` rồi phát hành lại.
+**Chưa có:** tạo, khoá/mở khoá, xoá tài khoản giáo viên; đổi quyền (thêm hoặc hạ admin). Máy chủ có trả trường `disabled` nhưng giao diện không hiện và chưa có API đổi. Giáo viên tự có tài khoản khi đăng nhập Google lần đầu; muốn thêm admin phải cập nhật `ADMIN_EMAILS`/`VITE_ADMIN_EMAILS` trong môi trường rồi phát hành lại. Email **không** còn hardcode trong mã.
 
 ### Đăng nhập Admin test (chỉ môi trường test)
 
@@ -54,11 +70,11 @@ Chung cho OCR: PDF có dưới 50 ký tự chữ được coi là bản scan; h�
 
 ## Run Locally
 
-**Prerequisites:**  Node.js
+**Prerequisites:** Node.js 22 (xem `.nvmrc` / `engines` trong `package.json`)
 
 
 1. Install dependencies:
    `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+2. Đặt `VITE_GEMINI_API_KEY` trong `.env.local` (và các biến admin nếu cần)
 3. Run the app:
    `npm run dev`

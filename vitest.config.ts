@@ -4,6 +4,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     globals: true,
+    setupFiles: ['./vitest.setup.ts'],
     // soangiaoan/ là bản sao cục bộ không track git (.gitignore) — loại khỏi test để
     // không chạy trùng toàn bộ suite và không bị lệch khi mirror đó không được cập nhật.
     // tests/rules cần Firestore emulator → chạy riêng bằng `npm run test:rules`,

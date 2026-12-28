@@ -1,3 +1,11 @@
+## 28/12 — bảo mật cấu hình, logo, trạng thái AI
+- [x] Bỏ email/mật khẩu đăng nhập hardcode khỏi `src/data/aiTools.ts`.
+- [x] Email admin chuyển sang `VITE_ADMIN_EMAILS` (client) và `ADMIN_EMAILS` (server); test dùng `vitest.setup.ts`.
+- [x] Logo SVG + favicon + manifest; landing/sidebar/footer dùng logo thật.
+- [x] `AiTaskStatus`: bước hiện tại, số giây, cảnh báo chậm, lỗi + thử lại cho Creator/Testing/phiếu/phân tích lớp/AI giải đề.
+- [x] Pin Node 22 và giảm cảnh báo cài đặt Vercel.
+- [ ] Cấu hình `VITE_ADMIN_EMAILS`, `ADMIN_EMAILS`, `PRIMARY_ADMIN_EMAIL` trên Vercel trước khi dùng trang Quản trị.
+
 # TODO - 28/12/2026: Trang Quản trị + cổng "Đăng nhập Admin test" (chưa commit)
 
 - [x] 1. Kiểm quyền: tab Quản trị theo `isAdmin` (email Google trong `ADMIN_EMAILS` hoặc phiên demo admin); máy chủ `requireAdmin`. Ghi khoảng trống: chưa có tạo/khoá/xoá/đổi quyền giáo viên.

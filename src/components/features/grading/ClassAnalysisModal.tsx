@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from 'motion/react';
-import { BarChart3, X, Loader2 } from 'lucide-react';
+import { BarChart3, X } from 'lucide-react';
+import { AiTaskStatus } from '../ai/AiTaskStatus';
 import ReactMarkdown from 'react-markdown';
 
 interface Props {
@@ -41,10 +42,7 @@ export const ClassAnalysisModal = ({ isOpen, isLoading, content, sessionTitle, o
 
             <div className="flex-1 overflow-y-auto p-8">
               {isLoading ? (
-                <div className="flex flex-col items-center justify-center h-48 gap-3 text-slate-400">
-                  <Loader2 className="w-8 h-8 animate-spin text-violet-500" />
-                  <p className="text-sm font-medium">AI đang phân tích kết quả cả lớp...</p>
-                </div>
+                <AiTaskStatus active title="AI đang phân tích kết quả cả lớp" phase="Đang đọc điểm, nhận xét và nhóm lỗi sai phổ biến..." />
               ) : (
                 <div className="prose prose-slate max-w-none">
                   <ReactMarkdown>{content}</ReactMarkdown>

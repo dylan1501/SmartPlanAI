@@ -30,7 +30,7 @@ import {
   type AiKeyMode,
   type AiKeyStatus,
 } from '../src/lib/admin/aiKeyPolicy.js';
-import { ADMIN_EMAILS } from '../src/lib/admin/adminConfig.js';
+import { adminEmails } from './_admin-emails.js';
 import { enabledRelayVendors } from './_ai-relay-core.js';
 import { resolveGatewayApiKey } from './_ai-gateway-core.js';
 import { moTaLoiDichVu } from '../src/lib/httpErrorText.js';
@@ -246,7 +246,7 @@ let adminUidsCache: Promise<Set<string>> | null = null;
 const adminUids = (): Promise<Set<string>> => {
   // Bọc trong `then` để lỗi ném đồng bộ (vd môi trường không có getUserByEmail) cũng thành "không có admin".
   adminUidsCache ??= Promise.resolve()
-    .then(() => Promise.all(ADMIN_EMAILS.map(email => getAuth().getUserByEmail(email).then(u => u.uid).catch(() => null))))
+    .then(() => Promise.all(adminEmails().map(email => getAuth().getUserByEmail(email).then(u => u.uid).catch(() => null))))
     .then(uids => new Set(uids.filter((uid): uid is string => Boolean(uid))))
     .catch(() => new Set<string>());
   return adminUidsCache;

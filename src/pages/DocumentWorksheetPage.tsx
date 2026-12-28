@@ -5,7 +5,8 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
-import { AlertCircle, ArrowLeft, Copy, Download, FileUp, Loader2, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, Copy, Download, FileUp, Loader2, Sparkles, X } from 'lucide-react';
+import { AiTaskStatus } from '../components/features/ai/AiTaskStatus';
 import { auth } from '../lib/firebase';
 import { callAI, isMissingApiKeyError } from '../lib/aiProviders';
 import { readCachedSettings } from '../lib/cachedSettings';
@@ -39,6 +40,8 @@ export const DocumentWorksheetPage = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [phase, setPhase] = useState('');
+  const [failedAction, setFailedAction] = useState<'read' | 'generate' | null>(null);
   const [needsKey, setNeedsKey] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [result, setResult] = useState<{ kind: DocumentWorksheetKind; content: string } | null>(null);
@@ -54,7 +57,7 @@ export const DocumentWorksheetPage = () => {
   const addFiles = async (list: FileList | null) => {
     const files = Array.from(list ?? []);
     if (files.length === 0 || busy) return;
-    setError(null); setNeedsKey(false); setNotice(null);
+    setError(null); setNeedsKey(false); setNotice(null); setFailedAction(null);
     if (docs.length + files.length > DOCUMENT_WORKSHEET_MAX_FILES) {
       setError(`Mỗi phiếu dùng tối đa ${DOCUMENT_WORKSHEET_MAX_FILES} tệp tài liệu.`);
       return;
@@ -70,6 +73,7 @@ export const DocumentWorksheetPage = () => {
       const failures: string[] = [];
       for (const [offset, file] of files.entries()) {
         try {
+          setPhase(`Đang đọc tệp ${offset + 1}/${files.length}: ${file.name}`);
           read.push(await extractReferenceDocument(file, docs.length + offset, settings));
         } catch (failure) {
           flagMissingKey(failure);
@@ -77,11 +81,13 @@ export const DocumentWorksheetPage = () => {
         }
       }
       setDocs(previous => [...previous, ...read]);
-      if (failures.length > 0) setError(failures.join('\n'));
+      if (failures.length > 0) { setError(failures.join('\n')); setFailedAction('read'); }
     } catch (failure) {
       setError(friendlyFailure(failure));
+      setFailedAction('read');
     } finally {
       setIsReading(false);
+      setPhase('');
     }
   };
 
@@ -95,18 +101,23 @@ export const DocumentWorksheetPage = () => {
     if (docs.length === 0 || busy) return;
     const sourceText = docs.map(doc => `### Tệp: ${doc.name}\n${doc.content}`).join('\n\n---\n\n');
     const { prompt, isTruncated } = buildDocumentWorksheetPrompt({ kind, sourceText, grade, subject });
-    setError(null); setNeedsKey(false);
+    setError(null); setNeedsKey(false); setFailedAction(null);
+    setPhase('Đang chuẩn bị tài liệu và yêu cầu...');
     setNotice(isTruncated ? 'Tài liệu dài: AI chỉ đọc phần đầu (khoảng 30.000 ký tự). Muốn phủ đủ, hãy tách tài liệu và tạo từng phiếu.' : null);
     setIsGenerating(true);
     try {
+      setPhase('Đang gửi tài liệu cho AI và chờ kết quả...');
       const content = (await callAI(prompt, readCachedSettings(user?.uid))).trim();
+      setPhase('Đang hoàn thiện phiếu...');
       if (!content) throw new Error('AI trả về kết quả rỗng. Thử lại sau ít phút.');
       setResult({ kind, content });
     } catch (failure) {
       flagMissingKey(failure);
       setError(friendlyFailure(failure));
+      setFailedAction('generate');
     } finally {
       setIsGenerating(false);
+      setPhase('');
     }
   };
 
@@ -243,11 +254,14 @@ export const DocumentWorksheetPage = () => {
             <p className="text-xs text-slate-500">Chọn ít nhất một tài liệu có chữ đọc được thì mới tạo được phiếu.</p>
           )}
 
-          {error && (
-            <div className="flex gap-2 rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-700">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <p className="min-w-0 whitespace-pre-line break-words">{error}</p>
-            </div>
+          {(isReading || isGenerating || error) && (
+            <AiTaskStatus
+              active={isReading || isGenerating}
+              title={isGenerating ? 'Đang soạn phiếu học tập' : isReading ? 'Đang đọc tài liệu' : 'Soạn phiếu học tập'}
+              phase={phase}
+              error={error}
+              onRetry={failedAction === 'generate' ? generate : undefined}
+            />
           )}
           {needsKey && (
             <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">

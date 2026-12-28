@@ -8,6 +8,7 @@ import { generateAnswerSheetHTML, generateAnswerKeyTemplateHTML, PHIEU_TO_MAU } 
 import { ExamDocsModal } from '../features/testing/ExamDocsModal';
 import { ExamContentBoard } from '../features/testing/ExamContentBoard';
 import { MathOcrUploader } from '../features/testing/MathOcrUploader';
+import { AiTaskStatus } from '../features/ai/AiTaskStatus';
 
 const openInNewTab = (html: string) => {
   const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -104,6 +105,7 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
   const [shuffledCount, setShuffledCount] = useState(4);
   const [questionStructure, setQuestionStructure] = useState({ mcq: 28, trueFalse4: 4, shortAnswer: 0, essay: 0 });
   const [processStatus, setProcessStatus] = useState<string>('');
+  const [processError, setProcessError] = useState<string | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory(userId));
   const [showHistory, setShowHistory] = useState(false);
   const [latexContent, setLatexContent] = useState('');
@@ -378,6 +380,7 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
     setTestResult(null);
     setSkeletonWarnings([]);
     setIsWarningDismissed(false);
+    setProcessError(null);
     setProcessStatus('Đang chuẩn bị và gửi AI...');
 
     try {
@@ -435,6 +438,7 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
 
       showToast('Xử lý hoàn tất!');
     } catch (err: any) {
+      setProcessError(err?.message || 'AI không trả về kết quả.');
       showToast(`Lỗi: ${err.message}`, 'error');
     } finally {
       setIsLoading(false);
@@ -714,19 +718,14 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
               {modeContent[activeMode].action}
             </button>
 
-            {processStatus && (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="flex items-center justify-center gap-2 text-[11px] font-bold text-primary bg-blue-50 py-2 rounded-xl border border-blue-100 italic"
-              >
-                <div className="flex gap-1">
-                  <span className="w-1 h-1 bg-primary rounded-full animate-bounce [animation-delay:-0.3s]"></span>
-                  <span className="w-1 h-1 bg-primary rounded-full animate-bounce [animation-delay:-0.15s]"></span>
-                  <span className="w-1 h-1 bg-primary rounded-full animate-bounce"></span>
-                </div>
-                {processStatus}
-              </motion.div>
+            {(isLoading || processError) && (
+              <AiTaskStatus
+                active={isLoading}
+                title="AI đang xử lý đề"
+                phase={processStatus || 'Đang gửi yêu cầu tới AI...'}
+                error={!isLoading ? processError : null}
+                onRetry={handleExamAction}
+              />
             )}
 
             {skeletonWarnings.length > 0 && !isWarningDismissed && (

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Brain, X, Loader2, Edit3, Eye, Check } from 'lucide-react';
+import { Brain, X, Edit3, Eye, Check } from 'lucide-react';
+import { AiTaskStatus } from '../ai/AiTaskStatus';
 import ReactMarkdown from 'react-markdown';
 
 interface Props {
@@ -53,10 +54,8 @@ export const AISolveExamModal = ({ isOpen, isLoading, content, onChange, onCance
 
             <div className="flex-1 overflow-hidden flex flex-col min-h-0">
               {isLoading ? (
-                <div className="flex flex-col items-center justify-center h-64 gap-3 text-slate-400">
-                  <Loader2 className="w-8 h-8 animate-spin text-violet-500" />
-                  <p className="text-sm font-medium">AI đang giải đề và tạo đáp án...</p>
-                  <p className="text-xs text-slate-300">Có thể mất 30–60 giây tùy độ dài đề</p>
+                <div className="p-6">
+                  <AiTaskStatus active title="AI đang giải đề và tạo đáp án" phase="Đang đọc từng câu, giải và đối chiếu đáp án. Có thể mất 30–60 giây tùy độ dài đề." />
                 </div>
               ) : (
                 <>

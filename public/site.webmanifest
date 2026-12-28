@@ -1,0 +1,9 @@
+{
+  "name": "SmartPlanAI — Trợ lý sư phạm",
+  "short_name": "SmartPlanAI",
+  "icons": [{ "src": "/logo-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }],
+  "theme_color": "#005ea1",
+  "background_color": "#f8f9ff",
+  "display": "standalone",
+  "start_url": "/"
+}

@@ -119,7 +119,7 @@ import { handleAiGateway } from './_ai-gateway-handler.js';
 import { handleGenerateImage } from './_ai-image-handler.js';
 import { getBearerToken } from './_ai-gateway-core.js';
 import { createAiUsageContext, runWithAiUsage, setAiKeyOwner, tagAiUsageRefs, withUsageTap } from './_ai-usage.js';
-import { isAdminEmail } from '../src/lib/admin/adminConfig.js';
+import { isAdminEmail } from './_admin-emails.js';
 import { costUsdOfCall } from '../src/lib/admin/aiPricing.js';
 import { AiKeyRequiredError, aiKeyRequiredPayload, ensureGeminiKey } from './_ai-keys.js';
 

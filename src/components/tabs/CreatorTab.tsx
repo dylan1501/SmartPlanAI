@@ -24,24 +24,9 @@ import { CreatorToolbar } from '../features/creator/CreatorToolbar';
 import { LessonControls } from '../features/creator/LessonControls';
 import { SlidePreviewBoard } from '../features/creator/SlidePreviewBoard';
 import { LessonContentBoard } from '../features/creator/LessonContentBoard';
+import { AiTaskStatus } from '../features/ai/AiTaskStatus';
 
-const SimulatedProgress = () => {
-  const [progress, setProgress] = useState(0);
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setProgress(p => {
-        if (p < 60) return p + Math.floor(Math.random() * 8) + 2;
-        if (p < 85) return p + Math.floor(Math.random() * 4) + 1;
-        if (p < 99) return p + 1;
-        return p;
-      });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  return <span className="text-blue-600 font-black ml-1">{progress}%</span>;
-};
 
 interface CreatorTabProps {
   data: AppData;
@@ -64,6 +49,7 @@ interface CreatorTabProps {
   bulkCommand: string;
   setBulkCommand: (val: string) => void;
   isLoading: boolean;
+  generationError: string | null;
   setIsLoading: (val: boolean) => void;
   bulkProgress: { current: number; total: number; currentTitle: string };
   handleCreateLesson: () => void;
@@ -200,6 +186,16 @@ export const CreatorTab = (props: CreatorTabProps) => {
 
       <main className="flex min-w-0 flex-1 flex-col overflow-x-hidden md:pl-4" style={{ position: 'relative' }}>
         <div className="absolute inset-0 z-0 bg-gradient-to-b from-slate-50/80 via-white to-white pointer-events-none" />
+        {props.generationError && !props.isLoading && (
+          <div className="relative z-20 p-4 sm:p-6">
+            <AiTaskStatus
+              active={false}
+              title="Soạn giáo án"
+              error={props.generationError}
+              onRetry={props.handleCreateLesson}
+            />
+          </div>
+        )}
 
        {!hasResult && (
          <div className="relative z-10 flex flex-1 items-start justify-center overflow-y-auto p-4 custom-scrollbar sm:p-6 md:items-center">
@@ -511,20 +507,13 @@ export const CreatorTab = (props: CreatorTabProps) => {
           </div>
         ) : (
           /* Single mode or parsing phase: full overlay */
-          <div className="absolute inset-0 bg-slate-900/20 backdrop-blur-sm z-50 flex items-center justify-center rounded-[40px]">
-            <div className="bg-white p-8 rounded-3xl shadow-2xl flex flex-col items-center gap-4">
-              <Loader2 className="w-10 h-10 text-blue-600 animate-spin" />
-              <div className="text-center max-w-xs">
-                {slideGenStatus ? (
-                  <h3 className="font-bold text-slate-800">{slideGenStatus}</h3>
-                ) : (
-                  <h3 className="font-bold text-slate-800">
-                    Hệ thống AI đang xử lý...
-                    <SimulatedProgress />
-                  </h3>
-                )}
-                <p className="text-sm text-slate-500 font-medium mt-1">Vui lòng không đóng trang này</p>
-              </div>
+          <div className="absolute inset-0 z-50 flex items-center justify-center rounded-[40px] bg-slate-900/20 backdrop-blur-sm">
+            <div className="w-full max-w-md p-4">
+              <AiTaskStatus
+                active
+                title="AI đang soạn giáo án"
+                phase={slideGenStatus || 'Đang phân tích yêu cầu, tài liệu và khung chương trình...'}
+              />
             </div>
           </div>
         )

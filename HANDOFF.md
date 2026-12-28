@@ -2,6 +2,14 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
+## Bảo mật cấu hình + logo + tiến độ AI — 28/12
+- Bỏ email admin hardcode khỏi `src/lib/admin/adminConfig.ts` và API. Giao diện đọc `VITE_ADMIN_EMAILS`/`VITE_PRIMARY_ADMIN_EMAIL`; máy chủ đọc `ADMIN_EMAILS`/`PRIMARY_ADMIN_EMAIL` trong `api/_admin-emails.ts`. Test dùng fixture trong `vitest.setup.ts`.
+- Xoá email/mật khẩu tài khoản công cụ hardcode khỏi `src/data/aiTools.ts`.
+- Thêm logo thật `public/logo-mark.svg`, `public/favicon.svg`, manifest; landing, sidebar và footer dùng logo thay chữ “D”/ảnh gãy.
+- Gắn trạng thái AI dùng chung `AiTaskStatus`: bước hiện tại, số giây, cảnh báo chậm, lỗi giữ nguyên + nút thử lại. Áp dụng Creator, Testing, phiếu từ tài liệu, phân tích lớp, AI giải đề.
+- Pin Node 22 (`.nvmrc`, `engines`) và `npm install --no-audit --no-fund` để Vercel không còn cảnh báo engine v26/audit/install-scripts.
+- **Cần đặt biến admin trên Vercel trước khi deploy**: thiếu `VITE_ADMIN_EMAILS` thì tab Quản trị ẩn; thiếu `ADMIN_EMAILS` thì API từ chối.
+
 ## Triển khai Vercel: sửa maxDuration vượt gói Hobby — 28/12
 - Nguyên nhân deploy đỏ: `vercel.json` khai `api/grade-homework.ts` 840 giây và `api/ai-relay.ts` 300 giây; gói Hobby chỉ nhận tối đa 60, Vercel từ chối trước bước build. Đổi sang 60 thì deployment `3rrMSMLYb3jtGYFejDfUyezcCiuK` lên **success**.
 - Ngân sách trong mã (`GRADING_BUDGET_MS`, `RELAY_MAX_DURATION_S`) vẫn giữ cho gói Pro; trên Hobby hàm bị cắt ở 60 giây. Cần nâng Pro nếu muốn chấm bài dài trở lại.
