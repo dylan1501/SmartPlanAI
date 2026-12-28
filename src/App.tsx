@@ -12,6 +12,7 @@ import { useLessonPlanActions } from './hooks/useLessonPlanActions';
 import { usePpctQueue } from './hooks/usePpctQueue';
 import { useSavedExams, estimateQuestionCount } from './hooks/useSavedExams';
 import { isAdminEmail } from './lib/admin/adminConfig';
+import { isTestAdminLoginEnabled } from './lib/admin/testAdminCredentials';
 
 // Components
 import { Sidebar } from './components/layout/Sidebar';
@@ -23,6 +24,7 @@ import { DashboardTab } from './components/tabs/DashboardTab';
 import { AiKeyGateModal } from './components/features/aiBilling/AiKeyGateModal';
 import { AiBlockedBanner } from './components/features/aiBilling/AiBlockedBanner';
 import { AiWalletChip } from './components/features/aiBilling/AiWalletChip';
+import { TestAdminLogin } from './components/features/admin/TestAdminLogin';
 import { installAiKeyFetchGate } from './lib/ai/aiKeyGate';
 import { useAiModeSnapshot } from './lib/ai/aiModeStore';
 
@@ -319,13 +321,9 @@ export default function App() {
                   <button onClick={() => handleDemoLogin()} className="inline-flex items-center justify-center whitespace-nowrap rounded-2xl border border-[#c0c7d3] bg-white px-6 py-4 text-sm font-black text-[#005ea1] transition hover:-translate-y-0.5 hover:border-[#005ea1]/40 hover:bg-[#eff4ff]">
                     Xem chế độ demo
                   </button>
-                  <button
-                    onClick={() => handleDemoLogin(true)}
-                    className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-dashed border-blue-200 bg-blue-50/60 px-5 py-3.5 text-sm font-black text-blue-700 transition hover:-translate-y-0.5 hover:bg-blue-100 sm:w-auto sm:px-6 sm:py-4"
-                  >
-                    Vào bản Admin test
-                  </button>
                 </div>
+                {/* Chỉ môi trường test (dev, hoặc build có VITE_ENABLE_TEST_ADMIN_LOGIN=true). Máy chủ vẫn từ chối API quản trị với phiên này. */}
+                {isTestAdminLoginEnabled(import.meta.env) && <TestAdminLogin onSuccess={() => handleDemoLogin(true)} />}
                 <div className="grid gap-3 sm:grid-cols-3">
                   {highlights.map(item => (
                     <div key={item.label} className="rounded-2xl border border-[#c0c7d3]/50 bg-white p-4 shadow-[0_4px_12px_rgba(0,94,161,0.06)]">

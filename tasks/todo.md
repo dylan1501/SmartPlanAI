@@ -1,3 +1,12 @@
+# TODO - 28/12/2026: Trang Quản trị + cổng "Đăng nhập Admin test" (chưa commit)
+
+- [x] 1. Kiểm quyền: tab Quản trị theo `isAdmin` (email Google trong `ADMIN_EMAILS` hoặc phiên demo admin); máy chủ `requireAdmin`. Ghi khoảng trống: chưa có tạo/khoá/xoá/đổi quyền giáo viên.
+- [x] 2. `src/lib/admin/testAdminCredentials.ts` (admin / 123456, `isTestAdminLoginEnabled`, `isValidTestAdminCredential`) + test 7/7.
+- [x] 3. `TestAdminLogin.tsx`; landing bỏ nút "Vào bản Admin test" không mật khẩu, thay bằng form chỉ hiện khi dev hoặc `VITE_ENABLE_TEST_ADMIN_LOGIN=true`.
+- [x] 4. `.env.example`, README (mục "Trang Quản trị"), HANDOFF.
+- [x] Kiểm: `tsc --noEmit` sạch; Chrome headless dev 390px/1365px + bản build thiếu cờ (form ẩn).
+- [ ] Chưa làm (cần API an toàn ở máy chủ): CRUD tài khoản giáo viên, đổi quyền.
+
 # TODO - 28/12/2026: Soạn từ tài liệu có sẵn (đã gộp `main` tại `86dcd3c5`, vá `c93316d7`)
 
 - [x] 1. Tài liệu tham khảo: TXT/MD, OCR ảnh/PDF scan (`extractReferenceDocument`), báo lỗi từng tệp, `accept` ô chọn tệp, `cleanImageBase64` giữ ảnh gốc khi lỗi.

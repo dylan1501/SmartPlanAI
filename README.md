@@ -19,6 +19,33 @@ View your app in AI Studio: https://ai.studio/apps/6c839a1d-7797-4bd5-81c8-52a82
 
 Chung cho OCR: PDF có dưới 50 ký tự chữ được coi là bản scan; hệ thống đọc 6 trang đầu. File `.doc` đời cũ (Word 97-2003) cần lưu lại thành `.docx`.
 
+## Trang Quản trị
+
+**Vào từ đâu:** menu trái → **Quản trị** (mục cuối; trên điện thoại bấm **Menu** ở thanh dưới). Mục này chỉ hiện khi:
+
+- đăng nhập Google bằng email nằm trong `ADMIN_EMAILS` (`src/lib/admin/adminConfig.ts`) và email đã xác minh, hoặc
+- đang ở phiên demo admin (xem *Đăng nhập Admin test* bên dưới).
+
+**Quyền thật nằm ở máy chủ:** mọi action `admin*` của `/api/classroom` đi qua `requireAdmin` (`api/_admin.ts`), chỉ nhận token Google đã xác minh email, không ẩn danh, email thuộc `ADMIN_EMAILS`. Phiên demo admin chỉ xem được khung trang; dữ liệu bị từ chối ("Cần đăng nhập tài khoản quản trị.").
+
+| Mục | Làm được |
+|---|---|
+| 1. Ai đã dùng web | Xem tài khoản giáo viên (tên, email, ngày tạo, đăng nhập/hoạt động gần nhất, số lớp) và số phiên học sinh ẩn danh. **Chỉ đọc.** |
+| 2. Lớp học theo giáo viên | Xem sĩ số, bài giao/nộp/AI đã chấm, Sheet đã nối; cảnh báo mã lớp trùng. **Chỉ đọc.** |
+| 3. Cài đặt tính tiền | Sửa tỷ giá USD, % phí dịch vụ ví, tổng chi trước ngày có bộ đếm. |
+| 4. Chi phí AI theo giáo viên | Tính tiền theo khoảng ngày, xuất bảng kê CSV. |
+| 5. Chuẩn bị lớp từ folder Drive | Tạo lớp cho một giáo viên từ Sheet trong Drive, nối file điểm thi. |
+| 6–10 và công cụ vận hành | Nhóm email dùng khoá AI chung, tài khoản nhận tiền nạp, mã giảm giá, điều chỉnh ví giáo viên, sao kê tháng, nhiều khoá Gemini, đo model chấm, các bảng khôi phục sự cố. |
+
+**Chưa có:** tạo, khoá/mở khoá, xoá tài khoản giáo viên; đổi quyền (thêm hoặc hạ admin). Máy chủ có trả trường `disabled` nhưng giao diện không hiện và chưa có API đổi. Giáo viên tự có tài khoản khi đăng nhập Google lần đầu; muốn thêm admin phải sửa `ADMIN_EMAILS` rồi phát hành lại.
+
+### Đăng nhập Admin test (chỉ môi trường test)
+
+- Tài khoản: **`admin` / `123456`**, form "Đăng nhập Admin test" ở trang chào (dưới nút "Xem chế độ demo").
+- Hiện khi chạy `npm run dev`, hoặc khi bản build được dựng với `VITE_ENABLE_TEST_ADMIN_LOGIN=true`. Bản build thiếu biến này không hiện form.
+- Đăng nhập đúng = vào phiên khách ẩn danh có cờ demo admin (`handleDemoLogin(true)`), thấy tab Quản trị nhưng không đọc/sửa được dữ liệu quản trị thật.
+- ⚠️ Không phải bảo mật: tên/mật khẩu nằm trong mã JS gửi xuống trình duyệt (`src/lib/admin/testAdminCredentials.ts`), không dùng ở máy chủ. **Tắt** bằng cách xoá biến hoặc để trống rồi build lại; không bật trên bản phát hành thật.
+
 ## Run Locally
 
 **Prerequisites:**  Node.js

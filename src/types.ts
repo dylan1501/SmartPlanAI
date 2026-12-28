@@ -322,8 +322,7 @@ export const DEFAULT_DATA: AppData = {
   settings: {
     theme: 'light',
     autoSave: true,
-    // Tạm dùng khoá test của hệ thống (thay bằng khoá dự án khi phát hành).
-    geminiApiKey: import.meta.env.VITE_GEMINI_API_KEY || '',
+    geminiApiKey: '',
     claudeApiKey: '',
     openaiApiKey: '',
     grokApiKey: '',

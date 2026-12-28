@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { stripLocalOnlyKeys } from '../lib/settingsSecrets';
 import { AppData, DEFAULT_DATA, LessonPlan, Subject, LessonTemplate, CurriculumDistribution, GradingSession, TeacherClass } from '../types';
+import { withDefaultGeminiKey } from '../lib/defaultGeminiKey';
 import { collection, query, where, getDocs, doc, getDoc, setDoc, deleteDoc, orderBy, limit, startAfter, QueryDocumentSnapshot, DocumentData } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { User } from 'firebase/auth';
@@ -40,7 +41,7 @@ const buildLocalCache = (data: AppData) => ({
 const readLocalCache = (uid?: string | null): AppData => {
   try {
     const saved = localStorage.getItem(localCacheKey(uid));
-    if (!saved) return DEFAULT_DATA;
+    if (!saved) return { ...DEFAULT_DATA, settings: withDefaultGeminiKey(DEFAULT_DATA.settings) };
     const parsed = JSON.parse(saved);
     return {
       ...DEFAULT_DATA,
@@ -50,12 +51,12 @@ const readLocalCache = (uid?: string | null): AppData => {
       templates: parsed.templates || DEFAULT_DATA.templates,
       distributions: parsed.distributions || [],
       classes: parsed.classes || [],
-      settings: withVilaoDefaultProvider(withCurrentDefaultModel({ ...DEFAULT_DATA.settings, ...(parsed.settings || {}) })),
+      settings: withDefaultGeminiKey(withVilaoDefaultProvider(withCurrentDefaultModel({ ...DEFAULT_DATA.settings, ...(parsed.settings || {}) }))),
       authorName: parsed.authorName || '',
     };
   } catch (error) {
     console.error('Lỗi parse dữ liệu local', error);
-    return DEFAULT_DATA;
+    return { ...DEFAULT_DATA, settings: withDefaultGeminiKey(DEFAULT_DATA.settings) };
   }
 };
 

@@ -2,6 +2,17 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
+## Trang Quản trị: kiểm quyền + cổng "Đăng nhập Admin test" admin / 123456 — 28/12 (Claude, đã commit trên `main`)
+- Đường vào và quyền: menu trái → **Quản trị**. Mục này hiện khi `isAdmin` (`App.tsx`), tức là email Google đã xác minh nằm trong `ADMIN_EMAILS` hoặc đang ở phiên demo admin (`isDemoAdmin`). Quyền thật kiểm ở `requireAdmin` (`api/_admin.ts`): token Google, `email_verified`, không ẩn danh, email trong `ADMIN_EMAILS`. Bảng mục và giới hạn ghi ở `README.md`, mục "Trang Quản trị".
+- Khoảng trống: chưa có tạo, khoá/mở khoá, xoá tài khoản giáo viên, chưa có đổi quyền. Danh sách người dùng chỉ đọc. Trường `disabled` có trong `adminOverview` nhưng UI không hiện, cũng chưa có API đổi. Thêm admin = sửa `ADMIN_EMAILS` rồi phát hành. Nếu làm CRUD sau này thì phải đi qua `requireAdmin` + Firebase Admin SDK ở máy chủ, không làm phía client.
+- Trước đây landing có nút "Vào bản Admin test" cho vào phiên demo admin không cần mật khẩu, kể cả trên production. Nút này đã bị bỏ. Thay bằng `TestAdminLogin` (`src/components/features/admin/`): form gọn, đóng/mở, báo lỗi khi sai; nhập đúng thì gọi `handleDemoLogin(true)` như cũ. Form chỉ render khi `isTestAdminLoginEnabled(import.meta.env)`, nghĩa là `DEV` hoặc `VITE_ENABLE_TEST_ADMIN_LOGIN === 'true'`. Hằng số và hàm thuần nằm ở `src/lib/admin/testAdminCredentials.ts`, có cảnh báo đầy đủ. Không đụng đăng nhập Google, demo thường, API hay Firebase Auth provider.
+- Lưu ý: mật khẩu test nằm trong bundle JS (import tĩnh) nhưng không mở được quyền gì, vì phiên vào là khách ẩn danh và máy chủ vẫn từ chối. Ở phiên demo, tab Quản trị chỉ hiện khung trang kèm lỗi "Cần đăng nhập tài khoản quản trị." Muốn xem dữ liệu thật thì phải đăng nhập Google bằng email admin.
+- Bật/tắt: `.env.example` đã có `VITE_ENABLE_TEST_ADMIN_LOGIN=`. Bật bằng giá trị `true` lúc build (chỉ dùng cho bản test). Xoá biến hoặc để trống rồi build lại là tắt.
+- Đã kiểm: `npx tsc --noEmit` sạch. Vitest `testAdminCredentials` 7/7, cùng `classSetup` và `aiKeyPolicy` (28/28). Chrome headless có chặn request googleapis để không tạo user thật:
+  - dev server 3000: form hiện ở 1365px và 390px, không tràn ngang, ô nhập/nút cao 44px, chữ 16px; sai mật khẩu báo lỗi và vẫn ở trang chào; đúng `admin/123456` thì vào app, menu có Quản trị, tab mở ra và báo không đọc được dữ liệu;
+  - bản `vite build` thiếu cờ (preview 4173): không có form, không có nút cũ, Google và demo thường vẫn còn.
+- Chưa kiểm: bản build có `VITE_ENABLE_TEST_ADMIN_LOGIN=true` trên một deployment thật. Nhánh logic này đã có unit test.
+
 ## Soạn từ tài liệu có sẵn: OCR tài liệu tham khảo, tạo phiếu từ tài liệu, `/lesson-gen` vào menu — 28/12 (Claude, nhánh `claude/tai-lieu-phieu-hoc-tap` từ `5415155`; **đã gộp `main` tại `86dcd3c5`, vá tiếp `c93316d7` ngày 28/12**)
 - Bốn luồng và đường vào ghi ở `README.md`, mục "Tính năng: soạn từ tài liệu có sẵn".
 - Tài liệu tham khảo của Soạn giáo án: thêm TXT/MD (`processUploadedFile`, bỏ BOM). Nội dung tài liệu được ghép vào prompt dạng chữ, nên ảnh/PDF scan nay được OCR qua `extractReferenceDocument` (`fileUtils.ts`, dùng lại `MATH_OCR_SYSTEM_PROMPT` + `callAIWithVision`). Trước đây ảnh lọt vào prompt dạng base64, PDF scan vào dạng tệp rỗng. Lỗi từng tệp được báo theo tên tệp, tệp khác vẫn vào. Ô chọn tệp dùng chung của App có `accept` theo đúng các định dạng `processUploadedFile` đọc được.
