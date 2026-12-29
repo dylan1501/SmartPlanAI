@@ -4,7 +4,9 @@ import { callAI, getActiveApiKey } from '../lib/aiProviders';
 export const generateInclassWorksheetMarkdown = async (
   currentPlan: Partial<LessonPlan>,
   data: AppData,
-  showToast: (msg: string, type?: any) => void
+  showToast: (msg: string, type?: any) => void,
+  /** true: ném lỗi cho màn hình tự hiện trạng thái; false: báo toast và trả null như cũ. */
+  throwOnError = false,
 ): Promise<string | null> => {
   if (!currentPlan.content) {
     showToast('Giáo án không có nội dung để tạo phiếu.', 'warning');
@@ -12,6 +14,7 @@ export const generateInclassWorksheetMarkdown = async (
   }
   
   if (!getActiveApiKey(data.settings)) {
+    if (throwOnError) throw new Error('Chưa có API key. Vào Cài đặt để chọn nhà cung cấp và dán key.');
     showToast('Vui lòng cấu hình API Key để sử dụng tính năng này!', 'warning');
     return null;
   }
@@ -63,6 +66,7 @@ ${currentPlan.content}
     return cleanedResult || result;
   } catch (error: any) {
     console.error('Lỗi tạo Phiếu tại lớp:', error);
+    if (throwOnError) throw error;
     showToast(`Lỗi khi tạo Phiếu: ${error.message}`, 'error');
     return null;
   }
@@ -71,7 +75,9 @@ ${currentPlan.content}
 export const generateHomeworkWorksheetMarkdown = async (
   currentPlan: Partial<LessonPlan>,
   data: AppData,
-  showToast: (msg: string, type?: any) => void
+  showToast: (msg: string, type?: any) => void,
+  /** true: ném lỗi cho màn hình tự hiện trạng thái; false: báo toast và trả null như cũ. */
+  throwOnError = false,
 ): Promise<string | null> => {
   if (!currentPlan.content) {
     showToast('Giáo án không có nội dung để tạo phiếu.', 'warning');
@@ -79,6 +85,7 @@ export const generateHomeworkWorksheetMarkdown = async (
   }
   
   if (!getActiveApiKey(data.settings)) {
+    if (throwOnError) throw new Error('Chưa có API key. Vào Cài đặt để chọn nhà cung cấp và dán key.');
     showToast('Vui lòng cấu hình API Key để sử dụng tính năng này!', 'warning');
     return null;
   }
@@ -130,6 +137,7 @@ ${currentPlan.content}
     return cleanedResult || result;
   } catch (error: any) {
     console.error('Lỗi tạo Bài tập về nhà:', error);
+    if (throwOnError) throw error;
     showToast(`Lỗi khi tạo Phiếu: ${error.message}`, 'error');
     return null;
   }

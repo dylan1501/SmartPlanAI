@@ -370,6 +370,14 @@ Danh sách bài nộp hiện `9.129999999999999/10`: `coerceHomeworkGrade` (và 
 - Đối chiếu Firestore sau smoke: lượt Astra mới nhất của assignment có điểm AI `9,75/10`, điểm GV `10/10`.
 - Cloud Run stdout: `[ai-chain] vilao/jpt/gpt-6.2-astra phục vụ` (revision `giaoandewey-00034-tw2`). Không đổi bot Zalo, scheduler hoặc Vilao subscriptions.
 
+## 29/12/2026 — Trạng thái tác vụ AI có bước, thời gian và lỗi (Claude sonnet-5-5 + kiểm lại)
+- `ViewPlanModal`: ba nút AI (Phiếu học tập / Bài tập về nhà / Slide PPTX) dùng `AiTaskStatus` — hiện bước hiện tại, đồng hồ đã chờ, cảnh báo chậm và hộp lỗi có **Thử lại**. Một `runAiAction` chung bọc `try/catch/finally` nên spinner luôn tắt; chỉ nút đang chạy mới quay. Retry đi qua `withGuardrail` như lần đầu.
+- `worksheetUtils`: thêm tham số `throwOnError` (mặc định `false`, giữ nguyên hành vi toast cho `CreatorTab`/`LibraryTab`). Preview truyền `true` để lỗi thiếu khoá/rỗng/lỗi AI hiện thành hộp đỏ thay vì biến mất im lặng.
+- `LessonUpgradeTab`: hai màn chờ (phân tích giáo án, tạo sản phẩm) đổi từ spinner trơn sang `AiTaskStatus` kèm bước hiện tại.
+- Sửa model fallback không tồn tại: `claude-opus-4-7` → `claude-sonnet-5-5` ở `aiProviders.ts`, `SettingsModal.tsx` (mặc định + placeholder), `types.ts`.
+- Kiểm thử: `npx tsc --noEmit` sạch; `ViewPlanModal.test.tsx` pass; `npm run build` pass; smoke localhost thấy hộp lỗi “Soạn phiếu học tập chưa hoàn tất” + nút Thử lại khi chưa có API key.
+- Chưa làm: màn “đang phân tích” của Nâng cấp giáo án chưa có nút huỷ (hook không hỗ trợ cancel); lỗi trong `generateSlideData` vẫn tự toast rồi trả `null` nên đôi lúc không có hộp đỏ (chỉ hiện khi helper ném lỗi).
+
 ## 29/12/2026 — Rà soát bảo mật (Claude + kiểm lại)
 - `api/_require-user.ts` (mới): xác minh Firebase ID token qua header `Authorization: Bearer`, trả 401 tiếng Việt; test `api/__tests__/require-user.test.ts`.
 - `api/export-lesson.ts`: bắt buộc đăng nhập (trước đây mở, ai biết URL cũng chạy Chromium/Kroki); lọc SVG + HTML do AI sinh (`sanitizeInlineSvg`, `sanitizeRenderableHtml`); escape image prompt; `page.setJavaScriptEnabled(false)` trước khi in PDF; lỗi 500 trả câu chung.

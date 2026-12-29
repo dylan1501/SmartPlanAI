@@ -50,6 +50,8 @@ export const ViewPlanModal = ({ plan, data, showToast, onClose, onEdit }: ViewPl
       const fakePlan = { ...plan, title: (plan.title || 'GiaoAn') + ' - Phieu hoc tap tai lop', content };
       const { exportToWordA4 } = await import('../../utils/wordExportA4');
       await exportToWordA4(fakePlan as any, showToast, 'portrait');
+    } else {
+      throw new Error('AI không trả về nội dung phiếu. Thử lại, hoặc kiểm tra khoá AI trong Cài đặt.');
     }
     setIsGeneratingSlide(false);
   };
