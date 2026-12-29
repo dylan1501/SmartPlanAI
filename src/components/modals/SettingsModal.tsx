@@ -202,7 +202,7 @@ export const SettingsModal = ({
       settings: {
         ...prev.settings,
         selectedProvider: provider,
-        selectedModel: provider === 'openai-compatible' ? prev.settings.openaiCompatibleModelId || 'claude-opus-4-7' : (currentModelValid ? prev.settings.selectedModel : models[0]?.id),
+        selectedModel: provider === 'openai-compatible' ? prev.settings.openaiCompatibleModelId || 'claude-sonnet-5-5' : (currentModelValid ? prev.settings.selectedModel : models[0]?.id),
       }
     }));
   };
@@ -577,7 +577,7 @@ export const SettingsModal = ({
                                   selectedModel: e.target.value // Update selectedModel as well so usage tracking knows
                                 }
                               }))}
-                              placeholder="claude-opus-4-7"
+                              placeholder="claude-sonnet-5-5"
                               className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none transition focus:border-[var(--dewey-blue)] focus:bg-white focus:ring-2 focus:ring-blue-100"
                             />
                           </div>

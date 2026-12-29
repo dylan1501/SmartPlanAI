@@ -331,7 +331,7 @@ export const DEFAULT_DATA: AppData = {
     vilaoApiKey: '',
     openaiCompatibleApiKey: '',
     openaiCompatibleBaseUrl: 'https://digishop-api.io.vn/v1',
-    openaiCompatibleModelId: 'claude-opus-4-7',
+    openaiCompatibleModelId: 'claude-sonnet-5-5',
     selectedProvider: 'gemini',
     selectedModel: 'gemini-3.8-flash',
     models: ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-pro-preview', 'gemini-4-argon'],

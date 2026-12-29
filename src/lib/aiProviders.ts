@@ -215,7 +215,7 @@ const getActiveModelId = (provider: ApiProvider, settings: Settings, override?: 
   if (provider === 'deepseek') return settings.selectedModel || DEEPSEEK_MODELS[0].id;
   if (provider === 'nvidia') return settings.selectedModel || NVIDIA_MODELS[0].id;
   if (provider === 'vilao') return settings.selectedModel || VILAO_MODELS[0].id;
-  if (provider === 'openai-compatible') return settings.openaiCompatibleModelId || 'claude-opus-4-7';
+  if (provider === 'openai-compatible') return settings.openaiCompatibleModelId || 'claude-sonnet-5-5';
   const idx = GEMINI_RUNTIME_MODELS.indexOf(settings.selectedModel);
   return idx >= 0 ? GEMINI_RUNTIME_MODELS[idx] : DEFAULT_GEMINI_RUNTIME_MODEL;
 };

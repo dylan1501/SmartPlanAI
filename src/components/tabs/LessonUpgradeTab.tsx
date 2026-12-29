@@ -12,6 +12,7 @@ import { UPGRADE_MENU, UPGRADE_GROUPS } from '../../lib/lessonUpgrade/menu';
 import { countFixableFailures, getFixMenuIds } from '../../lib/lessonUpgrade/fixSuggestions';
 import { cn } from '../../lib/utils';
 import { exportToWordA4 } from '../../utils/wordExportA4';
+import { AiTaskStatus } from '../features/ai/AiTaskStatus';
 
 interface LessonUpgradeTabProps {
   data: AppData;
@@ -287,10 +288,14 @@ export const LessonUpgradeTab = ({ data, isLoading, setIsLoading, showToast }: L
   const renderGenerating = () => {
     const menuItem = UPGRADE_MENU.find(m => m.id === activeMenuId);
     return (
-      <div className="flex-1 flex flex-col items-center justify-center bg-white rounded-3xl border border-slate-200 shadow-sm p-12 text-center animate-in fade-in zoom-in-95 duration-500">
-        <Loader2 className="w-12 h-12 text-blue-600 animate-spin mb-6" />
-        <h3 className="text-xl font-bold text-slate-800 mb-2">Đang tạo "{menuItem?.label}"...</h3>
-        <p className="text-slate-500 max-w-md">AI đang đọc kỹ giáo án của bạn và thiết kế nội dung phù hợp. Quá trình này có thể mất vài chục giây tùy độ dài văn bản.</p>
+      <div className="flex-1 flex flex-col items-center justify-center bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-12 animate-in fade-in zoom-in-95 duration-500">
+        <AiTaskStatus
+          active
+          title={`Tạo "${menuItem?.label}"`}
+          phase="AI đang đọc giáo án và thiết kế nội dung…"
+          className="w-full max-w-xl"
+        />
+        <p className="mt-4 text-center text-sm text-slate-500 max-w-md">Quá trình này có thể mất vài chục giây tùy độ dài văn bản.</p>
       </div>
     );
   };
@@ -418,10 +423,14 @@ export const LessonUpgradeTab = ({ data, isLoading, setIsLoading, showToast }: L
       )}
 
       {state === 'analyzing' && (
-        <div className="flex-1 flex flex-col items-center justify-center bg-white rounded-3xl border border-slate-200 shadow-sm p-12 text-center animate-in fade-in zoom-in-95 duration-500">
-          <Loader2 className="w-12 h-12 text-blue-600 animate-spin mb-6" />
-          <h3 className="text-xl font-bold text-slate-800 mb-2">Đang phân tích giáo án...</h3>
-          <p className="text-slate-500 max-w-md">AI đang trích xuất mục tiêu, cấu trúc hoạt động và tìm ra các điểm cần nâng cấp. Vui lòng chờ trong giây lát.</p>
+        <div className="flex-1 flex flex-col items-center justify-center bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-12 animate-in fade-in zoom-in-95 duration-500">
+          <AiTaskStatus
+            active
+            title="Phân tích giáo án"
+            phase="Đang trích xuất mục tiêu và cấu trúc hoạt động…"
+            className="w-full max-w-xl"
+          />
+          <p className="mt-4 text-center text-sm text-slate-500 max-w-md">AI sẽ tìm ra các điểm cần nâng cấp ngay sau khi phân tích xong.</p>
         </div>
       )}
 

@@ -12,6 +12,15 @@ import * as scormUtils from '../../utils/scormUtils';
 import { Presentation, Loader2, FilePenLine, Package } from 'lucide-react';
 import { useState } from 'react';
 import { withGuardrail } from '../../utils/guardrailUtils';
+import { AiTaskStatus } from '../features/ai/AiTaskStatus';
+
+type AiAction = 'inclass' | 'homework' | 'pptx';
+
+const AI_ACTION_TITLES: Record<AiAction, string> = {
+  inclass: 'Tạo phiếu học tập',
+  homework: 'Tạo bài tập về nhà',
+  pptx: 'Tạo slide PPTX',
+};
 
 interface ViewPlanModalProps {
   plan: LessonPlan | null;
@@ -23,49 +32,62 @@ interface ViewPlanModalProps {
 
 export const ViewPlanModal = ({ plan, data, showToast, onClose, onEdit }: ViewPlanModalProps) => {
   const [isGeneratingSlide, setIsGeneratingSlide] = useState(false);
+  const [aiAction, setAiAction] = useState<AiAction | null>(null);
+  const [phase, setPhase] = useState('');
+  const [aiError, setAiError] = useState('');
 
   const handleGeneratePPTX = async () => {
     if (!plan) return;
+    setPhase('AI đang dựng slide…');
     const slides = await exportUtils.generateSlideData(plan, data, setIsGeneratingSlide, showToast);
     if (slides) {
       setIsGeneratingSlide(true);
+      setPhase('Đang render công thức và đóng gói PPTX…');
       showToast('Đang tạo file PPTX (đang render công thức Toán)...', 'info');
-      try {
-        await exportUtils.downloadPPTX(slides, plan.title || 'baigiang');
-        showToast('Đã lưu file trình chiếu!', 'success');
-      } catch (e) {
-        console.error(e);
-        showToast('Lỗi khi tạo file PPTX, vui lòng thử lại.', 'error');
-      } finally {
-        setIsGeneratingSlide(false);
-      }
+      await exportUtils.downloadPPTX(slides, plan.title || 'baigiang');
+      showToast('Đã lưu file trình chiếu!', 'success');
     }
   };
 
-  const handleGenerateInclassWorksheet = async () => {
+  const handleGenerateWorksheet = async (kind: 'inclass' | 'homework') => {
     if (!plan) return;
-    setIsGeneratingSlide(true);
-    const content = await worksheetUtils.generateInclassWorksheetMarkdown(plan, data, showToast);
+    setPhase('AI đang soạn phiếu…');
+    const content = kind === 'inclass'
+      ? await worksheetUtils.generateInclassWorksheetMarkdown(plan, data, showToast, true)
+      : await worksheetUtils.generateHomeworkWorksheetMarkdown(plan, data, showToast, true);
     if (content) {
-      const fakePlan = { ...plan, title: (plan.title || 'GiaoAn') + ' - Phieu hoc tap tai lop', content };
+      setPhase('Đang xuất Word A4…');
+      const suffix = kind === 'inclass' ? ' - Phieu hoc tap tai lop' : ' - Bai tap ve nha';
+      const fakePlan = { ...plan, title: (plan.title || 'GiaoAn') + suffix, content };
       const { exportToWordA4 } = await import('../../utils/wordExportA4');
       await exportToWordA4(fakePlan as any, showToast, 'portrait');
     } else {
       throw new Error('AI không trả về nội dung phiếu. Thử lại, hoặc kiểm tra khoá AI trong Cài đặt.');
     }
-    setIsGeneratingSlide(false);
   };
 
-  const handleGenerateHomeworkWorksheet = async () => {
+  const runAiAction = async (action: AiAction) => {
     if (!plan) return;
+    setAiAction(action);
+    setAiError('');
+    setPhase('Đang chuẩn bị nội dung…');
     setIsGeneratingSlide(true);
-    const content = await worksheetUtils.generateHomeworkWorksheetMarkdown(plan, data, showToast);
-    if (content) {
-      const fakePlan = { ...plan, title: (plan.title || 'GiaoAn') + ' - Bai tap ve nha', content };
-      const { exportToWordA4 } = await import('../../utils/wordExportA4');
-      await exportToWordA4(fakePlan as any, showToast, 'portrait');
+    try {
+      if (action === 'pptx') await handleGeneratePPTX();
+      else await handleGenerateWorksheet(action);
+      setAiAction(null);
+    } catch (e) {
+      console.error(e);
+      setAiError(e instanceof Error && e.message ? e.message : 'Đã xảy ra lỗi không xác định, vui lòng thử lại.');
+    } finally {
+      setIsGeneratingSlide(false);
+      setPhase('');
     }
-    setIsGeneratingSlide(false);
+  };
+
+  const triggerAiAction = (action: AiAction) => {
+    if (!plan) return;
+    return withGuardrail(plan.content, data.templates?.find(t => t.id === plan.templateId)?.files?.find(f => !!f.skeleton)?.skeleton, 'export_word', () => runAiAction(action));
   };
 
   const handleExportSCORM = async () => {
@@ -114,29 +136,29 @@ export const ViewPlanModal = ({ plan, data, showToast, onClose, onEdit }: ViewPl
                 <span className="hidden shrink-0 items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400 sm:inline-flex"><Wand2 className="h-3.5 w-3.5" /> Tạo tài liệu</span>
                 <button
                   type="button"
-                  onClick={() => withGuardrail(plan.content, data.templates?.find(t => t.id === plan.templateId)?.files?.find(f => !!f.skeleton)?.skeleton, 'export_word', handleGenerateInclassWorksheet)}
+                  onClick={() => triggerAiAction('inclass')}
                   disabled={isGeneratingSlide}
                   className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-bold text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-50"
                   title="Dùng AI sinh Phiếu học tập tại lớp"
                 >
-                  {isGeneratingSlide ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ClipboardList className="h-3.5 w-3.5" />} Phiếu học tập
+                  {isGeneratingSlide && aiAction === 'inclass' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ClipboardList className="h-3.5 w-3.5" />} Phiếu học tập
                 </button>
                 <button
                   type="button"
-                  onClick={() => withGuardrail(plan.content, data.templates?.find(t => t.id === plan.templateId)?.files?.find(f => !!f.skeleton)?.skeleton, 'export_word', handleGenerateHomeworkWorksheet)}
+                  onClick={() => triggerAiAction('homework')}
                   disabled={isGeneratingSlide}
                   className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-orange-200 bg-white px-3 py-2 text-xs font-bold text-orange-700 transition hover:bg-orange-50 disabled:opacity-50"
                   title="Dùng AI sinh Phiếu bài tập về nhà"
                 >
-                  {isGeneratingSlide ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Home className="h-3.5 w-3.5" />} Bài tập về nhà
+                  {isGeneratingSlide && aiAction === 'homework' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Home className="h-3.5 w-3.5" />} Bài tập về nhà
                 </button>
                 <button
                   type="button"
-                  onClick={() => withGuardrail(plan.content, data.templates?.find(t => t.id === plan.templateId)?.files?.find(f => !!f.skeleton)?.skeleton, 'export_word', handleGeneratePPTX)}
+                  onClick={() => triggerAiAction('pptx')}
                   disabled={isGeneratingSlide}
                   className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs font-bold text-violet-700 transition hover:bg-violet-50 disabled:opacity-50"
                 >
-                  {isGeneratingSlide ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Presentation className="h-3.5 w-3.5" />} Slide PPTX
+                  {isGeneratingSlide && aiAction === 'pptx' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Presentation className="h-3.5 w-3.5" />} Slide PPTX
                 </button>
 
                 <span className="mx-1 hidden h-5 w-px shrink-0 bg-slate-200 sm:block" />
@@ -164,6 +186,18 @@ export const ViewPlanModal = ({ plan, data, showToast, onClose, onEdit }: ViewPl
                   <Edit3 className="h-3.5 w-3.5" /> Chỉnh sửa
                 </button>
               </div>
+              {aiAction && (
+                <div className="border-t border-slate-100 px-4 py-2.5 sm:px-6">
+                  <AiTaskStatus
+                    compact
+                    active={isGeneratingSlide}
+                    title={AI_ACTION_TITLES[aiAction]}
+                    phase={phase}
+                    error={aiError}
+                    onRetry={() => triggerAiAction(aiAction)}
+                  />
+                </div>
+              )}
             </header>
             <div className="min-h-0 flex-1 overflow-y-auto bg-slate-100 p-3 sm:p-6">
               <div data-testid="lesson-plan-preview" className="markdown-body prose prose-slate mx-auto min-w-0 max-w-4xl overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-10">
