@@ -369,3 +369,16 @@ Danh sách bài nộp hiện `9.129999999999999/10`: `coerceHomeworkGrade` (và 
 - Smoke Admin → “Đo model chấm” với assignment `asg_905ef5ed-a4b8-4275-a6c9-b4017fa44abb`: Astra hiện 27 bài, lệch TB `0,29`/10, lệch lớn nhất `1,05`, `0,88` câu hỏi lại/bài, `15₫`/bài, `139,6` giây/bài. Không ghi vào submissions.
 - Đối chiếu Firestore sau smoke: lượt Astra mới nhất của assignment có điểm AI `9,75/10`, điểm GV `10/10`.
 - Cloud Run stdout: `[ai-chain] vilao/jpt/gpt-6.2-astra phục vụ` (revision `giaoandewey-00034-tw2`). Không đổi bot Zalo, scheduler hoặc Vilao subscriptions.
+
+## 29/12/2026 — Rà soát bảo mật (Claude + kiểm lại)
+- `api/_require-user.ts` (mới): xác minh Firebase ID token qua header `Authorization: Bearer`, trả 401 tiếng Việt; test `api/__tests__/require-user.test.ts`.
+- `api/export-lesson.ts`: bắt buộc đăng nhập (trước đây mở, ai biết URL cũng chạy Chromium/Kroki); lọc SVG + HTML do AI sinh (`sanitizeInlineSvg`, `sanitizeRenderableHtml`); escape image prompt; `page.setJavaScriptEnabled(false)` trước khi in PDF; lỗi 500 trả câu chung.
+- `api/render-word.ts`: bắt buộc đăng nhập. Caller `activityExportClient.ts`, `pushLessonToDrive.ts` gửi kèm Bearer token.
+- `src/lib/security/sanitizeHtml.ts` (mới): lọc HTML/SVG trên cây hast (parse5), lặp tới khi ổn định, chặn script/iframe/object/embed/meta/base/form, `on*`, `javascript:`/`data:text/html`, `<use href=#…>` ngoài tài liệu; có plugin rehype. Test 22 ca.
+- Nối sanitizer vào mọi chỗ render HTML/SVG: `ExamRenderer`, `ExamContentBoard`, `MathOcrUploader`, `FloatingChatWidget` (rehype sau `rehype-raw`), `DiagramRenderer`, `AdaptiveLessonBuilderPage` (TikZ), `StudentPublishedReports`, `ParentPortalPage`.
+- `api/exam.ts`: đọc theo `examId` luôn cần bài đã nộp của đúng đề; bỏ `exportBundle`/`teacherId`/`teacherName` khỏi phản hồi công khai; tra theo mã lớp không trả câu hỏi; không trả điểm/đáp án ngay khi nộp.
+- `api/classroom.ts`: xoá file chỉ trong `assignments/{teacherId|uid}/`; `revokeStudentAccess` chỉ gỡ link đúng lớp (mã học sinh trùng giữa lớp).
+- `api/adaptive-progress.ts`, `api/generate-simulation.ts`, `api/grade-homework.ts`, `api/health/firebase-admin.ts`: lỗi 500 trả câu chung, chi tiết chỉ ghi log máy chủ.
+- `src/lib/aiProviders.ts`: log lỗi AI qua `summarizeAiError` (che `sk-…`, `AIza…`, Bearer, cắt 300 ký tự) thay vì in cả object.
+- Kiểm thử: `tsc --noEmit` (app + api) sạch; `npm run build` pass; test liên quan (sanitizer, auth guard, admin, classroom delete, exam public result, regrade) pass; full suite 5605/5606, 1 ca SSE của `ai-gateway-handler` flake khi chạy song song, chạy riêng pass.
+- Lưu ý: chưa có test tích hợp cho `export-lesson` (cần Chromium). `api/adaptive-progress` vẫn nhận `teacherId` từ body như hợp đồng cũ của cổng học sinh; chưa siết vì chưa có phiên học sinh ký.

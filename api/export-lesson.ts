@@ -7,6 +7,7 @@ import chromium from '@sparticuz/chromium';
 import katex from 'katex';
 import { marked } from 'marked';
 import puppeteer from 'puppeteer-core';
+import { requireVerifiedUser } from './_require-user.js';
 import { renderWordBuffer, safeFilename, preprocessExamMarkdownForWord } from './render-word-core.js';
 import type { WordOrientation } from './render-word-core.js';
 
@@ -146,11 +147,20 @@ function encodeKroki(source: string): string {
     .replace(/\//g, '_');
 }
 
+const sanitizeInlineSvg = (svg: string): string => svg
+  .replace(/<script\b[\s\S]*?<\/script>/gi, '')
+  .replace(/<(iframe|object|embed|foreignObject)\b[\s\S]*?<\/\1>/gi, '')
+  .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+  .replace(/(?:href|xlink:href|src)\s*=\s*(["'])\s*javascript:[\s\S]*?\1/gi, '');
+
 async function processVisualAids(content: string): Promise<string> {
   let result = content;
   
-  // 1. Process SVG (handles both ```xml <svg>``` blocks and inline `xml <svg>`)
-  result = result.replace(/(?:```(?:xml|html|svg)\s*)?(?:xml|html)?\s*(<svg[\s\S]*?<\/svg>)(?:\s*```)?/gi, '<div style="text-align: center; margin: 10px 0;">$1</div>');
+  // 1. Process SVG (handles both ```xml <svg>``` blocks and inline `xml <svg>`).
+  // Nội dung bài do AI sinh, nên bỏ mọi thứ chạy được trước khi nhúng vào HTML render PDF.
+  result = result.replace(/(?:```(?:xml|html|svg)\s*)?(?:xml|html)?\s*(<svg[\s\S]*?<\/svg>)(?:\s*```)?/gi, (_m, svg: string) => (
+    `<div style="text-align: center; margin: 10px 0;">${sanitizeInlineSvg(svg)}</div>`
+  ));
 
   // 2. Process TikZ sequentially so Kroki cannot hang Puppeteer page loading.
   const tikzPattern = /(?:```(?:latex|tikz|tex)\s*)?(?:latex|tikz|tex)?\s*(\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\})(?:\s*```)?/gi;
@@ -185,18 +195,29 @@ async function processVisualAids(content: string): Promise<string> {
 
   // 3. Process Prompt (handles both ```text prompt ... ``` and inline `prompt ...`)
   result = result.replace(/(?:```\w*\s*)?prompt\s+(.*?)(?=\n|<br\s*\/?>|$)(?:\s*```)?/gi, (match, p) => {
-    return `<div style="margin: 10px 0; padding: 10px; background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 8px;"><p style="font-size: 12pt; font-weight: bold; color: #312e81; margin: 0 0 4px 0;">Gợi ý tạo ảnh minh họa (Image Prompt)</p><p style="font-size: 11pt; color: #4338ca; margin: 0; font-style: italic;">${p}</p></div>`;
+    return `<div style="margin: 10px 0; padding: 10px; background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 8px;"><p style="font-size: 12pt; font-weight: bold; color: #312e81; margin: 0 0 4px 0;">Gợi ý tạo ảnh minh họa (Image Prompt)</p><p style="font-size: 11pt; color: #4338ca; margin: 0; font-style: italic;">${escapeHtml(String(p))}</p></div>`;
   });
 
   return result;
 }
+
+/**
+ * marked cho phép HTML thô trong markdown. Nội dung là do AI/người dùng sinh, nên trước khi đưa vào
+ * Chromium in PDF phải bỏ thẻ chạy được và mọi URL ngoài http(s)/data (chặn file:, vbscript:...).
+ */
+const sanitizeRenderableHtml = (html: string): string => html
+  .replace(/<script\b[\s\S]*?<\/script>/gi, '')
+  .replace(/<(iframe|object|embed)\b[\s\S]*?<\/\1>/gi, '')
+  .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+  .replace(/(src|href)\s*=\s*(["'])\s*(?!https?:|data:|mailto:|#)[^"']*\2/gi, '$1="#"')
+  .replace(/javascript\s*:/gi, '');
 
 const buildHtml = async (title: string, content: string): Promise<string> => {
   const preprocessedForWordAndPdf = preprocessExamMarkdownForWord(content);
   const preprocessedContent = await processVisualAids(preprocessedForWordAndPdf);
   const stash = stashMathAsPlaceholders(preprocessedContent);
   const markedHtml = await marked.parse(stash.withPlaceholders, { async: true, gfm: true, breaks: true });
-  let htmlContent = markedHtml.replace(/@@KMATH(\d+)@@/g, (_, i) => stash.rendered[Number(i)] ?? '');
+  let htmlContent = sanitizeRenderableHtml(markedHtml.replace(/@@KMATH(\d+)@@/g, (_, i) => stash.rendered[Number(i)] ?? ''));
   htmlContent = htmlContent.replace(/<!-- OPTION_GRID -->[\s\S]*?<table>/g, '<table class="option-grid">');
   return `<!doctype html>
 <html lang="vi">
@@ -314,6 +335,8 @@ const renderPdfBuffer = async (title: string, content: string, orientation: Word
     const page = await browser.newPage();
     page.setDefaultNavigationTimeout(60_000);
     page.setDefaultTimeout(60_000);
+    // setJavaScriptEnabled(false) chặn script lọt qua markdown/SVG do AI sinh.
+    await page.setJavaScriptEnabled(false);
     await page.setContent(await buildHtml(title, content), { waitUntil: 'load', timeout: 60_000 });
     await page.evaluate(async () => {
       if ((document as any).fonts?.ready) {
@@ -341,6 +364,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
+
+  // Trước đây endpoint mở hoàn toàn: ai biết URL cũng bắt server chạy Chromium + gọi Kroki.
+  const user = await requireVerifiedUser(req, res);
+  if (!user) return;
 
   const payload = (req.body || {}) as ExportLessonPayload;
   if (!payload.content || typeof payload.content !== 'string') {
@@ -400,6 +427,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   } catch (err: any) {
     console.error('Lesson export failed:', err);
-    return res.status(500).json({ error: err?.message || 'Lesson export failed' });
+    return res.status(500).json({ error: 'Lesson export failed' });
   }
 }

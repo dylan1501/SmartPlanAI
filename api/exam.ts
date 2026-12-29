@@ -82,11 +82,15 @@ const handleGet = async (req: VercelRequest, res: VercelResponse) => {
     return res.status(404).json({ error: 'Không tìm thấy đề thi' });
   }
 
-  if (examId && typeof examData.password === 'string' && examData.password.length > 0) {
+  // Đọc theo examId chỉ dành cho trang kết quả/xem lại: luôn cần một bài đã nộp của chính đề đó, kể cả đề không
+  // mật khẩu (id đề đoán được, trước đây đọc được đề nháp/đã tắt/chưa mở). Đề có mật khẩu còn cần phiên do máy chủ cấp.
+  if (examId) {
     if (!safeId(proofSubmissionId)) return res.status(403).json({ error: 'Cần bài nộp hợp lệ để xem lại đề thi.' });
     const proof = await getAdminDb().collection('examSubmissions').doc(proofSubmissionId).get();
     const proofData = proof.exists ? proof.data() : undefined;
-    if (!proofData || proofData.examId !== examId || !['submitted', 'graded'].includes(String(proofData.status)) || typeof proofData.publicSessionId !== 'string' || typeof proofData.publicServerIssuedAt !== 'string') {
+    const needsServerSession = typeof examData.password === 'string' && examData.password.length > 0;
+    if (!proofData || proofData.examId !== examId || !['submitted', 'graded'].includes(String(proofData.status))
+      || (needsServerSession && (typeof proofData.publicSessionId !== 'string' || typeof proofData.publicServerIssuedAt !== 'string'))) {
       return res.status(403).json({ error: 'Bài nộp không hợp lệ cho đề thi này.' });
     }
   }
@@ -94,7 +98,7 @@ const handleGet = async (req: VercelRequest, res: VercelResponse) => {
   // Passwords are accepted only by POST /api/exam action=start. Never process a
   // password from the URL, where browser history and proxy logs can retain it.
   if (code && typeof examData.password === 'string' && examData.password.length > 0) {
-    const { questions: _questions, password: _password, id: _id, createdAt: _createdAt, ...examMeta } = examData;
+    const { questions: _questions, id: _id, createdAt: _createdAt, ...examMeta } = withoutPrivateExamFields(examData);
     return res.status(200).json({
       passwordRequired: true,
       exam: { ...examMeta, questions: [], passwordRequired: true },
@@ -102,11 +106,11 @@ const handleGet = async (req: VercelRequest, res: VercelResponse) => {
   }
 
   const publicExam = {
-    ...examData,
+    ...withoutPrivateExamFields(examData),
     questions: Array.isArray(examData.questions) ? examData.questions.map(stripAnswerKey) : [],
   };
-  delete publicExam.password;
-  if (code && typeof examData.password === 'string' && examData.password.length > 0) publicExam.questions = [];
+  // Tra theo mã chỉ để hiện màn giới thiệu; câu hỏi chỉ trả qua action=start (đã kiểm giờ mở đề và mật khẩu).
+  if (code) publicExam.questions = [];
 
   res.setHeader('Cache-Control', examData.password ? 'private, no-store' : 'public, max-age=15, s-maxage=30');
   return res.status(200).json({ exam: publicExam });
@@ -118,8 +122,14 @@ const publicSessionHash = (token: string) => createHash('sha256').update(token).
 const publicAttemptId = () => `public-${randomBytes(18).toString('hex')}`;
 const publicNonce = () => randomBytes(24).toString('hex');
 
+/** Trường chỉ giáo viên được thấy: mật khẩu, link tải đáp án (exportBundle.teacherKey*), danh tính giáo viên. */
+function withoutPrivateExamFields(exam: Record<string, any>): Record<string, any> {
+  const { password: _password, exportBundle: _exportBundle, teacherId: _teacherId, teacherName: _teacherName, ...rest } = exam;
+  return rest;
+}
+
 const publicExamView = (exam: Record<string, any>) => {
-  const { password: _password, questions, ...meta } = exam;
+  const { questions, ...meta } = withoutPrivateExamFields(exam);
   return { ...meta, questions: Array.isArray(questions) ? questions.map(stripAnswerKey) : [] };
 };
 
@@ -234,7 +244,8 @@ const handlePublicAttemptPost = async (req: VercelRequest, res: VercelResponse) 
   if (action === 'start' && attempt.status !== 'in_progress') throw new ExamRequestError(409, 'Bài đã nộp, không thể làm lại trong phiên này.');
   if (action === 'submit' && attempt.status !== 'in_progress') {
     res.setHeader('Cache-Control', 'no-store');
-    return res.status(200).json({ sessionToken: token, attempt: { id: attemptId, status: attempt.status, totalScore: attempt.totalScore, answers: attempt.answers } });
+    // Điểm/đáp án chỉ xem qua GET ?submissionId= (áp cài đặt "hiện kết quả khi"); trả ở đây là lộ đáp án cho người nộp sớm.
+    return res.status(200).json({ sessionToken: token, attempt: { id: attemptId, status: attempt.status } });
   }
   const deadline = attempt.deadlineAt ? Date.parse(String(attempt.deadlineAt)) : NaN;
   const expired = (Number.isFinite(deadline) && now > deadline) || (Number.isFinite(endAt) && now > endAt);
@@ -274,7 +285,7 @@ const handlePublicAttemptPost = async (req: VercelRequest, res: VercelResponse) 
   if (action === 'resume' || action === 'start' || action === 'save') {
     return res.status(200).json({ sessionToken: token, exam: publicExamView(exam), attempt: { id: attemptId, status: latestAttempt.status, answers: publicAttemptAnswers(latestAttempt.answers, questions), startedAt: latestAttempt.startedAt, deadlineAt: latestAttempt.deadlineAt } });
   }
-  return res.status(200).json({ sessionToken: token, attempt: { id: attemptId, status: latestAttempt.status, totalScore: latestAttempt.totalScore, answers: latestAttempt.answers } });
+  return res.status(200).json({ sessionToken: token, attempt: { id: attemptId, status: latestAttempt.status } });
 };
 class ExamRequestError extends Error { constructor(readonly statusCode: number, message: string) { super(message); } }
 
@@ -442,6 +453,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   } catch (error: any) {
     if (error instanceof ExamRequestError) return res.status(error.statusCode).json({ error: error.message });
     console.error('[api/exam] error', error);
-    return res.status(500).json({ error: error?.message || 'Lỗi máy chủ' });
+    return res.status(500).json({ error: 'Lỗi máy chủ' });
   }
 }

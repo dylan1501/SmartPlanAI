@@ -259,6 +259,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   } catch (error) {
     console.error('Generate simulation failed:', error);
-    return sendError(res, 500, 'gemini_error', error instanceof Error ? error.message : 'Gemini simulation generation failed');
+    return sendError(res, 500, 'gemini_error', 'Gemini simulation generation failed');
   }
 }

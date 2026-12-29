@@ -5,6 +5,7 @@ import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeRaw from 'rehype-raw';
+import { rehypeStripUnsafeHtml } from '../../../lib/security/sanitizeHtml';
 import { examUtils } from '../../../utils/examUtils';
 import { MD_EDITOR_A4_CSS } from '../../../utils/examPaperStyles';
 import { DiagramRenderer } from '../creator/DiagramRenderer';
@@ -157,7 +158,7 @@ export const MathOcrUploader = ({ onInsert, onCancel, settings, showToast }: Pro
                 height="100%"
                 previewOptions={{
                   remarkPlugins: [remarkGfm, remarkMath],
-                  rehypePlugins: [rehypeRaw, rehypeKatex],
+                  rehypePlugins: [rehypeRaw, rehypeStripUnsafeHtml, rehypeKatex],
                   components: {
                     code({ node, inline, className, children, ...props }: any) {
                       const match = /language-(\w+)/.exec(className || '');

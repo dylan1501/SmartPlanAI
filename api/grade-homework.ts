@@ -2496,7 +2496,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return await handleAutoGradeSweep(req, res);
     } catch (error) {
       console.error('[auto-grade] lỗi', error);
-      return res.status(500).json({ error: error instanceof Error ? error.message : 'Lỗi quét tự chấm.' });
+      return res.status(500).json({ error: 'Lỗi quét tự chấm.' });
     }
   }
 
@@ -2549,7 +2549,8 @@ async function dispatchGradeHomework(req: VercelRequest, res: VercelResponse, bo
     if (error instanceof SubmissionAccessError) return res.status(error.statusCode).json({ error: error.message });
     console.error('[grade-homework] lỗi', error);
     return res.status(500).json({
-      error: error instanceof Error ? error.message : 'Máy chủ gặp lỗi khi chấm bài.',
+      // Lỗi Gemini đã được phân loại thành câu cho người đọc; lỗi lạ chỉ ghi log máy chủ.
+      error: error instanceof GeminiResponseError ? error.message : 'Máy chủ gặp lỗi khi chấm bài.',
     });
   }
 }

@@ -4,6 +4,7 @@ import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeRaw from 'rehype-raw';
+import { rehypeStripUnsafeHtml } from '../../../lib/security/sanitizeHtml';
 import { Sparkles, Loader2 } from 'lucide-react';
 import { MD_EDITOR_A4_CSS } from '../../../utils/examPaperStyles';
 
@@ -127,7 +128,7 @@ export const ExamContentBoard = ({
         height="100%"
         previewOptions={{
           remarkPlugins: [remarkGfm, remarkMath],
-          rehypePlugins: [rehypeRaw, rehypeKatex],
+          rehypePlugins: [rehypeRaw, rehypeStripUnsafeHtml, rehypeKatex],
         }}
         style={{ borderRadius: 0, border: 'none', boxShadow: 'none', flex: 1, display: 'flex', flexDirection: 'column' }}
       />

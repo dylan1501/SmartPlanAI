@@ -3,6 +3,7 @@ import { ArrowLeft, Download, FileText, Loader2 } from 'lucide-react';
 import { getStudentReport, loadStudentReports } from '../../../../services/studentWorkspaceApi';
 import type { PublishedStudentReport, StudentReportSummary } from '../../../../lib/classroom/studentWorkspace';
 import { buildParentReportPrintDoc, PARENT_REPORT_ROOT_ID } from '../../../../lib/classroom/parentReportPrintDoc';
+import { sanitizeHtml } from '../../../../lib/security/sanitizeHtml';
 
 const buttonClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50';
 
@@ -24,7 +25,7 @@ export const StudentPublishedReports = ({ onScores }: { onScores: () => void }) 
   useEffect(() => { void loadList(); return () => { ++ticket.current; }; }, [loadList]);
   const rendered = useMemo(() => {
     if (!report) return { html: '', error: '' };
-    try { return { html: buildParentReportPrintDoc(report.input, 'web', 'student'), error: '' }; }
+    try { return { html: sanitizeHtml(buildParentReportPrintDoc(report.input, 'web', 'student')), error: '' }; }
     catch { return { html: '', error: 'Báo cáo chưa sẵn sàng. Em báo thầy cô kiểm tra lại nhé.' }; }
   }, [report]);
   const open = async (id: string) => {

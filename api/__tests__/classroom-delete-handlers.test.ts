@@ -815,6 +815,24 @@ describe('POST /api/classroom · deleteAssignment', () => {
     expect(harness.store['assignments']['asg-1']).toBeDefined();
   });
 
+  it('URL đề trỏ vào thư mục người khác thì không xoá file đó, chỉ dọn thư mục của chủ bài', async () => {
+    const harness = buildHarness();
+    harness.store['assignments'] = {
+      'asg-1': {
+        teacherId: 'gv-1',
+        classId: 'lop-1',
+        attachments: [{ name: 'de.pdf', url: deUrl }],
+        answerKeyImageUrls: [`gs://${BUCKET}/assignments/gv-nan-nhan/dapan.jpg`, `gs://${BUCKET}/homework/hs-1/bai.jpg`],
+      },
+    };
+
+    const res = await call({ action: 'deleteAssignment', assignmentId: 'asg-1' });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.payload).toMatchObject({ deleted: true, deletedFiles: 1 });
+    expect(harness.events).toEqual(['storage:assignments/gv-1/de-1.pdf', 'delete:assignments/asg-1']);
+  });
+
   it('giáo viên khác không xoá được bài giao', async () => {
     const harness = buildHarness();
     h.uid = 'gv-xam-lang';

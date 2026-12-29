@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeRaw from 'rehype-raw';
+import { rehypeStripUnsafeHtml } from '../../../lib/security/sanitizeHtml';
 import rehypeKatex from 'rehype-katex';
 import { preprocessExamMarkdown } from '../../../utils/examMarkdown';
 import './ExamRenderer.css';
@@ -110,7 +111,7 @@ export const ExamRenderer: React.FC<ExamRendererProps> = ({ content }) => {
     <article className="exam-renderer exam-print-root">
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[rehypeRaw, rehypeKatex]}
+        rehypePlugins={[rehypeRaw, rehypeStripUnsafeHtml, rehypeKatex]}
         components={{
           code: renderCode,
           img: ({ alt, ...props }) => (

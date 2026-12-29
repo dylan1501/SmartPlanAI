@@ -5,7 +5,6 @@ export interface FirebaseAdminHealthResult {
   ok: boolean;
   missing: string[];
   invalid: string[];
-  details?: string;
 }
 
 interface FirebaseServiceAccount {
@@ -108,12 +107,9 @@ export const probeFirebaseAdmin = async (env: NodeJS.ProcessEnv = process.env): 
 
     return { ok: true, missing, invalid };
   } catch (error) {
-    return {
-      ok: false,
-      missing,
-      invalid,
-      details: error instanceof Error ? error.message : 'Unknown Firebase Admin probe error',
-    };
+    // Endpoint công khai: chi tiết lỗi Firebase chỉ ghi log máy chủ, không trả cho client.
+    console.error('[health/firebase-admin] probe failed:', error);
+    return { ok: false, missing, invalid };
   }
 };
 

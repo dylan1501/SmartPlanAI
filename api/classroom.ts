@@ -166,15 +166,17 @@ const urlsFromValue = (value: unknown): string[] => {
  */
 class StorageCleanupError extends Error {}
 
-const deleteStorageFiles = async (urls: string[]): Promise<number> => {
+const deleteStorageFiles = async (urls: string[], allowedPrefixes?: readonly string[]): Promise<number> => {
   const bucket = getAdminStorage();
   const rawUrls = [...new Set(urls.map(url => url.trim()).filter(Boolean))];
   const paths = uniqueStoragePaths(rawUrls, bucket.name);
   if (paths.length !== rawUrls.length) {
     throw new StorageCleanupError('Không xác định được đường dẫn file Storage để dọn an toàn.');
   }
+  // URL nằm trong document do client ghi: chỉ xoá trong thư mục được phép, còn lại bỏ qua (không xoá hộ người khác).
+  const deletable = allowedPrefixes ? paths.filter(path => allowedPrefixes.some(prefix => path.startsWith(prefix))) : paths;
 
-  await Promise.all(paths.map(async path => {
+  await Promise.all(deletable.map(async path => {
     try {
       await bucket.file(path).delete();
     } catch (error) {
@@ -183,7 +185,7 @@ const deleteStorageFiles = async (urls: string[]): Promise<number> => {
       if (code !== '404' && code !== 'storage/object-not-found') throw error;
     }
   }));
-  return paths.length;
+  return deletable.length;
 };
 
 const handleDeleteSubmission = async (db: FirebaseFirestore.Firestore, body: Record<string, unknown>, res: VercelResponse) => {
@@ -926,9 +928,12 @@ const handleDeleteAssignment = async (db: FirebaseFirestore.Firestore, body: Rec
     ...urlsFromValue(assignment.sourceImageUrls),
     ...urlsFromValue(assignment.answerKeyImageUrls),
   ];
+  // attachments/sourceImageUrls do client gửi lúc tạo bài: trước đây trỏ vào file bất kì trong bucket là Admin xoá luôn.
+  // File đề luôn upload vào assignments/{uid giáo viên}/ nên chỉ dọn thư mục của chủ bài và người đang xoá.
+  const ownerFolders = [...new Set([String(assignment.teacherId || ''), uid].filter(Boolean))].map(id => `assignments/${id}/`);
   let deletedFiles: number;
   try {
-    deletedFiles = await deleteStorageFiles(urls);
+    deletedFiles = await deleteStorageFiles(urls, ownerFolders);
   } catch (error) {
     if (error instanceof StorageCleanupError) {
       console.error('[classroom] xoá bài giao: dữ liệu URL không dọn được', error);
@@ -1428,6 +1433,8 @@ const handleRevokeStudentAccess = async (db: FirebaseFirestore.Firestore, body: 
   let pending = 0;
   let revokedLinks = 0;
   for (const l of links.docs) {
+    // Mã học sinh có thể trùng giữa các lớp: chỉ gỡ link của đúng lớp vừa kiểm quyền.
+    if (l.data()?.classId !== classId) continue;
     batch.delete(l.ref);
     revokedLinks += 1;
     pending += 1;

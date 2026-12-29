@@ -355,7 +355,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(200).json({ ok: true, profile });
     } catch (err: any) {
       console.error('Adaptive profile API failed:', err);
-      return res.status(500).json({ error: err?.message || 'Adaptive profile lookup failed' });
+      return res.status(500).json({ error: 'Adaptive profile lookup failed' });
     }
   }
 
@@ -369,7 +369,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return await handleLiveLessonProgressClose(getAdminDb(), body, res);
     } catch (err: any) {
       console.error('Adaptive live lesson progress API failed:', err);
-      return res.status(500).json({ error: err?.message || 'Adaptive live lesson progress save failed' });
+      return res.status(500).json({ error: 'Adaptive live lesson progress save failed' });
     }
   }
 
@@ -443,6 +443,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({ ok: true, profile: mergedProfile });
   } catch (err: any) {
     console.error('Adaptive progress API failed:', err);
-    return res.status(500).json({ error: err?.message || 'Adaptive progress save failed' });
+    return res.status(500).json({ error: 'Adaptive progress save failed' });
   }
 }

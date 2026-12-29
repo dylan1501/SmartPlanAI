@@ -34,6 +34,7 @@ import { getLessonFromFirestore, saveLessonToFirestore } from '../services/adapt
 import { extractTextFromPDF, extractTextFromWord } from '../utils/fileUtils';
 import { adaptiveQuestionTypeOptions, normalizeQuestionTypeChange } from '../lib/adaptive/questionEditor';
 import { getObjectiveCoverage } from '../lib/adaptive/lessonCompleteness';
+import { sanitizeSvgMarkup } from '../lib/security/sanitizeHtml';
 
 const bloomLevels: BloomLevel[] = ['remember', 'understand', 'apply', 'analyze', 'evaluate', 'create'];
 const gradeOptions: AdaptiveLesson['grade'][] = ['10', '11', '12'];
@@ -218,7 +219,14 @@ export const AdaptiveLessonBuilderPage = ({ embedded = false, lessonId, settings
     if (!lesson) { setTikzSvgByUnitId({}); return; }
     let cancelled = false;
     loadDeweyAssets(lesson)
-      .then(assets => { if (!cancelled) setTikzSvgByUnitId(assets.tikzSvgByUnitId || {}); })
+      .then(assets => {
+        const sanitized: Record<string, string> = {};
+        for (const [unitId, svg] of Object.entries(assets.tikzSvgByUnitId || {})) {
+          const clean = sanitizeSvgMarkup(String(svg));
+          if (clean) sanitized[unitId] = clean;
+        }
+        if (!cancelled) setTikzSvgByUnitId(sanitized);
+      })
       .catch(() => { if (!cancelled) setTikzSvgByUnitId({}); });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps

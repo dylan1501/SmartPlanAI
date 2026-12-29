@@ -185,11 +185,13 @@ describe('trang quản trị', () => {
   it('xoá học sinh khỏi lớp thì sĩ số được ĐẾM LẠI từ danh sách thật (lỗi 12LoTrinh1 hiện 9, thật 8)', async () => {
     h.store.classes['lop-1'] = { ...h.store.classes['lop-1'], studentCount: 9 };
     h.store['classes/lop-1/students'] = { a: { name: 'A' }, b: { name: 'B' }, x: { name: 'Phương Linh' } };
-    h.store.studentLinks = { link1: { studentId: 'x' } };
+    // Mã học sinh trùng ở lớp khác: link của lớp đó phải giữ nguyên.
+    h.store.studentLinks = { link1: { studentId: 'x', classId: 'lop-1' }, link2: { studentId: 'x', classId: 'lop-khac' } };
     const res = await call({ action: 'revokeStudentAccess', classId: 'lop-1', studentId: 'x' });
     expect(res.statusCode).toBe(200);
     expect(h.store.classes['lop-1'].studentCount).toBe(2);
     expect(h.store.studentLinks.link1).toBeUndefined();
+    expect(h.store.studentLinks.link2).toEqual({ studentId: 'x', classId: 'lop-khac' });
   });
 
   it('đọc tỷ giá USD bán ra từ feed Vietcombank', () => {

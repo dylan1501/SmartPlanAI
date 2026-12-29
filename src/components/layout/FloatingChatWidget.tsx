@@ -6,6 +6,7 @@ import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeRaw from 'rehype-raw';
+import { rehypeStripUnsafeHtml } from '../../lib/security/sanitizeHtml';
 import { cn } from '../../lib/utils';
 
 interface ChatMessage {
@@ -107,7 +108,7 @@ export const FloatingChatWidget = ({
                       <div className="markdown-body text-xs sm:text-sm">
                         <ReactMarkdown
                           remarkPlugins={[remarkGfm, remarkMath]}
-                          rehypePlugins={[rehypeRaw, rehypeKatex]}
+                          rehypePlugins={[rehypeRaw, rehypeStripUnsafeHtml, rehypeKatex]}
                         >{msg.text}</ReactMarkdown>
                       </div>
                     ) : msg.text}

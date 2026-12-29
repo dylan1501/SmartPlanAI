@@ -1,5 +1,5 @@
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
-import { storage } from '../firebase';
+import { auth, storage } from '../firebase';
 import type { Exam } from '../../types';
 import {
   buildActivityExportPlan,
@@ -16,6 +16,17 @@ interface ExportResponseFile {
   mimeType?: unknown;
   base64?: unknown;
 }
+
+/** Header Authorization cho endpoint cần đăng nhập; trả rỗng khi chưa có phiên để server tự trả 401. */
+const authHeader = async (): Promise<Record<string, string>> => {
+  const user = auth.currentUser;
+  if (!user) return {};
+  try {
+    return { Authorization: `Bearer ${await user.getIdToken()}` };
+  } catch {
+    return {};
+  }
+};
 
 const safeText = (value: unknown): string => typeof value === 'string' ? value.trim() : '';
 
@@ -35,7 +46,7 @@ const requestExport = async (
   const content = buildExamExportMarkdown(plan, audience);
   const response = await fetch('/api/export-lesson', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(await authHeader()) },
     body: JSON.stringify({ title: exam.title, content, type: 'MOET', format }),
   });
   const data = await response.json().catch(() => null) as { error?: unknown; pdf?: ExportResponseFile; word?: ExportResponseFile } | null;

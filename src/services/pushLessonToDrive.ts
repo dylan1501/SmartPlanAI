@@ -13,6 +13,7 @@ import {
   type DriveFile,
 } from '../lib/googleDrive';
 import { moTaLoiHttp } from '../lib/httpErrorText';
+import { auth } from '../lib/firebase';
 
 export { DriveAuthError } from '../lib/googleDrive';
 
@@ -121,6 +122,17 @@ export async function checkLessonExists(
   };
 }
 
+/** Header Authorization cho endpoint cần đăng nhập; trả rỗng khi chưa có phiên để server tự trả 401. */
+const authHeader = async (): Promise<Record<string, string>> => {
+  const user = auth.currentUser;
+  if (!user) return {};
+  try {
+    return { Authorization: `Bearer ${await user.getIdToken()}` };
+  } catch {
+    return {};
+  }
+};
+
 async function exportLesson(
   plan: Partial<LessonPlan>,
   format: 'docx' | 'pdf',
@@ -128,7 +140,7 @@ async function exportLesson(
 ): Promise<{ base64: string; filename: string; mimeType: string }> {
   const res = await fetch('/api/export-lesson', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(await authHeader()) },
     body: JSON.stringify({
       title: plan.title,
       content: plan.content,

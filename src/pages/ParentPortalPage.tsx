@@ -8,11 +8,12 @@ import { TEACHER_REPORT_KINDS, type ReportKind } from '../lib/classroom/reportKi
 import { PARENT_PIN_LENGTH, PARENT_PING_MS, isValidParentPin, type PublishedParentReport } from '../lib/classroom/parentAccess';
 import { periodError, vnDay } from '../lib/classroom/reportPeriod';
 import { PARENT_REPORT_ROOT_ID, buildParentReportPrintDoc, type ParentReportPrintInput } from '../lib/classroom/parentReportPrintDoc';
+import { sanitizeHtml } from '../lib/security/sanitizeHtml';
 import { ParentApiError, changeParentPin, fetchParentCustomReport, fetchParentReports, fetchParentRoster, sendParentEvent, type ParentRoster } from '../services/parentPortalApi';
 
 /** Bản web của báo cáo (`variant: web`): tự co giãn theo màn hình, chữ ≥15px, cột xếp dọc trên điện thoại. Bản A4 chỉ dùng khi tải PDF. */
 const ReportViewer = ({ input }: { input: ParentReportPrintInput }) => {
-  const html = useMemo(() => buildParentReportPrintDoc(input, 'web'), [input]);
+  const html = useMemo(() => sanitizeHtml(buildParentReportPrintDoc(input, 'web')), [input]);
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div id={PARENT_REPORT_ROOT_ID} dangerouslySetInnerHTML={{ __html: html }} />

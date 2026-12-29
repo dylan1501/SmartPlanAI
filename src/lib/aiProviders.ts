@@ -94,6 +94,23 @@ const noKeyMessageFor = (provider: string): string => {
 
 const MISSING_KEY_ERROR_NAME = 'MissingApiKeyError';
 
+/** Chuỗi trông như API key / Bearer token trong câu lỗi của nhà cung cấp — che trước khi ghi console. */
+const SECRET_LIKE = /\b(?:sk-[\w-]{6,}|AIza[\w-]{20,}|xai-[\w-]{6,}|nvapi-[\w-]{6,}|Bearer\s+[\w.~+/=-]+)/g;
+
+/**
+ * Ghi lỗi gọi AI mà không kèm đối tượng lỗi đầy đủ (SDK có thể mang headers, body phản hồi, prompt):
+ * chỉ tên lỗi, mã HTTP và câu lỗi đã che khoá, cắt ngắn.
+ */
+export const summarizeAiError = (err: unknown): { name: string; status?: number; message: string } => {
+  const status = (err as { status?: unknown } | null)?.status;
+  const message = err instanceof Error ? err.message : String(err);
+  return {
+    name: err instanceof Error ? err.name : typeof err,
+    ...(typeof status === 'number' ? { status } : {}),
+    message: message.replace(SECRET_LIKE, '[đã che]').slice(0, 300),
+  };
+};
+
 /** Nhận diện lỗi thiếu key để UI hiển thị nguyên văn hướng dẫn thay vì thông báo lỗi chung. */
 export function isMissingApiKeyError(err: unknown): boolean {
   return err instanceof Error && err.name === MISSING_KEY_ERROR_NAME;
@@ -423,7 +440,7 @@ async function callAIOnceDirectSingle(prompt: string, settings: Settings): Promi
       return await viaWallet();
     }
   } catch (err) {
-    console.error('[aiProviders] AI call failed:', err);
+    console.error('[aiProviders] AI call failed:', summarizeAiError(err));
     throw err;
   }
 }
@@ -754,7 +771,7 @@ async function callAIWithVisionDirectSingle(
       return await visionViaWallet();
     }
   } catch (err) {
-    console.error('[aiProviders] Vision call failed:', err);
+    console.error('[aiProviders] Vision call failed:', summarizeAiError(err));
     throw err;
   }
 }
@@ -1030,7 +1047,7 @@ async function callAIStreamDirectSingle(
     }
     return;
   } catch (err) {
-    console.error('[aiProviders] Stream call failed:', err);
+    console.error('[aiProviders] Stream call failed:', summarizeAiError(err));
     throw err;
   }
 }

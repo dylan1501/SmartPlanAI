@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import pako from 'pako';
 import { Loader2, Code2, Copy, Check } from 'lucide-react';
+import { sanitizeSvgMarkup } from '../../../lib/security/sanitizeHtml';
 import { moTaLoiDichVu } from '../../../lib/httpErrorText';
 
 interface DiagramRendererProps {
@@ -96,10 +97,11 @@ export const DiagramRenderer = ({ code, type }: DiagramRendererProps) => {
 
     const renderDiagram = async () => {
       if (type === 'svg') {
-        if (code.trim().startsWith('<svg')) {
-          setSvgContent(code);
+        const safe = sanitizeSvgMarkup(code);
+        if (safe) {
+          setSvgContent(safe);
         } else {
-          setError('Mã SVG không hợp lệ');
+          setError('Mã SVG không hợp lệ hoặc chứa nội dung không an toàn');
         }
         return;
       }
@@ -114,7 +116,7 @@ export const DiagramRenderer = ({ code, type }: DiagramRendererProps) => {
           const cleaned = cleanTikzCode(code);
           try {
             const svg = await fetchKroki('tikz', cleaned);
-            if (isMounted) setSvgContent(svg);
+            if (isMounted) setSvgContent(sanitizeSvgMarkup(svg) || null);
             return;
           } catch {
             // Retry: strip problematic packages and simplify
@@ -124,7 +126,7 @@ export const DiagramRenderer = ({ code, type }: DiagramRendererProps) => {
               .replace(/\\tkz[A-Za-z]+\{[^}]*\}(\{[^}]*\})*/g, '');
             try {
               const svg = await fetchKroki('tikz', simplified);
-              if (isMounted) setSvgContent(svg);
+              if (isMounted) setSvgContent(sanitizeSvgMarkup(svg) || null);
               return;
             } catch (err2: any) {
               throw err2;
@@ -134,7 +136,7 @@ export const DiagramRenderer = ({ code, type }: DiagramRendererProps) => {
 
         // mermaid / plantuml
         const svg = await fetchKroki(type, code);
-        if (isMounted) setSvgContent(svg);
+        if (isMounted) setSvgContent(sanitizeSvgMarkup(svg) || null);
       } catch (err: any) {
         console.error('Lỗi khi render Diagram:', err);
         if (isMounted) setError(err.message || 'Không thể tải hình ảnh minh họa');

@@ -2,6 +2,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { renderWordBuffer, safeFilename } from './render-word-core.js';
 import type { WordOrientation } from './render-word-core.js';
+import { requireVerifiedUser } from './_require-user.js';
 
 const DOCX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const MAX_CONTENT_LENGTH = 900_000;
@@ -13,6 +14,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
+
+  const user = await requireVerifiedUser(req, res);
+  if (!user) return;
 
   const { title, content, orientation } = req.body || {};
 
@@ -41,6 +45,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).send(buffer);
   } catch (err: any) {
     console.error('Word render failed:', err);
-    return res.status(500).json({ error: err?.message || 'Word render failed' });
+    return res.status(500).json({ error: 'Word render failed' });
   }
 }

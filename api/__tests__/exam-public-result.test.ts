@@ -225,6 +225,34 @@ describe('GET /api/exam password-protected exam access', () => {
   });
 });
 
+describe('GET /api/exam không lộ đề/đáp án ngoài luồng làm bài', () => {
+  const privateExam = { id: 'de-1', isActive: true, teacherName: 'gv@example.com',
+    exportBundle: { status: 'ready', teacherKeyPdfUrl: 'https://storage.example/key.pdf', studentPdfUrl: 'https://storage.example/de.pdf' },
+    questions: [{ id: 'q1', type: 'multiple_choice', content: 'Câu hỏi', correctAnswer: 'A', points: 1 }] };
+
+  it('đề không mật khẩu: đọc theo examId cần bài đã nộp của đúng đề; không trả link đáp án/danh tính GV', async () => {
+    const state = seed(privateExam); h.db = makeDb(state);
+    expect((await call('GET', { examId: 'de-1' })).status).toBe(403);
+    expect((await call('GET', { examId: 'de-1', proofSubmissionId: 'dang-lam' })).status).toBe(403);
+    const ok = await call('GET', { examId: 'de-1', proofSubmissionId: 'bai-1' });
+    expect(ok.status).toBe(200);
+    const exam = ok.body?.exam as Doc;
+    expect(exam).not.toHaveProperty('exportBundle');
+    expect(exam).not.toHaveProperty('teacherId');
+    expect(exam).not.toHaveProperty('teacherName');
+    expect(JSON.stringify(exam)).not.toContain('correctAnswer');
+  });
+
+  it('tra theo mã chỉ trả thông tin giới thiệu, không có câu hỏi hay link đáp án', async () => {
+    const state = seed(privateExam); h.db = makeDb(state);
+    const intro = await call('GET', { code: 'ABC' });
+    expect(intro.status).toBe(200);
+    expect((intro.body?.exam as Doc).questions).toEqual([]);
+    expect(JSON.stringify(intro.body)).not.toContain('teacherKeyPdfUrl');
+    expect(intro.body?.exam).not.toHaveProperty('teacherName');
+  });
+});
+
 describe('server-owned public exam attempts', () => {
   let state: Record<string, Record<string, Doc>>;
   beforeEach(() => {
@@ -256,6 +284,8 @@ describe('server-owned public exam attempts', () => {
     expect((await call('GET', { examId: 'de-1', proofSubmissionId: id })).status).toBe(403);
     const submitted = await act('submit', { answers: [{ questionId: 'q1', answer: 'A' }] });
     expect(submitted.status).toBe(200);
+    // Phản hồi nộp bài không mang điểm/đáp án — xem qua trang kết quả theo cài đặt của giáo viên.
+    expect(submitted.body?.attempt).toEqual({ id, status: 'graded' });
     expect(state.examSubmissions[id]).toMatchObject({ status: 'graded', totalScore: 2 });
     const stored = structuredClone(state.examSubmissions[id]);
     await act('submit', { answers: [{ questionId: 'q1', answer: 'B' }] });
