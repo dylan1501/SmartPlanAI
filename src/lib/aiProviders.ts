@@ -117,6 +117,22 @@ export function isMissingApiKeyError(err: unknown): boolean {
 }
 
 /**
+ * Câu lỗi ngắn, đúng việc cần làm cho người dùng cuối. Lỗi nhà cung cấp thường là JSON dài;
+ * `summarizeAiError` đã che khoá và cắt 300 ký tự trước khi tới đây.
+ */
+export const friendlyAiError = (err: unknown): string => {
+  const { message, status } = summarizeAiError(err);
+  if (isMissingApiKeyError(err)) return message;
+  if (/API key not valid|API_KEY_INVALID|UNAUTHENTICATED|ACCESS_TOKEN_TYPE_UNSUPPORTED|invalid api key/i.test(message)) {
+    return 'Khoá AI không hợp lệ hoặc đã bị thu hồi. Vào Cài đặt để dán khoá mới rồi thử lại.';
+  }
+  if (status === 429 || /quota|rate limit|429/i.test(message)) {
+    return 'Nhà cung cấp AI đang giới hạn lượt gọi. Chờ một lát rồi thử lại, hoặc đổi nhà cung cấp trong Cài đặt.';
+  }
+  return message || 'Lỗi không xác định từ nhà cung cấp AI.';
+};
+
+/**
  * Claude / ChatGPT có chạy qua ví web không (khác Gemini: khoá riêng của hãng chỉ nằm ở trình duyệt, máy chủ dùng khoá chung).
  * null = đi đường khoá riêng như cũ (chế độ chỉ-khoá-riêng, web chưa bật phí, hoặc máy chủ chưa bật ví cho hãng này).
  */

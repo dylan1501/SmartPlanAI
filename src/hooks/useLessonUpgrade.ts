@@ -1,15 +1,17 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { AppData, LessonAnalysis, UpgradeMenuItemId, UpgradeResult, TemplateFile } from '../types';
 import { analyzeLessonPlan } from '../lib/lessonUpgrade/analysisPrompt';
 import { getProductPrompt } from '../lib/lessonUpgrade/productPrompts';
 import { processUploadedFile, downloadBlob, safeFilename } from '../utils/fileUtils';
-import { callAI } from '../lib/aiProviders';
+import { callAI, friendlyAiError } from '../lib/aiProviders';
 import { auditLesson, buildSupplementMarkdown, formatLessonReport, type LessonAuditResult } from '../lib/lessonUpgrade/lessonAudit';
 import { UPGRADE_MENU } from '../lib/lessonUpgrade/menu';
 import { buildRevisedDocxBlob } from '../utils/docxLessonRevision';
 import { exportToWordA4 } from '../utils/wordExportA4';
 
 export type UpgradeState = 'idle' | 'analyzing' | 'menu' | 'generating' | 'result';
+
+
 
 /** File .docx gốc (giữ nguyên byte) để chèn góp ý mà không phá layout. */
 interface OriginalDocx {
@@ -29,6 +31,8 @@ export const useLessonUpgrade = (data: AppData, showToast: (msg: string, icon?: 
   /** Các sản phẩm giáo viên giữ lại để gộp vào file Word bổ sung. */
   const [basket, setBasket] = useState<UpgradeMenuItemId[]>([]);
   const [isRevising, setIsRevising] = useState(false);
+  // Mỗi lượt phân tích có một số hiệu; huỷ chỉ cần tăng số hiệu để kết quả cũ bị bỏ qua.
+  const analysisRunRef = useRef(0);
 
   const MAX_DOCX_BYTES = 20 * 1024 * 1024; // 20 MB
 
@@ -36,6 +40,7 @@ export const useLessonUpgrade = (data: AppData, showToast: (msg: string, icon?: 
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
+    const runId = ++analysisRunRef.current;
     setState('analyzing');
     try {
       // Giữ byte gốc của file .docx ĐẦU TIÊN để có thể chèn góp ý mà giữ nguyên layout.
@@ -53,9 +58,11 @@ export const useLessonUpgrade = (data: AppData, showToast: (msg: string, icon?: 
 
       const processedFiles: TemplateFile[] = [];
       for (let i = 0; i < files.length; i++) {
+        if (analysisRunRef.current !== runId) return;
         const resultFiles = await processUploadedFile(files[i], 'lesson_doc', i);
         processedFiles.push(...resultFiles);
       }
+      if (analysisRunRef.current !== runId) return;
 
       setOriginalFiles(processedFiles);
 
@@ -67,14 +74,28 @@ export const useLessonUpgrade = (data: AppData, showToast: (msg: string, icon?: 
       setStandardsAudit(auditLesson(combinedText));
 
       const analysisResult = await analyzeLessonPlan(combinedText, data.settings);
+      if (analysisRunRef.current !== runId) return;
       setAnalysis(analysisResult);
       setState('menu');
       showToast('Phân tích giáo án thành công', 'success');
     } catch (error: any) {
+      if (analysisRunRef.current !== runId) return;
       console.error(error);
-      showToast(error.message || 'Lỗi khi xử lý file', 'error');
+      showToast(friendlyAiError(error) || 'Lỗi khi xử lý file', 'error');
       setState('idle');
     }
+  };
+
+  /** Huỷ lượt phân tích đang chạy: bỏ qua kết quả tới muộn, không chờ mạng. */
+  const cancelAnalysis = () => {
+    analysisRunRef.current += 1;
+    setOriginalDocx(null);
+    setState('idle');
+    setLessonText('');
+    setOriginalFiles([]);
+    setStandardsAudit(null);
+    setAnalysis(null);
+    showToast('Đã huỷ phân tích.', 'info');
   };
 
   /**
@@ -105,7 +126,7 @@ export const useLessonUpgrade = (data: AppData, showToast: (msg: string, icon?: 
       }
     } catch (error: any) {
       console.error(error);
-      showToast(error.message || 'Lỗi khi tạo bản Word đã bổ sung', 'error');
+      showToast(friendlyAiError(error) || 'Lỗi khi tạo bản Word đã bổ sung', 'error');
     } finally {
       setIsRevising(false);
     }
@@ -146,12 +167,13 @@ export const useLessonUpgrade = (data: AppData, showToast: (msg: string, icon?: 
       showToast('Tạo sản phẩm thành công!', 'success');
     } catch (error: any) {
       console.error(error);
-      showToast(error.message || 'Lỗi khi tạo sản phẩm', 'error');
+      showToast(friendlyAiError(error) || 'Lỗi khi tạo sản phẩm', 'error');
       setState('menu');
     }
   };
 
   const reset = () => {
+    analysisRunRef.current += 1;
     setState('idle');
     setOriginalFiles([]);
     setLessonText('');
@@ -181,6 +203,7 @@ export const useLessonUpgrade = (data: AppData, showToast: (msg: string, icon?: 
     basket,
     toggleBasket,
     handleFileUpload,
+    cancelAnalysis,
     generateProduct,
     downloadRevisedDocx,
     reset

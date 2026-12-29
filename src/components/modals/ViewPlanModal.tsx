@@ -13,6 +13,7 @@ import { Presentation, Loader2, FilePenLine, Package } from 'lucide-react';
 import { useState } from 'react';
 import { withGuardrail } from '../../utils/guardrailUtils';
 import { AiTaskStatus } from '../features/ai/AiTaskStatus';
+import { friendlyAiError } from '../../lib/aiProviders';
 
 type AiAction = 'inclass' | 'homework' | 'pptx';
 
@@ -39,13 +40,15 @@ export const ViewPlanModal = ({ plan, data, showToast, onClose, onEdit }: ViewPl
   const handleGeneratePPTX = async () => {
     if (!plan) return;
     setPhase('AI đang dựng slide…');
-    const slides = await exportUtils.generateSlideData(plan, data, setIsGeneratingSlide, showToast);
+    const slides = await exportUtils.generateSlideData(plan, data, setIsGeneratingSlide, showToast, setPhase, { throwOnError: true });
     if (slides) {
       setIsGeneratingSlide(true);
       setPhase('Đang render công thức và đóng gói PPTX…');
       showToast('Đang tạo file PPTX (đang render công thức Toán)...', 'info');
       await exportUtils.downloadPPTX(slides, plan.title || 'baigiang');
       showToast('Đã lưu file trình chiếu!', 'success');
+    } else {
+      throw new Error('AI không dựng được slide hợp lệ. Thử lại, hoặc kiểm tra khoá AI trong Cài đặt.');
     }
   };
 
@@ -78,7 +81,7 @@ export const ViewPlanModal = ({ plan, data, showToast, onClose, onEdit }: ViewPl
       setAiAction(null);
     } catch (e) {
       console.error(e);
-      setAiError(e instanceof Error && e.message ? e.message : 'Đã xảy ra lỗi không xác định, vui lòng thử lại.');
+      setAiError(friendlyAiError(e));
     } finally {
       setIsGeneratingSlide(false);
       setPhase('');

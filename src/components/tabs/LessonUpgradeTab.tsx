@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { motion } from 'motion/react';
-import { Upload, Loader2, FileText, CheckCircle2, WandSparkles, Copy, RotateCcw, ArrowLeft, ShieldCheck, Download, PackageCheck, PackagePlus, Wrench } from 'lucide-react';
+import { Upload, Loader2, FileText, CheckCircle2, WandSparkles, Copy, RotateCcw, ArrowLeft, ShieldCheck, Download, PackageCheck, PackagePlus, Wrench, X } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -31,6 +31,7 @@ export const LessonUpgradeTab = ({ data, isLoading, setIsLoading, showToast }: L
     isRevising,
     results,
     handleFileUpload,
+    cancelAnalysis,
     reset,
     activeMenuId,
     setActiveMenuId,
@@ -431,6 +432,13 @@ export const LessonUpgradeTab = ({ data, isLoading, setIsLoading, showToast }: L
             className="w-full max-w-xl"
           />
           <p className="mt-4 text-center text-sm text-slate-500 max-w-md">AI sẽ tìm ra các điểm cần nâng cấp ngay sau khi phân tích xong.</p>
+          <button
+            type="button"
+            onClick={cancelAnalysis}
+            className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-600 transition hover:bg-slate-50"
+          >
+            <X className="h-4 w-4" /> Huỷ phân tích
+          </button>
         </div>
       )}
 

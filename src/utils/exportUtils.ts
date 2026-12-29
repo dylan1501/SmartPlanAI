@@ -329,7 +329,9 @@ export const generateSlideData = async (
   data: AppData,
   setIsLoading: (val: boolean) => void,
   showToast: (msg: string, type?: any) => void,
-  onProgress?: (status: string) => void
+  onProgress?: (status: string) => void,
+  /** throwOnError: ném lỗi cho màn hình tự hiện trạng thái thay vì chỉ toast rồi trả null. */
+  options?: { throwOnError?: boolean }
 ) => {
   const content = currentPlan.content || '';
   try {
@@ -390,6 +392,7 @@ export const generateSlideData = async (
     return gated;
   } catch (e: any) {
     console.error(e);
+    if (options?.throwOnError) throw e;
     showToast(isMissingApiKeyError(e) ? e.message : 'Lỗi cấu trúc hoặc kết nối AI, vui lòng thử lại', 'error');
     return null;
   } finally {

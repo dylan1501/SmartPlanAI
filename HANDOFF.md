@@ -376,7 +376,10 @@ Danh sách bài nộp hiện `9.129999999999999/10`: `coerceHomeworkGrade` (và 
 - `LessonUpgradeTab`: hai màn chờ (phân tích giáo án, tạo sản phẩm) đổi từ spinner trơn sang `AiTaskStatus` kèm bước hiện tại.
 - Sửa model fallback không tồn tại: `claude-opus-4-7` → `claude-sonnet-5-5` ở `aiProviders.ts`, `SettingsModal.tsx` (mặc định + placeholder), `types.ts`.
 - Kiểm thử: `npx tsc --noEmit` sạch; `ViewPlanModal.test.tsx` pass; `npm run build` pass; smoke localhost thấy hộp lỗi “Soạn phiếu học tập chưa hoàn tất” + nút Thử lại khi chưa có API key.
-- Chưa làm: màn “đang phân tích” của Nâng cấp giáo án chưa có nút huỷ (hook không hỗ trợ cancel); lỗi trong `generateSlideData` vẫn tự toast rồi trả `null` nên đôi lúc không có hộp đỏ (chỉ hiện khi helper ném lỗi).
+- Đã bổ sung sau rà soát: nút **Huỷ phân tích** ở màn chờ Nâng cấp giáo án (`analysisRunRef` bỏ qua kết quả tới muộn; `reset` cũng tăng số hiệu).
+- `generateSlideData` nhận `options.throwOnError`; preview truyền `true` nên lỗi slide hiện hộp đỏ thay vì chỉ toast.
+- `friendlyAiError` (dùng chung `summarizeAiError`) đổi JSON lỗi nhà cung cấp thành câu ngắn: khoá sai/429/lỗi khác; áp cho Nâng cấp giáo án và Xem trước.
+- Smoke: chặn mạng AI để màn phân tích đứng yên, bấm Huỷ → về màn tải file + toast “Đã huỷ phân tích”; bấm Phiếu học tập khi thiếu khoá → hộp đỏ + Thử lại, spinner tắt.
 
 ## 29/12/2026 — Rà soát bảo mật (Claude + kiểm lại)
 - `api/_require-user.ts` (mới): xác minh Firebase ID token qua header `Authorization: Bearer`, trả 401 tiếng Việt; test `api/__tests__/require-user.test.ts`.
